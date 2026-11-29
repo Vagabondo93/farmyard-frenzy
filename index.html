@@ -365,8 +365,9 @@ html body.fpbig .ords{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!
 html body.fpbig .ord{padding:8px 10px!important;gap:4px 8px!important}html body.fpbig .ord .ds{display:block!important}html body.fpbig .ord .ic .oimg{width:34px!important;height:34px!important}
 html body.fpbig #game>#shopPanel,html body.fpbig #game>#teamPanel{width:min(1240px,calc(100vw - 24px))!important}
 html body.fpbig #rosterModal .rbox{max-width:1100px}
-html body.fpbig.pop-shop #game>#shopPanel{display:block!important}html body.fpbig #shopPanel>#shop{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:10px!important}
+html body.fpbig.pop-shop #game>#shopPanel{display:block!important}html body.fpbig #shopPanel>#shop{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
 html body.fpbig #shopPanel>h3,html body.fpbig #shopPanel>#ordHint{margin:14px 0 4px!important}
+html body.fpbig #shop .tcg{padding:8px 10px;gap:6px}html body.fpbig #shop .tcg .tart{height:clamp(70px,12vh,120px)!important}html body.fpbig #shop .tcg .ttext,html body.fpbig #shop .tcg .tvs,html body.fpbig #shop .tcg .tpow{font-size:12.5px;line-height:1.35}html body.fpbig #shop .tcg .tstats{gap:2px;padding:6px 8px}
 html body.fpbig .ord{display:grid!important;grid-template-columns:40px 1fr!important;text-align:left!important;justify-items:start!important;align-items:center}
 html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px!important;font-weight:800}html body.fpbig .ord .ds{font-size:13px!important;line-height:1.3}
 .rhic{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin:-6px 2px -4px 0}
@@ -2492,7 +2493,8 @@ const LANDS={get matches(){return FPV||LANDS0.matches},addEventListener:(t,f)=>L
 const COMPACT={get matches(){return (FPV&&!fpBig())||COMPACT0.matches},addEventListener:(t,f)=>COMPACT0.addEventListener(t,f)};
 try{COMPACT.addEventListener('change',()=>{if(G&&G.phase)renderAll()})}catch(e){}
 // copia le regole del telefono in orizzontale sotto body.fp (una volta sola, all'avvio)
-(function(){let out='';const sc=sel=>sel.split(',').map(x=>{x=x.trim();return /^body\b/.test(x)?'body.fp'+x.slice(4):/^html\b/.test(x)?'html:has(body.fp)'+x.slice(4):'body.fp '+x}).join(',');
+(function(){let out='';const sc=sel=>sel.split(',').map(x=>{x=x.trim();if(/#shop \.tcg/.test(x))return 'body.fp:not(.fpbig) '+x;// su PC le carte del market restano intere
+    return /^body\b/.test(x)?'body.fp'+x.slice(4):/^html\b/.test(x)?'html:has(body.fp)'+x.slice(4):'body.fp '+x}).join(',');
   const walk=rules=>{for(const r of rules){if(r.type===1&&!/fpbtn/.test(r.selectorText))out+=sc(r.selectorText)+r.cssText.slice(r.cssText.indexOf('{'))+'\n'}};
   for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r.type===4&&/max-height:\s*520px|max-width:\s*620px/.test(r.conditionText||r.media.mediaText))walk(r.cssRules)}
   const st=document.createElement('style');st.id='fpCss';st.textContent=out;document.head.appendChild(st)})();
