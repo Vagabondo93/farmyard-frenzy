@@ -1943,7 +1943,9 @@ function pickTarget(u,S){
     if(!canTarget(u,e)) continue;
     const d=dist(u,e);
     if(anc&&e.carrying!==u.side&&dist(anc,e)>u.leash&&d>50) continue;
-    const s=prioOf(u,e)*120-d+(u.order==='deboli'?(1-e.hp/e.maxHp)*400-e.hp*2:0);
+    // chi scappa con il nostro uovo: i difensori lo inseguono prima di tutto, il controllo se è a tiro, gli attaccanti con una spinta
+    const rl=roleOf(u.type),egg=e.carrying===u.side?(rl==='def'?10000:rl==='ctl'?(d<250?600:0):rl==='atk'?150:0):0;
+    const s=prioOf(u,e)*120-d+egg+(u.order==='deboli'?(1-e.hp/e.maxHp)*400-e.hp*2:0);
     if(s>bs){bs=s;best=e}
   }
   return best;
