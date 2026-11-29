@@ -320,6 +320,12 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 .tpow{font-size:12.5px;border:2px dashed var(--line);border-radius:12px;padding:6px 9px;color:var(--muted)}
 .tpow.on{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--ink)}
 .qn-roster{display:none!important}
+.fpbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
+/* vista compatta su schermi grandi: il campo usa tutto lo spazio, la colonna di destra resta stretta */
+html body.fp #game{--fieldw:min(calc(100vw - 380px),calc((100dvh - 130px)*var(--far,1.7778)))}
+@media (min-height:521px){html body.fp #game>#shopPanel,html body.fp #game>#teamPanel{left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100vw - 16px));bottom:auto;max-height:calc(100dvh - 90px)}}
+@media (orientation:landscape) and (max-height:520px){.fpbtn{display:none}}
+@media (max-width:620px){.fpbtn{display:none}}
 .popx{display:none}
 .sitebanner{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:12px;font-weight:700;line-height:1.35;background:#2f6fa6;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .sitebanner.hidden{display:none}.sitebanner.work{background:repeating-linear-gradient(-45deg,#f2c230 0 14px,#e3ad12 14px 28px);color:#2b1d00}.sitebanner.warn{background:#c2462e}
@@ -331,9 +337,9 @@ body:has(#game:not(.hidden)) .sitebanner .sbx{width:22px;height:22px}
 .admitem{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--chip)}
 .countov{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:rgba(12,18,8,.9);color:#fff;text-align:center}
 .countov.hidden{display:none}
-.cobox{display:grid;gap:clamp(4px,1.6vh,10px);justify-items:center;width:min(820px,100%);max-height:100%;overflow:hidden;scrollbar-width:none}
+.cobox{display:grid;gap:clamp(4px,1.6vh,10px);justify-items:center;width:min(1100px,100%);max-height:100%;overflow:hidden;scrollbar-width:none}
 .cobox::-webkit-scrollbar{display:none}
-.copool{display:flex;flex-wrap:wrap;gap:clamp(3px,.8vh,6px);justify-content:center;max-width:100%}.copool .uimg{width:clamp(26px,7vh,44px);height:clamp(26px,7vh,44px);padding:2px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid var(--rc,transparent)}
+.copool{display:flex;flex-wrap:wrap;gap:clamp(3px,.8vh,6px);justify-content:center;max-width:100%}.copool .uimg{width:clamp(36px,12vh,84px);height:clamp(36px,12vh,84px);padding:2px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid var(--rc,transparent)}
 .copool .uimg.pk{box-shadow:0 0 0 2px #ffd75e}
 
 @media (max-height:520px){.cobox .corow h3{font-size:13px}.cochip{font-size:12px;padding:1px 8px 1px 2px}.cochip .uimg{width:22px;height:22px}}
@@ -592,6 +598,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
       <button class="btn hidden" id="mailBtn" aria-label="Posta">✉️ <span class="mailn hidden" id="mailN"></span></button>
       <span class="pill" id="eloPill">Ospite</span>
+      <button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
       <button class="btn hidden" id="menuBtn">Menu</button>
     </div>
   </header>
@@ -1529,11 +1536,11 @@ const ANIM={
   gatto:{h:26,stride:6,walk:{n:4,fw:145,fh:133,ax:.5},atk:{n:4,fw:177,fh:138,ax:.459}},
   topi:{h:20,stride:5,walk:{n:4,fw:223,fh:137,ax:.5},carry:{n:4,fw:208,fh:225,ax:.5},atk:{n:4,fw:232,fh:158,ax:.492}},
   assassino:{h:41,stride:7,walk:{n:4,fw:136,fh:135,ax:.5},atk:{n:4,fw:167,fh:117,ax:.441}},
-  talpa:{h:30,stride:5,walk:{n:4,fw:120,fh:130,ax:.5},emerge:{n:4,fw:153,fh:152,ax:.583},dig:{n:4,fw:120,fh:72,ax:.5},burrow:{n:4,fw:129,fh:118,ax:.572},carry:{n:4,fw:106,fh:137,ax:.5}},
-  volpe:{h:28,stride:7,walk:{n:4,fw:222,fh:134,ax:.5},disg:{n:4,fw:211,fh:166,ax:.5},carry:{n:4,fw:209,fh:148,ax:.5}},
+  talpa:{h:30,stride:5,walk:{n:4,fw:120,fh:130,ax:.5},emerge:{n:4,fw:153,fh:152,ax:.583},dig:{n:4,fw:120,fh:72,ax:.5},burrow:{n:4,fw:129,fh:118,ax:.572},carry:{n:4,fw:106,fh:137,ax:.5},atk:{n:4,fw:136,fh:134,ax:.51}},
+  volpe:{h:28,stride:7,walk:{n:4,fw:222,fh:134,ax:.5},disg:{n:4,fw:211,fh:166,ax:.5},carry:{n:4,fw:209,fh:148,ax:.5},atk:{n:4,fw:274,fh:159,ax:.459}},
   asino:{h:50,stride:5,walk:{n:4,fw:112,fh:130,ax:.5},atk:{n:4,fw:130,fh:134,ax:.578},alarm:{n:4,fw:130,fh:134,ax:.578}},
   veterinario:{h:44,stride:6,walk:{n:4,fw:106,fh:129,ax:.5},alarm:{n:4,fw:93,fh:133,ax:.488}},
-  bracconiere:{h:46,stride:6,walk:{n:4,fw:93,fh:130,ax:.5},carry:{n:4,fw:95,fh:130,ax:.5},atk:{n:4,fw:130,fh:125,ax:.483},trap:{n:4,fw:124,fh:136,ax:.5}},
+  bracconiere:{h:46,stride:6,walk:{n:4,fw:93,fh:130,ax:.5},carry:{n:4,fw:98,fh:131,ax:.5},atk:{n:4,fw:130,fh:125,ax:.483},trap:{n:4,fw:124,fh:136,ax:.5}},
   benefattore:{h:49,stride:6,walk:{n:4,fw:99,fh:129,ax:.5},spawn:{n:4,fw:125,fh:132,ax:.488}},
   arnia:{h:36,idle:{n:4,fw:124,fh:130,ax:.5}},
   trombettiere:{h:50,stride:6,walk:{n:4,fw:90,fh:129,ax:.5},alarm:{n:4,fw:116,fh:131,ax:.571},carry:{n:4,fw:86,fh:130,ax:.5}},
@@ -1555,13 +1562,13 @@ const ANIM={
   avicoltore:{h:45,stride:7,walk:{n:4,fw:98,fh:130,ax:.5},alarm:{n:4,fw:140,fh:118,ax:.487},atk:{n:4,fw:140,fh:118,ax:.487}},
   coltivatore:{h:45,stride:6,walk:{n:4,fw:100,fh:129,ax:.5},spawn:{n:4,fw:103,fh:127,ax:.498},atk:{n:4,fw:139,fh:116,ax:.566}},
   procione:{h:32,stride:8,walk:{n:4,fw:193,fh:133,ax:.5},carry:{n:4,fw:190,fh:150,ax:.5},alarm:{n:4,fw:234,fh:158,ax:.471},atk:{n:4,fw:218,fh:134,ax:.494}},
-  postina:{h:49,stride:10,walk:{n:4,fw:96,fh:129,ax:.5},carry:{n:4,fw:97,fh:124,ax:.5}},
+  postina:{h:49,stride:10,walk:{n:4,fw:96,fh:129,ax:.5},carry:{n:4,fw:97,fh:124,ax:.5},atk:{n:4,fw:124,fh:127,ax:.446}},
   carpentiera:{h:45,stride:7,walk:{n:4,fw:98,fh:130,ax:.5},spawn:{n:4,fw:118,fh:132,ax:.508}},
   chioccia:{h:40,fps:2.5,hitT:.16,idle:{n:4,fw:116,fh:130,ax:.5},hit:{n:4,fw:139,fh:145,ax:.525},idle1:{n:4,fw:116,fh:130,ax:.5},idle2:{n:4,fw:116,fh:130,ax:.5},hit1:{n:4,fw:138,fh:144,ax:.521}},
   castoro:{h:34,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},spawn:{n:4,fw:175,fh:131,ax:.484},atk:{n:4,fw:205,fh:153,ax:.604}},
   tartaruga:{h:34,stride:8,walk:{n:4,fw:178,fh:132,ax:.5},carry:{n:4,fw:177,fh:189,ax:.5},shell:{n:4,fw:188,fh:151,ax:.519},shellc:{n:4,fw:171,fh:175,ax:.526},atk:{n:4,fw:211,fh:128,ax:.456}},
   falco:{h:36,fly:{n:4,fw:191,fh:216,ax:.542},atk:{n:4,fw:212,fh:207,ax:.515}},
-  gazza:{h:34,fly:{n:4,fw:186,fh:193,ax:.994,ox:78},carry:{n:4,fw:184,fh:192,ax:.994,ox:78}},
+  gazza:{h:34,fly:{n:4,fw:186,fh:193,ax:.994,ox:78},carry:{n:4,fw:184,fh:192,ax:.994,ox:78},atk:{n:4,fw:207,fh:204,ax:.994,ox:87}},
 };
 // file: icons/anim/<personaggio>-walk|atk|fly.webp; ax = punto d'aggancio nel fotogramma (0 sinistra, 1 destra), ox = suo spostamento dal centro (px a scala 128)
 for(const k in ANIM)for(const m of ['walk','atk','fly','st','carry','hit','alarm','emerge','dig','burrow','disg','trap','spawn','idle','sleep','sleepc','idle1','idle2','hit1','shell','shellc'])if(ANIM[k][m]){const a=ANIM[k][m];a.im=new Image();a.im.src=`icons/anim/${k}-${m}.webp`}
@@ -2297,8 +2304,21 @@ if(LANG!=='it')for(const f of ['fillText','strokeText','measureText']){const o=c
 let DPR=1;
 const COARSE=matchMedia('(pointer:coarse)').matches;
 // market a icone solo da telefono (verticale o orizzontale); da PC restano le carte con Compra
-const LANDS=matchMedia('(orientation:landscape) and (max-height:520px)');
-const COMPACT=matchMedia('(max-width:620px),(orientation:landscape) and (max-height:520px)');try{COMPACT.addEventListener('change',()=>{if(G&&G.phase)renderAll()})}catch(e){}
+const LANDS0=matchMedia('(orientation:landscape) and (max-height:520px)'),COMPACT0=matchMedia('(max-width:620px),(orientation:landscape) and (max-height:520px)');
+// Vista compatta (anche da PC): la stessa disposizione del telefono in orizzontale, attivata con il pulsante in alto
+let FPV=false;try{FPV=localStorage.getItem('ff-fp')==='1'}catch(e){}
+const LANDS={get matches(){return FPV||LANDS0.matches},addEventListener:(t,f)=>LANDS0.addEventListener(t,f)};
+const COMPACT={get matches(){return FPV||COMPACT0.matches},addEventListener:(t,f)=>COMPACT0.addEventListener(t,f)};
+try{COMPACT.addEventListener('change',()=>{if(G&&G.phase)renderAll()})}catch(e){}
+// copia le regole del telefono in orizzontale sotto body.fp (una volta sola, all'avvio)
+(function(){let out='';const sc=sel=>sel.split(',').map(x=>{x=x.trim();return /^body\b/.test(x)?'body.fp'+x.slice(4):/^html\b/.test(x)?x:'body.fp '+x}).join(',');
+  const walk=rules=>{for(const r of rules){if(r.type===1&&!/fpbtn/.test(r.selectorText))out+=sc(r.selectorText)+r.cssText.slice(r.cssText.indexOf('{'))+'\n'}};
+  for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r.type===4&&/max-height:\s*520px|max-width:\s*620px/.test(r.conditionText||r.media.mediaText))walk(r.cssRules)}
+  const st=document.createElement('style');st.id='fpCss';st.textContent=out;document.head.appendChild(st)})();
+function setFP(on){FPV=!!on;try{localStorage.setItem('ff-fp',FPV?'1':'0')}catch(e){}document.body.classList.toggle('fp',FPV);
+  $('fpTxt').textContent=FPV?'Vista normale':'Vista compatta';$('fpBtn').classList.toggle('on',FPV);if(!FPV&&typeof setPop==='function')setPop(null);
+  if(G&&G.phase)renderAll();try{fitCanvas()}catch(e){}}
+$('fpBtn').onclick=()=>setFP(!FPV);setFP(FPV);
 function fitCanvas(){const k=Math.min(COARSE?2:3,Math.max(1,(window.devicePixelRatio||1)*(cv.clientWidth||W)/W));
   if(Math.abs(k-DPR)<.05&&cv.width===Math.round(W*DPR))return;DPR=k;cv.width=Math.round(W*k);cv.height=Math.round(H*k);ctx.setTransform(k,0,0,k,0,0)}
 fitCanvas();try{new ResizeObserver(fitCanvas).observe(cv)}catch(e){addEventListener('resize',fitCanvas)}
@@ -2618,8 +2638,11 @@ function telRound(o){const T=G&&G.tel;if(!T||!o||!G.telField)return;const seen=n
   for(const u of G.telField){if(u.o){telAdd(T.oc,u.t);telAdd(T.ot,u.t+'|'+u.o)}
     if(seen.has(u.t))continue;seen.add(u.t);telAdd(T.fi,u.t);if(o.winner!=null)telAdd(o.winner===G.me?T.dw:T.dl,u.t)}
   G.telField=null}
-function telSend(res){const T=G&&G.tel;if(!T||G.telSent||!DB||!UID||!Object.keys(T.of).length)return;G.telSent=true;
-  DB.doc(`telemetry/${Date.now()}_${Math.random().toString(36).slice(2,8)}`).set({at:Date.now(),mode:G.mode,variant:G.variant,ranked:!!G.ranked,online:isMP(),rounds:G.round,res,...T}).then(()=>{METAT=0}).catch(()=>{})}
+// si salva a ogni fine round (sempre lo stesso documento della partita), così contano anche le partite chiuse a metà
+function telSave(res){const T=G&&G.tel;if(!T||!DB||!UID||!Object.keys(T.of).length)return;
+  if(!G.telId)G.telId=`${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+  DB.doc('telemetry/'+G.telId).set({at:Date.now(),mode:G.mode,variant:G.variant,ranked:!!G.ranked,online:isMP(),rounds:G.round,res:res??null,...T}).then(()=>{METAT=0}).catch(e=>{try{console.warn('Meta: partita non salvata',e)}catch(x){}})}
+function telSend(res){if(!G||G.telSent)return;G.telSent=true;telSave(res)}
 
 // ---------- flusso round ----------
 function startBattle(){
@@ -2632,7 +2655,7 @@ function startBattle(){
   renderAll();
 }
 function endRound(){
-  telRound(G.sim&&G.sim.over);wakeOff();
+  telRound(G.sim&&G.sim.over);telSave();wakeOff();
   {const o=G.sim&&G.sim.over;if(o&&o.winner!=null)buzz(o.winner===G.me?[30,50,70]:90)}
   if(G.mode==='rumble'){rumbleEnd();return}
   const S=G.sim,o=S.over;G.phase='result';

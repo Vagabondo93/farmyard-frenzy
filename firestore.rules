@@ -40,7 +40,8 @@ service cloud.firestore {
     // statistiche anonime delle partite (sezione Meta): tutti leggono, chi ha fatto l'accesso aggiunge, nessuno modifica
     match /telemetry/{id} {
       allow read: if true;
-      allow create: if request.auth != null && request.resource.size() < 40;
+      // ogni partita aggiorna il suo riepilogo a fine round
+      allow create, update: if request.auth != null && request.resource.size() < 40;
     }
     // amministratori: un documento admins/<id> {on: true} creato a mano dalla console di Firebase
     match /admins/{uid} {
