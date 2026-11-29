@@ -7,7 +7,7 @@ const {chromium}=require('playwright');const fs=require('fs'),path=require('path
 const VAR=process.env.VAR||'classic',ORDP=+process.env.ORDP||.3,N=+process.argv[2]||3000, BUDGET=+process.argv[3]||12, STAR2=+process.argv[4]||0, ROUND=+process.argv[5]||3;
 (async()=>{
 const src=fs.readFileSync(process.env.F||path.join(__dirname,'..','index.html'),'utf8').replace('let G;',
- 'let G;window.__api={UNITS:()=>UNITS,ORD:()=>ORDERS,COST:()=>COST,makeSim:(s)=>makeSim(s),step:(S,d)=>step(S,d),setG:g=>{G=g},pos:(t,n,r)=>defaultPos(t,n,r),mul:mulberry,field:h=>setField(h)};');
+ 'let G;window.__api={UNITS:()=>UNITS,ORD:()=>ORDERS,COST:()=>COST,makeSim:(s)=>makeSim(s),step:(S,d)=>step(S,d),setG:g=>{G=g},pos:(t,n,r)=>defaultPos(t,n,r),mul:mulberry,field:h=>setField(h),ok:(t,k)=>ordOK(t,k)};');
 const tmp=path.join(os.tmpdir(),'ff-bilanciamento-'+process.pid+'.html');fs.writeFileSync(tmp,src);
 const b=await chromium.launch();const p=await b.newPage({locale:'it-IT'});const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await p.goto('file://'+tmp);
@@ -16,11 +16,13 @@ const res=await p.evaluate(({N,BUDGET,STAR2,ROUND,VAR,ORDP})=>{
   // solo i personaggi davvero acquistabili in questa mappa e in questo round
   const types=Object.keys(U).filter(k=>!U[k].hidden&&(VAR==='fog'||!U[k].fogOnly)&&!(VAR!=='classic'&&U[k].classicOnly)&&(U[k].minRound||1)<=ROUND&&(U[k].t<3||ROUND>=3));
   const rng=A.mul(12345);
+  // solo ordini che hanno effetto su quel personaggio (come nel gioco)
+  const ord=t=>{if(rng()>=ORDP)return null;const L=O.filter(k=>A.ok(t,k));return L.length?L[Math.floor(rng()*L.length)]:null};
   const thieves=types.filter(t=>U[t].tags.includes('Ladro'));
   const team1=()=>{let g=BUDGET,list=[];let guard=0;
-    {const t=thieves.filter(t=>(U[t].cost??C[U[t].t])<=g)[Math.floor(rng()*thieves.filter(t=>(U[t].cost??C[U[t].t])<=g).length)];g-=(U[t].cost??C[U[t].t]);list.push({type:t,star:1,order:rng()<ORDP?O[Math.floor(rng()*O.length)]:null})}
+    {const t=thieves.filter(t=>(U[t].cost??C[U[t].t])<=g)[Math.floor(rng()*thieves.filter(t=>(U[t].cost??C[U[t].t])<=g).length)];g-=(U[t].cost??C[U[t].t]);list.push({type:t,star:1,order:ord(t)})}
     while(g>=1&&list.length<7&&guard++<50){const t=types[Math.floor(rng()*types.length)];const c=(U[t].cost??C[U[t].t])*(STAR2&&rng()<STAR2?3:1);if(c>g)continue;g-=c;
-      list.push({type:t,star:c>(U[t].cost??C[U[t].t])?2:1,order:rng()<ORDP?O[Math.floor(rng()*O.length)]:null})}
+      list.push({type:t,star:c>(U[t].cost??C[U[t].t])?2:1,order:ord(t)})}
     return list.map((x,i)=>({uid:i+1,...x,bench:false,...A.pos(x.type,i,rng)}));};
   const team=()=>DUO?[...team1(),...team1().map(b=>({...b,uid:b.uid+100}))]:team1();
   const st={};for(const t of types)st[t]={n:0,w:0,l:0,d:0};const co={},pr={};const add=(m,k,r)=>{const x=m[k]||(m[k]={n:0,w:0,l:0,d:0});x.n++;x[r]++};const os={};for(const o of O)os[o]={n:0,w:0,l:0,d:0};

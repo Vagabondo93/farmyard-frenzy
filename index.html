@@ -1364,8 +1364,8 @@ const UNITS={
    d:"Velocissima all'andata, ma con l'uovo in bocca rallenta. Schiva il 30% dei colpi corpo a corpo e scavalca il Tacchino.",beats:'Tacchino, Bracconiere',loses:'Cane, Cacciatrice'},
  cane:{n:'Cane',i:'🐕',t:2,cost:4,tags:['Animale','Guardiano'],hp:38,dmg:6,spd:74,rng:18,cd:.9,role:'guard',guardR:140,prio:{Ladro:4},bonus:{Ladro:1.5},carry:.7,sniff:60,
    d:"Difende un'area ampia e insegue i ladri facendo doppio danno. Non vede i ladri invisibili né la talpa sottoterra. Se restate senza ladri e hai una Cacciatrice, diventa cane da riporto e va a prendere l'uovo.",beats:'Faina, ladri visibili',loses:'Cacciatrice, Mais, Ladro invisibile'},
- spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:230,dmg:0,spd:0,role:'static',lure:180,lureTag:'Umano',lureNoOrder:true,slowFly:150,
-   d:'Piazzalo dove vuoi, anche in campo nemico. Rallenta del 50% chi vola entro 180. Gli Umani nemici senza ordine lo attaccano, e il Ladro senza ordine si spaventa e perde 2,5 s. Se viene distrutto perde una stella; senza stelle in più va perso.',beats:'Corvo, Cacciatrice, Poliziotto, Assassino senza ordini',loses:'Animali, Umani con un ordine'},
+ spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:230,dmg:0,spd:0,role:'static',lure:180,lureTag:'Umano',lureNoOrder:false,slowFly:150,
+   d:'Piazzalo dove vuoi, anche in campo nemico. Rallenta del 50% chi vola entro 180. Gli Umani nemici lo attaccano anche se hanno un ordine, e il Ladro si spaventa e perde 2,5 s, anche se è invisibile. Se viene distrutto perde una stella; senza stelle in più va perso.',beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
  mais:{n:'Mais',i:'🌽',t:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:200,lureTag:'Animale',
    d:'Piazzalo dove vuoi, anche in campo nemico. Gli Animali nemici entro 180 lo attaccano, e Faina e Gazza si fermano 2,5 s a mangiarlo. Se viene distrutto perde una stella; senza stelle in più va perso.',beats:'Tacchino, Cane, Corvo',loses:'Umani'},
  gallico:{n:'Galli-co',i:'🐓',t:3,cost:5,tags:['Animale','Guardiano'],hp:84,dmg:5,spd:50,rng:18,cd:.9,role:'guard',guardR:100,taunt:78,block:true,blockAll:true,blockMul:.6,stunHit:.15,
@@ -1426,12 +1426,12 @@ const UNITS={
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
    d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Coltivatore: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Coltivatore',loses:'Lupo, Toro, Gazza'},
- staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto'],hp:120,dmg:0,spd:0,role:'static',wall:22},
+ staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:120,dmg:0,spd:0,role:'static',wall:22},
  apicoltore:{n:'Apicoltore',i:'🐝',t:3,cost:5,minRound:3,tags:['Umano'],hp:55,dmg:2.5,spd:55,rng:38,cd:1,ranged:true,smoke:true,cone:.6,role:'guard',guardR:120,spawns:{type:'arnia',every:999,max:1},
    d:"All'inizio piazza un'arnia: le api pungono (5 danni al secondo) e rallentano del 40% i nemici entro 85. Con l'affumicatore soffia un cono di fumo davanti a sé, fino a 38: fa 2,5 danni a tutti i nemici nel fumo, anche a chi vola.",beats:'Topi, Faina, Ladro',loses:'Spazzino, Gazza, Falco'},
  trombettiere:{n:'Trombettiere',i:'🎺',t:1,tags:['Umano'],hp:36,dmg:0,spd:50,role:'escort',guardR:130,follow:true,bugle:6,
    d:"Segue chi nella tua squadra ha il ruolo di ladro (Ladro, Faina, Gazza ladra, Topi…) restando qualche passo indietro, anche quando la Talpa è sottoterra. Dopo un secondo suona la carica: tutti gli alleati vanno il 35% più veloci per 6 s (8 s se ★★). Se la squadra resta senza ladri, va lui a rubare l'uovo.",beats:'Talpa, ladri lenti',loses:'Chi lo raggiunge'},
- arnia:{n:'Arnia',i:'🍯',t:1,hidden:true,tags:['Oggetto'],hp:60,dmg:0,spd:0,role:'static',aura:{r:85,dps:5,slow:.6}},
+ arnia:{n:'Arnia',i:'🍯',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:60,dmg:0,spd:0,role:'static',aura:{r:85,dps:5,slow:.6}},
  germoglio:{n:'Germoglio',i:'🌱',t:1,hidden:true,tags:['Oggetto','Esca'],hp:45,dmg:0,spd:0,role:'static',lure:150,lureTag:'Animale',eat:.75},
  monete:{n:'Monete',i:'🪙',t:1,hidden:true,tags:['Oggetto','Esca'],hp:40,dmg:0,spd:0,role:'static',lure:120,lureTag:'Umano',eat:1.5,bribe:220},
  poliziotto:{n:'Poliziotto',i:'👮',t:2,cost:4,tags:['Umano','Guardiano'],hp:56,dmg:5.5,spd:55,rng:85,cd:1,ranged:true,role:'guard',guardR:230,prio:{Ladro:4,Umano:1},bonus:{Ladro:1.35},bonusType:{ladro:1.4},arrest:true,missFly:.5,
@@ -1447,7 +1447,7 @@ const P3={
  tacchino:{n:"Muraglia",d:"Attira gli attacchi entro 160 e rallenta anche la Faina.",m:{taunt:160,blockAll:true}},
  faina:{n:"Fantasma",d:"Invisibile per i primi 6 s, schiva il 60% dei colpi corpo a corpo e con l'uovo in bocca resta velocissima.",m:{dodge:.6,invis:4,carry:.82}},
  cane:{n:"Branco",d:"Entra in campo insieme ad altri 2 cani.",m:{pack:2}},
- spaventa:{n:"Terrore",d:"Raggio 220: chi vola si blocca del tutto e attira anche gli Umani con un ordine.",m:{lure:220,slowFly:220,slowFlyMul:0,lureNoOrder:false}},
+ spaventa:{n:"Terrore",d:"Raggio 220: chi vola si blocca del tutto.",m:{lure:220,slowFly:220,slowFlyMul:0}},
  mais:{n:"Banchetto",d:"Raggio 260 e ricresce: recupera 12 vita al secondo.",m:{lure:260,regen:12}},
  ladro:{n:"Ombra",d:"Invisibile finché non prende l'uovo, poi di nuovo invisibile per 3 s.",m:{invis:999,reinvis:3}},
  cacciatore:{n:"Cecchino",d:"Gittata 300 e spara più spesso.",m:{rng:300,cd:.9}},
@@ -1485,22 +1485,24 @@ const P3={
  talpa:{n:"Tunnel",d:"Dopo aver preso l'uovo torna sottoterra e lo porta a casa senza farsi vedere.",m:{reburrow:true}},
 };
 const ORDERS={
- guardia:{n:'Guardia',i:'🛡️',d:"Diventa un difensore: resta entro 150 dal tuo uovo e attacca chi si avvicina."},
+ guardia:{n:'Guardia',i:'🛡️',d:"Diventa un difensore: resta entro 150 dal tuo uovo e attacca chi si avvicina. Se rubano l'uovo insegue il ladro ovunque e torna al suo posto solo quando l'uovo è di nuovo a casa. Un ladro con Guardia non ruba più: difende con un attacco debole."},
  assalto:{n:'Assalto',i:'⚔️',d:"Combatte attorno all'uovo nemico per aprire la strada ai tuoi ladri. Nessun effetto sui ladri."},
  mirinoU:{n:'Mirino: Umani',i:'🎯',d:"Priorità assoluta agli Umani.",prio:{Umano:6}},
  mirinoA:{n:'Mirino: Animali',i:'🐾',d:"Priorità assoluta agli Animali.",prio:{Animale:6}},
  mirinoL:{n:'Mirino: Ladri',i:'🔎',d:"Priorità assoluta ai Ladri.",prio:{Ladro:6}},
- scorta:{n:'Scorta',i:'🤝',d:"Segue il tuo ladro (prima chi porta l'uovo) e attacca chi gli si avvicina."},
+ scorta:{n:'Scorta',i:'🤝',d:"Segue il tuo ladro (prima chi porta l'uovo) e attacca chi gli si avvicina. Non si fa distrarre dalle provocazioni, ma le esche sì."},
  fianco:{n:'Aggiramento',i:'↪️',d:"Passa dal bordo del campo invece che dal centro, all'andata e al ritorno."},
  attesa:{n:'Attesa',i:'⏳',d:"Resta fermo i primi 4 secondi, poi agisce. Utile per far partire prima gli altri."},
  scatto:{n:'Scatto',i:'💨',d:"+25% velocità, −25% vita."},
  corazza:{n:'Corazza',i:'🧱',d:"+40% vita, −15% velocità."},
  ritirata:{n:'Ritirata',i:'🩹',d:"Sotto il 35% di vita torna all'uovo e si cura fino all'80%."},
- mirinoT:{n:'Mirino: Tiratori',i:'🏹',d:"Priorità assoluta alla Cacciatrice, al Poliziotto e agli altri che sparano da lontano.",prio:{Tiratore:7,Guardiano:1}},
- mirinoO:{n:'Mirino: Esche',i:'🧺',d:"Va per prima cosa a distruggere esche e arnie nemiche.",prio:{Oggetto:10}},
- deboli:{n:'Finisci i feriti',i:'🩸',d:"Sceglie sempre il nemico con meno vita rimasta."},
+ mirinoT:{n:'Mirino: Tiratori',i:'🏹',d:"Priorità assoluta ai Tiratori: Cacciatrice, Poliziotto e gli altri che sparano da lontano.",prio:{Tiratore:6}},
+ mirinoV:{n:'Mirino: Volanti',i:'🪶',noImg:true,d:"Priorità assoluta a chi vola. Solo per chi può colpire i volanti.",prio:{Volante:6}},
+ mirinoO:{n:'Mirino: Esche',i:'🧺',d:"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.",prio:{Esca:10}},
+ mirinoS:{n:'Mirino: Strutture',i:'🪓',noImg:true,d:"Va per prima cosa ad abbattere staccionate e arnie nemiche.",prio:{Struttura:10}},
+ deboli:{n:'Finisci i feriti',i:'🩸',d:"Tra i nemici entro 200 sceglie quello con meno vita rimasta."},
  mimetica:{n:'Mimetica',i:'🌿',d:"Invisibile per i primi 4 secondi: nessuno può prenderla di mira."},
- centro:{n:'Presidia il centro',i:'🚩',d:"Si piazza a metà campo e attacca chi prova a passare."},
+ centro:{n:'Presidia il centro',i:'🚩',d:"Si piazza a metà campo e attacca chi prova a passare. Se gli passa vicino chi porta il tuo uovo, lo insegue ovunque."},
 };
 
 const IMG={};
@@ -1565,7 +1567,16 @@ const ANIM={
 for(const k in ANIM)for(const m of ['walk','atk','fly','st','carry','hit','alarm','emerge','dig','burrow','disg','trap','spawn','idle','sleep','sleepc','idle1','idle2','hit1','shell','shellc'])if(ANIM[k][m]){const a=ANIM[k][m];a.im=new Image();a.im.src=`icons/anim/${k}-${m}.webp`}
 // icone disegnate degli ordini (cartella icons/, file ord-<chiave>.webp); se non si caricano resta l'emoji
 const OIMG={};
-for(const k in ORDERS){ORDERS[k].img='icons/ord-'+k+'.webp';const im=new Image();im.src=ORDERS[k].img;OIMG[k]=im}
+for(const k in ORDERS){if(ORDERS[k].noImg)continue;ORDERS[k].img='icons/ord-'+k+'.webp';const im=new Image();im.src=ORDERS[k].img;OIMG[k]=im}
+// ordini che hanno un effetto su quel personaggio (gli altri non si possono comprare)
+function ordOK(type,k){const d=UNITS[type];if(!d||d.noOrders||!ORDERS[k])return false;
+  const stat=d.role==='static'||!(d.spd>0),thief=d.role==='thief',atk=d.dmg>0,air=!!(d.ranged||d.flying||d.hitAir);
+  if(stat)return k==='corazza';
+  if(['mirinoU','mirinoA','mirinoL','mirinoT','mirinoO','mirinoS','deboli'].includes(k))return atk;
+  if(k==='mirinoV')return atk&&air;
+  if(['assalto','centro','scorta'].includes(k))return !thief;
+  if(k==='fianco')return thief;
+  return true}
 const OIC=o=>o.img?`<img class="oimg" src="${o.img}" alt="">`:o.i;
 for(const k in ARTSRC) UNITS[k].img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke-linejoin='round'>${ARTSRC[k]}</svg>`);
 // illustrazioni disegnate (cartella icons/); dove manca si usa il disegno vettoriale qui sopra
@@ -1735,13 +1746,20 @@ function botTurn(p,rng,ec,sk=.7){
     }
     if(buyUnit(p,best.i,rng)!=='ok'&&!merge) break;
   }
-  const fits=(o,role)=>({fianco:['thief'],scatto:['thief','hunter'],attesa:['thief'],mirinoL:['guard','scout'],corazza:['guard','thief'],
-    guardia:['hunter'],mirinoT:['hunter','assault'],mirinoO:['hunter'],deboli:['hunter','guard'],mimetica:['thief'],centro:['hunter','guard'],mirinoA:['hunter','guard'],mirinoU:['hunter','guard'],assalto:['hunter','guard'],scorta:['hunter','guard','center','medic','escort','scout','assault'],ritirata:['guard','hunter','thief']})[o]||[];
-  for(let oi=0;oi<p.orders.length;oi++){
-    const o=p.orders[oi]; if(!o||p.gold<ORDER_COST) continue;
-    const u=p.board.find(b=>!b.order&&fits(o,UNITS[b.type].role).includes(UNITS[b.type].role));
-    if(u&&rng()<.35+.6*sk){u.order=o;p.orders[oi]=null;p.gold-=ORDER_COST}
-  }
+  // ordini scelti guardando la squadra avversaria del round prima (ec), solo quelli che hanno effetto sul personaggio
+  {const D=b=>UNITS[b.type],cnt=f=>ec.filter(b=>UNITS[b.type]&&f(UNITS[b.type])).length,eh=t=>ec.some(b=>b.type===t);
+    const shoot=cnt(d=>d.tags.includes('Tiratore')),fly=cnt(d=>d.flying),bait=cnt(d=>d.tags.includes('Esca')),
+      struct=cnt(d=>d.tags.includes('Struttura'))+(eh('carpentiera')?2:0)+(eh('apicoltore')?1:0),mid=cnt(d=>['center','guard'].includes(d.role)||!!d.stink),
+      th=cnt(d=>d.role==='thief'),hum=cnt(d=>d.tags.includes('Umano')),ani=cnt(d=>d.tags.includes('Animale'));
+    const want=b=>{const d=D(b),r=d.role,c=[];
+      if(r==='thief'){c.push(['scatto',3]);if(mid>=3)c.push(['fianco',2+mid*.5]);if(shoot)c.push(['mimetica',2.4+shoot*.6])}
+      else if(r==='static'){if(d.tags.includes('Esca'))c.push(['corazza',1.5])}
+      else if(d.dmg>0){if(struct>=2)c.push(['mirinoS',1+struct*.8]);if(bait>=2)c.push(['mirinoO',1+bait*.8]);if(fly>=2)c.push(['mirinoV',1.5+fly*.6]);
+        if(shoot>=2)c.push(['mirinoT',1.5+shoot*.6]);if(th>=3)c.push(['mirinoL',1+th*.5]);if(hum>=4)c.push(['mirinoU',2]);if(ani>=4)c.push(['mirinoA',2]);
+        if(r==='guard')c.push(['corazza',1.6]);if(r==='hunter')c.push(['assalto',1.3],['deboli',1.1])}
+      return c.filter(([k])=>ordOK(b.type,k)).sort((a,b)=>b[1]-a[1])[0]};
+    let bought=0;for(const b of [...p.board].filter(b=>!b.bench&&!b.order).sort((a,b)=>UNITS[b.type].t-UNITS[a.type].t)){
+      if(bought>=2||p.gold<ORDER_COST)break;const w=want(b);if(w&&rng()<.35+.6*sk){b.order=w[0];p.gold-=ORDER_COST;bought++}}}
   let n={};
   for(const b of p.board){
     const r=UNITS[b.type].role; n[r]=(n[r]||0)+1; const k=n[r]-1;
@@ -1754,7 +1772,8 @@ function botTurn(p,rng,ec,sk=.7){
 // ---------- simulazione ----------
 function spawn(b,side,id){
   if(UNITS[b.type]&&UNITS[b.type].noOrders&&b.order)b={...b,order:null}; // l'Asino fa di testa sua
-  const d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type],st=b.star>=2,sm=[1,1,1.8,3][b.star];
+  let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
+  if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:3,rng:18,cd:1});// un ladro di guardia si difende
   let hp=d.hp*sm,spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
   if(b.order==='scatto'){spd*=1.25;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   const prio=Object.assign({},d.prio||{}); const o=ORDERS[b.order];
@@ -1936,7 +1955,11 @@ function pickTarget(u,S){
   // Scorta: resta attaccata a chi accompagna; se se ne allontana prima lo raggiunge, e non si fa distrarre da esche e provocazioni
   if(esc){const a=anchorOf(u,S);if(a&&dist(u,a)>90)return null}
   if(u.def.followFly&&!esc) return en.filter(e=>canTarget(u,e)&&dist(u,e)<60).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null; // l'Avicoltore si difende solo da vicino
-  const l=!esc&&!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&canTarget(u,e));if(l)return l;
+  // chi porta il nostro uovo: Guardia lo insegue sempre, Presidia il centro se passa nella sua zona (poi non lo molla)
+  {const c=en.find(e=>e.carrying===u.side&&canTarget(u,e));
+    if(c&&(u.order==='guardia'||(u.order==='centro'&&(u.chase===c.id||Math.hypot(c.x-(W/2-(u.side?-1:1)*60),c.y-u.sy)<220)))){u.chase=c.id;return c}
+    if(!c)u.chase=null}
+  const l=!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&canTarget(u,e));if(l)return l;
   const tz=!esc&&en.find(e=>e.def.taunt&&dist(u,e)<e.def.taunt&&canTarget(u,e)); if(tz) return tz;
   const anc=anchorOf(u,S); let best=null,bs=-1e9;
   for(const e of en){
@@ -1944,8 +1967,8 @@ function pickTarget(u,S){
     const d=dist(u,e);
     if(anc&&e.carrying!==u.side&&dist(anc,e)>u.leash&&d>50) continue;
     // chi scappa con il nostro uovo: i difensori lo inseguono prima di tutto, il controllo se è a tiro, gli attaccanti con una spinta
-    const rl=roleOf(u.type),egg=e.carrying===u.side?(rl==='def'?10000:rl==='ctl'?(d<250?600:0):rl==='atk'?150:0):0;
-    const s=prioOf(u,e)*120-d+egg+(u.order==='deboli'?(1-e.hp/e.maxHp)*400-e.hp*2:0);
+    const rl=u.order==='guardia'||u.order==='scorta'||u.order==='centro'?'def':u.order==='assalto'?'atk':roleOf(u.type),egg=e.carrying===u.side?(rl==='def'?10000:rl==='ctl'?(d<250?600:0):rl==='atk'?150:0):0;
+    const s=prioOf(u,e)*120-d+egg+(u.order==='deboli'&&d<200?(1-e.hp/e.maxHp)*400-e.hp*2:0);
     if(s>bs){bs=s;best=e}
   }
   return best;
@@ -2138,7 +2161,7 @@ function think(u,S,dt){
     if(d>40&&d<240){u.chargeT=.9;u.chargeCd=u.def.chargeCd||5;u.chargeHit={};u.chDir={x:(tg.x-u.x)/d,y:(tg.y-u.y)/d};fx(S,u.x,u.y-24,'CARICA!','#ffb0a0');return}}
   if(tg){const hit=u.def.rng+(u.def.ranged?0:14),d=dist(u,tg);
     if(d<=hit){if(u.cd<=0)attack(u,tg,S)} else moveTo(u,tg.x,tg.y,dt,S); return}// spinge da lontano, ma colpisce solo da vicino
-  if(own.state==='dropped'&&dist(u,own)<320){moveTo(u,own.x,own.y,dt,S);return}
+  if(own.state==='dropped'&&(dist(u,own)<320||u.order==='guardia')){moveTo(u,own.x,own.y,dt,S);return}
   const p=idlePoint(u,S); if(dist(u,p)>5) moveTo(u,p.x,p.y,dt,S);
 }
 function step(S,dt){
@@ -2701,7 +2724,7 @@ function renderAll0(){
       <span class="si-ring">${d.img?IC(d):`<span class="si-emo">${d.i}</span>`}</span><span class="si-cost${c!==(d.cost??COST[d.t])?' up':''}">${c}</span>
       ${two?'<span class="si-st">★★</span>':n?`<span class="si-have" title="Copie che hai già">${n}/3</span>`:''}<span class="si-name">${d.n}</span></div>`}).join('');
   $('ordHint').textContent=selU?`Ordine per ${UNITS[selU.type].n}${selU.order?` (ora: ${ORDERS[selU.order].n})`:''}: tocca un ordine per comprarlo.`:'Tocca prima una tua unità, poi l\'ordine che vuoi darle. Ogni unità tiene un ordine alla volta. Sul campo puoi anche cliccarla (o tenerla premuta da telefono) per il menu rapido.';
-  $('orders').innerHTML=Object.entries(ORDERS).map(([k,d])=>`<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
+  $('orders').innerHTML=Object.entries(ORDERS).filter(([k])=>!selU||ordOK(selU.type,k)).map(([k,d])=>`<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
       <span class="cost">${ORDER_COST}</span><span class="ic">${OIC(d)}</span>
       <span class="nm">${d.n}</span><span class="ds">${d.d}</span></button>`).join('');
   const field=p.board.filter(b=>!b.bench),bench=p.board.filter(b=>b.bench);
@@ -2805,7 +2828,7 @@ document.addEventListener('click',e=>{
     if(!u){toast('Tocca prima una tua unità (sul campo o nella squadra), poi l\'ordine.');return}
     if(UNITS[u.type].noOrders){toast('L\'Asino fa di testa sua: non prende ordini.');return}
     if(p.gold<ORDER_COST){toast('Oro insufficiente.');return}
-    const k=t.dataset.ord;if(!ORDERS[k])return;if(u.order===k){toast('Ha già questo ordine.');return}u.order=k;p.gold-=ORDER_COST;toast(`${UNITS[u.type].n} ora ha l'ordine ${ORDERS[u.order].n}.`);renderAll();return}
+    const k=t.dataset.ord;if(!ORDERS[k])return;if(!ordOK(u.type,k)){toast('Questo ordine non ha effetto su questo personaggio.');return}if(u.order===k){toast('Ha già questo ordine.');return}u.order=k;p.gold-=ORDER_COST;toast(`${UNITS[u.type].n} ora ha l'ordine ${ORDERS[u.order].n}.`);renderAll();return}
   if(t.dataset.sel){G.sel=G.sel===+t.dataset.sel?null:+t.dataset.sel;renderAll()}
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-sel]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.click()}});
@@ -2852,7 +2875,7 @@ function renderUnitMenu(){const el=$('unitMenu');
   const d=UNITS[b.type],o=UMO&&ORDERS[UMO];
   el.innerHTML=`<div class="umh">${IC(d)}<b>${d.n}</b><span class="st">${'★'.repeat(b.star)}</span><span class="pill gold">Oro ${p.gold}</span><button class="umx" data-umclose aria-label="Chiudi">✕</button></div>
     <p class="umsub">${b.order?`Ordine attuale: ${OIC(ORDERS[b.order])} ${ORDERS[b.order].n}`:'Nessun ordine'} · ogni ordine costa ${ORDER_COST} oro</p>
-    ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${Object.entries(ORDERS).map(([k,x])=>`<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`).join('')}</div>
+    ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${Object.entries(ORDERS).filter(([k])=>ordOK(b.type,k)).map(([k,x])=>`<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`).join('')}</div>
     <p class="umdesc${d.noOrders?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
       <button class="btn" data-swap="${b.uid}">🪑 In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
@@ -3206,7 +3229,9 @@ $('linkBtn').onclick=()=>{const u=new URL(location.href);u.search='';u.hash='';u
 // Fase di ban (classificate): a turno, 20 s a testa; 2 personaggi a testa nell'1 contro 1, 1 per giocatore nella Rumble.
 const BAN_MS=20000;
 // 1 contro 1: 2 ban a testa, poi 1 scelta a testa (il personaggio scelto entra di sicuro nella pool). Rumble: 1 ban a testa.
-function banStart(d){const rum=d.type==='rumble',order=rum?(d.players||[]).filter(p=>!p.bot).map(p=>p.uid):[d.host,d.guest,d.host,d.guest,d.host,d.guest];
+function banStart(d){const rum=d.type==='rumble',sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  // chi inizia a bannare è casuale
+  const f=Math.random()<.5,A=f?d.host:d.guest,B=f?d.guest:d.host,order=rum?sh((d.players||[]).filter(p=>!p.bot).map(p=>p.uid)):[A,B,A,B,A,B];
   return{status:'banning',banOrder:order,nBan:rum?order.length:4,bans:[],banAt:Date.now()}}
 const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 // personaggi che si possono scegliere: tutti quelli della modalità, tranne i bannati e quelli già nella pool
@@ -4018,7 +4043,7 @@ function placeBanTip(e){const w=banTip.offsetWidth||280,h=banTip.offsetHeight||3
 let BB=null;
 function startBotBans(){
   const seed=Math.floor(Math.random()*2e9),v=variant(),d={variant:v,seed,bansOn:true,bans:[]};
-  BB={d,order:['me','bot','me','bot','me','bot'],nBan:4,at:Date.now(),win:winTarget(),t:setInterval(botBanTick,400)};
+  BB={d,order:Math.random()<.5?['me','bot','me','bot','me','bot']:['bot','me','bot','me','bot','me'],nBan:4,at:Date.now(),win:winTarget(),t:setInterval(botBanTick,400)};
   $('playModal').classList.add('hidden');$('botBanModal').classList.remove('hidden');renderBotBan();
 }
 function renderBotBan(){
