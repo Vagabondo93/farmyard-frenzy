@@ -1513,9 +1513,9 @@ const UNITS={
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
  capretta:{n:'Capretta',fogHp:.85,i:'🐐',t:1,tags:['Animale'],hp:41,dmg:0,spd:82,rng:18,cd:0.45,role:'guard',guardR:170,pushHit:22,stunHit:0.08,
    d:"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
- becco:{n:'Becco',i:'🐐',t:3,hidden:true,evo:true,tags:['Animale'],hp:70,dmg:5,spd:68,rng:20,cd:.9,role:'hunter',advance:true,pushHit:42,stunHit:.3,prio:{Guardiano:2},
+ becco:{n:'Becco',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:70,dmg:5,spd:68,rng:20,cd:.9,role:'hunter',advance:true,pushHit:42,stunHit:.3,prio:{Guardiano:2},
    d:"La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
- capralatte:{n:'Capra da latte',i:'🐐',t:3,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
+ capralatte:{n:'Capra da latte',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
    d:"La Capretta cresciuta al supporto: resta con i difensori e i difensori alleati entro 130 fanno il 30% di danno in più e recuperano 4 vita al secondo.",beats:'Squadre con tanti difensori',loses:'Lupo, Assassino'},
  montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:165,dmg:11,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:4,len:450,mul:3.5},noFog:true,
    d:"Carica in linea retta fino a 450: si ferma sul primo nemico che incontra, fa danno e lo spinge tanto più lontano quanto più strada ha fatto (fino a 4,5 volte il danno). Poi riprende fiato e si allontana per una nuova rincorsa: in quei secondi subisce il 20% di danni in più. Non gioca in Nebbia: il ruscello gli spezza la carica.",beats:'Tacchino, Mucca, staccionate',loses:'Cacciatrice, Poliziotto, Gazza'},
@@ -3283,7 +3283,7 @@ function renderNews(){
     <div class="nhead"><span class="ndate" data-notr>${esc(fmt(n.date))}</span><h4 data-notr>${esc(L(n.title))}</h4></div>
     ${n.text?`<p data-notr>${esc(L(n.text))}</p>`:''}
     ${n.list?`<ul data-notr>${L(n.list).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-    ${n.cards?`<div class="ncards">${n.cards.filter(k=>UNITS[k]).map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1">${tcgCard(k,1,{compact:true})}</div>`).join('')}</div>`:''}
+    ${n.cards?`<div class="ncards">${n.cards.filter(k=>UNITS[k]).map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:${UNITS[k].evo?3:1}">${tcgCard(k,UNITS[k].evo?3:1,{compact:true})}</div>`).join('')}</div>`:''}
     ${n.wr?`<div class="nwr"><div class="box"><b>Più forti</b>${n.wr.top.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>Più deboli</b>${n.wr.bottom.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>In equilibrio</b><div class="row"><span>Personaggi tra 45% e 60%</span><span>${n.wr.ok}/${n.wr.n}</span></div><div class="row"><span>Battaglie simulate</span><span>${Number(n.wr.battles).toLocaleString(LANG)}</span></div></div></div>`:''}
