@@ -193,6 +193,7 @@ const PRECACHE=[
  "icons/st/trappola.webp",
  "icons/st/uovofinto.webp",
  "icons/st/zzz.webp",
+ "icons/st/forza.webp",
  "icons/falco.webp",
  "icons/gallico.webp",
  "icons/gatto.webp",
