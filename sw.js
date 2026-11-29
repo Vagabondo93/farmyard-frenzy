@@ -193,6 +193,8 @@ const PRECACHE=[
  "icons/ord-mirinoL.webp",
  "icons/ord-mirinoO.webp",
  "icons/ord-mirinoT.webp",
+ "icons/ord-mirinoV.webp",
+ "icons/ord-mirinoS.webp",
  "icons/ord-mirinoU.webp",
  "icons/ord-ritirata.webp",
  "icons/ord-scatto.webp",
