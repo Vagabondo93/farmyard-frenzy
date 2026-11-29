@@ -356,6 +356,11 @@ html body.fpbig.pop-shop #game>#shopPanel{display:block!important}html body.fpbi
 html body.fpbig #shopPanel>h3,html body.fpbig #shopPanel>#ordHint{margin:14px 0 4px!important}
 html body.fpbig .ord{display:grid!important;grid-template-columns:40px 1fr!important;text-align:left!important;justify-items:start!important;align-items:center}
 html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px!important;font-weight:800}html body.fpbig .ord .ds{font-size:13px!important;line-height:1.3}
+.rhic{width:34px;height:34px;object-fit:contain;vertical-align:middle;margin:-6px 2px -4px 0}
+.evobox{width:min(720px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:10px;text-align:center}#evoModal{z-index:66}
+.evorow{display:grid;grid-template-columns:1fr 1fr;gap:12px}.evochoice{display:grid;gap:6px;justify-items:center;border:3px solid var(--line);border-radius:16px;background:var(--chip);padding:8px;cursor:pointer;font:inherit;color:var(--ink)}
+.evochoice:hover{border-color:var(--gold)}.evochoice b{font-size:17px}
+@media (max-height:520px){.evochoice .tcgbtn{zoom:.6}}
 .libbox{position:relative;width:min(1200px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:10px;align-content:start}
 .libbox>.lx{display:grid!important;position:absolute!important;top:10px;right:10px;left:auto!important;margin:0;float:none;z-index:3}
 .libtabs{justify-self:start}.libmod{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.libmod>div{background:var(--chip);border-radius:14px;padding:10px 12px;line-height:1.4}
@@ -363,9 +368,15 @@ html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px
 .homebtn #tfN{padding:0 7px;margin-left:2px;background:var(--good);color:#fff}
 body:has(#game:not(.hidden)) .homebtn{display:none}body:has(#socialPanel.hidden) #topFriends{display:none}body:has(#logoutBtn.hidden) #topLogout{display:none}
 @media (min-width:761px){body:not(:has(#game:not(.hidden))) .top{position:sticky;top:6px;z-index:40}}
-.cotip{max-width:min(720px,100%);margin-top:6px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:14px;line-height:1.4;text-align:left}
+.countov{padding-bottom:clamp(90px,20vh,150px)!important}
+.copool{display:grid!important;grid-template-columns:repeat(var(--cols,8),minmax(0,auto));justify-content:center;width:100%}
+.cotip{position:absolute;left:16px;right:16px;bottom:max(14px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:18px;padding:10px 18px;border-radius:16px;background:rgba(255,255,255,.1);font-size:clamp(13px,2.1vh,17px);line-height:1.4;text-align:left;min-height:clamp(70px,16vh,120px)}
+.cotip:empty{display:none}.cosprs{display:flex;align-items:flex-end;gap:6px;flex:none}
+.cospr{height:clamp(54px,13vh,100px);background-size:400% 100%;background-repeat:no-repeat;animation:cospr .7s steps(4) infinite}
+@keyframes cospr{to{background-position-x:133.333%}}@media (prefers-reduced-motion:reduce){.cospr{animation:none}}
+.cooi .oimg{width:clamp(36px,8vh,56px);height:clamp(36px,8vh,56px);background:#fff;border-radius:50%;padding:4px}
 .cotip b{color:#ffd75e}
-@media (max-height:520px){.cotip{font-size:12px;padding:4px 10px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+@media (max-height:520px){.cotip{font-size:12px;padding:6px 12px;min-height:0;gap:10px}.cospr{height:48px}.countov{padding-bottom:78px!important}}
 html body.fpbig:has(.main.wide) #sideBtn{position:fixed;right:16px;bottom:14px;z-index:46;font-size:17px;padding:10px 16px}
 .fsbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
 html body.fp #game{--fieldw:min(calc(100vw - 380px),calc((100dvh - 130px)*var(--far,1.7778)))}
@@ -839,6 +850,9 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     </div>
   </div>
 
+  <div class="modal hidden" id="evoModal" role="dialog" aria-modal="true" aria-labelledby="evoT">
+    <div class="evobox panel"><h2 id="evoT" style="margin:0">🐐 La Capretta cresce!</h2><p style="margin:0">Scegli come evolve. Non si torna indietro, e da ora non potrai più comprare Caprette.</p><div class="evorow" id="evoBody"></div></div>
+  </div>
   <div class="modal hidden" id="libModal" role="dialog" aria-modal="true" aria-label="Libreria">
     <div class="libbox panel">
       <button class="popx lx" data-libclose aria-label="Chiudi">✕</button>
@@ -856,7 +870,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   </div>
 
   <div class="countov hidden" id="countOv" role="dialog" aria-modal="true" aria-labelledby="coT">
-    <div class="cobox"><p class="cot" id="coT">La partita sta per iniziare</p><div class="conum" id="coNum" aria-live="assertive">10</div><div id="coRecap"></div></div>
+    <div class="cobox"><p class="cot" id="coT">La partita sta per iniziare</p><div class="conum" id="coNum" aria-live="assertive">10</div><div id="coRecap"></div></div><div class="cotip" id="coTip" data-notr></div>
   </div>
   <div class="modal hidden" id="leaveModal" role="alertdialog" aria-modal="true" aria-labelledby="leaveH">
     <div class="mbox" style="max-width:420px;display:grid;gap:12px;text-align:left">
@@ -870,8 +884,8 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     <div class="rbox">
       <button class="popx rx" data-ract="close" aria-label="Chiudi">✕</button>
       <div class="rcols">
-        <section><h3>🏟️ In campo <small id="rFieldN"></small></h3><div class="rgrid" id="rField"></div></section>
-        <section><h3>🪑 Panchina <small id="rBenchN"></small></h3><div class="rgrid" id="rBench"></div></section>
+        <section><h3><img class="rhic" src="icons/nav/campo.webp" alt=""> In campo <small id="rFieldN"></small></h3><div class="rgrid" id="rField"></div></section>
+        <section><h3><img class="rhic" src="icons/nav/panchina.webp" alt=""> Panchina <small id="rBenchN"></small></h3><div class="rgrid" id="rBench"></div></section>
       </div>
       <div class="rbar" id="rBar"></div>
     </div>
@@ -1483,12 +1497,20 @@ const UNITS={
    d:"La ladra più veloce del campo, anche con l'uovo. Ma quando torna con l'uovo, appena rientra nella sua metà campo, si ferma a fare un pisolino di 4 s (3 s se ★★): se la colpiscono si sveglia.",beats:'Squadre lente, Tacchino, Mucca',loses:'Gatto, Gufo, Oca'},
  tartaruga:{n:'Tartaruga',i:'🐢',t:2,cost:2,tags:['Animale','Ladro'],hp:215,dmg:0,spd:40,carry:1,role:'thief',unstoppable:true,noLure:true,shell:true,
    d:"Lenta ma inarrestabile: immune a trappole, stordimenti, arresti, esche e rallentamenti, e con l'uovo non rallenta. Se in 1 s perde più di un quarto della vita si chiude nel guscio per 2 s: ferma, ma subisce l'80% di danni in meno.",beats:'Poliziotto, Bracconiere, Apicoltore, Spaventapasseri',loses:'Lupo, Assassino, Cacciatrice'},
- postina:{n:'Postina',i:'📮',t:2,tags:['Umano','Ladro'],hp:46,dmg:0,spd:76,carry:1,role:'thief',dodge:.25,
+ postina:{n:'Postina',i:'📮',t:2,tags:['Umano','Ladro'],hp:46,dmg:0,spd:86,carry:1,role:'thief',dodge:.25,
    d:"In bicicletta porta l'uovo a casa senza rallentare: le consegne sono il suo mestiere. Schiva il 25% dei colpi corpo a corpo.",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
  asino:{n:'Asino',i:'🫏',t:2,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:7,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
    d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Contadina: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
+ capretta:{n:'Capretta',i:'🐐',t:1,tags:['Animale'],hp:40,dmg:0,spd:82,rng:18,cd:.4,role:'guard',guardR:150,pushHit:20,stunHit:.15,
+   d:"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
+ becco:{n:'Becco',i:'🐐',t:3,hidden:true,evo:true,tags:['Animale'],hp:70,dmg:5,spd:68,rng:20,cd:.9,role:'hunter',advance:true,pushHit:42,stunHit:.3,prio:{Guardiano:2},
+   d:"La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
+ capralatte:{n:'Capra da latte',i:'🐐',t:3,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
+   d:"La Capretta cresciuta al supporto: resta con i difensori e i difensori alleati entro 130 fanno il 30% di danno in più e recuperano 4 vita al secondo.",beats:'Squadre con tanti difensori',loses:'Lupo, Assassino'},
+ montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:95,dmg:6,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:5,len:420,mul:3.2},
+   d:"Carica in linea retta fino a 420: si ferma sul primo nemico che incontra, fa danno e lo spinge tanto più lontano quanto più strada ha fatto (fino a 4 volte il danno). Poi riprende fiato e si allontana per una nuova rincorsa: in quei secondi subisce il 35% di danni in più.",beats:'Tacchino, Mucca, staccionate',loses:'Cacciatrice, Poliziotto, Gazza'},
  staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:120,dmg:0,spd:0,role:'static',wall:22},
  apicoltore:{n:'Apicoltore',i:'🐝',t:3,cost:5,minRound:3,tags:['Umano'],hp:55,dmg:2.5,spd:55,rng:38,cd:1,ranged:true,smoke:true,cone:.6,role:'guard',guardR:120,spawns:{type:'arnia',every:999,max:1},
    d:"All'inizio piazza un'arnia: le api pungono (5 danni al secondo) e rallentano del 40% i nemici entro 85. Con l'affumicatore soffia un cono di fumo davanti a sé, fino a 38: fa 2,5 danni a tutti i nemici nel fumo, anche a chi vola.",beats:'Topi, Faina, Ladro',loses:'Spazzino, Gazza, Falco'},
@@ -1528,6 +1550,10 @@ const P3={
  procione:{n:"Doppio passaggio",d:"Può passare l'uovo due volte e lanciarlo fino a 230.",m:{pass:230,passes:2}},
  oca:{n:"Allarme generale",d:"L'allarme fa correre tutti gli alleati in campo, per 5 secondi.",m:{alarmAll:true,alarmT:5}},
  gatto:{n:"Sette vite",d:"La prima volta che viene sconfitto si rialza con metà vita.",m:{lives:1}},
+ capretta:{n:"Evoluzione",d:"Scegli come cresce: Becco (attacco: cornate che fanno danno e scaraventano via) o Capra da latte (supporto: +30% danno e cure ai difensori vicini). Dopo non puoi più comprare Caprette.",m:{}},
+ becco:{n:"Becco",d:"Cornate che fanno danno e scaraventano via il bersaglio.",m:{}},
+ capralatte:{n:"Capra da latte",d:"I difensori alleati entro 130 fanno il 30% di danno in più e recuperano 4 vita al secondo.",m:{}},
+ montone:{n:"Ariete",d:"Ricarica in 3 s, la carica arriva fino a 520 e ogni metro fa più male.",m:{ram:{cd:3,len:520,mul:4}}},
  asino:{n:"Testardo come un mulo",d:"Il raglio stordisce per mezzo secondo i nemici vicini e i calci spingono più lontano.",m:{push:60,brayStun:.5}},
  mucca:{n:"Muggito",d:"Spinge via i nemici da più lontano e li stordisce per mezzo secondo.",m:{push:68,pushStun:.5}},
  lupo:{n:"Capobranco",d:"Entra in campo con un secondo lupo.",m:{pack:1}},
@@ -1611,6 +1637,10 @@ const ANIM={
   mais:{h:42,st:{n:4,fw:96,fh:130,ax:.504}},
   spaventa:{h:44,hit:{n:4,fw:122,fh:143,ax:.514}},
   corvo:{h:36,fly:{n:4,fw:151,fh:179,ax:.994,ox:62},atk:{n:4,fw:172,fh:173,ax:.983,ox:62}},
+  capretta:{h:26,stride:6,walk:{n:4,fw:121,fh:130,ax:.5},atk:{n:4,fw:146,fh:130,ax:.559}},
+  becco:{h:46,stride:7,walk:{n:4,fw:118,fh:131,ax:.5},atk:{n:4,fw:145,fh:139,ax:.579}},
+  capralatte:{h:36,stride:6,walk:{n:4,fw:120,fh:130,ax:.5},alarm:{n:4,fw:131,fh:130,ax:.5},atk:{n:4,fw:137,fh:122,ax:.506}},
+  montone:{h:40,stride:7,walk:{n:4,fw:147,fh:130,ax:.5},charge:{n:4,fw:144,fh:110,ax:.5},atk:{n:4,fw:150,fh:125,ax:.478},tired:{n:4,fw:136,fh:129,ax:.5}},
   toro:{h:44,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},atk:{n:4,fw:167,fh:136,ax:0.456}},
   cacciatore:{h:48,stride:6,walk:{n:4,fw:97,fh:130,ax:.5},atk:{n:4,fw:135,fh:131,ax:.518}},
   gallico:{h:35,stride:5,walk:{n:4,fw:112,fh:130,ax:.5},atk:{n:4,fw:152,fh:130,ax:.507}},
@@ -1627,7 +1657,7 @@ const ANIM={
   gazza:{h:34,fly:{n:4,fw:186,fh:193,ax:.994,ox:78},carry:{n:4,fw:184,fh:192,ax:.994,ox:78},atk:{n:4,fw:207,fh:204,ax:.994,ox:87}},
 };
 // file: icons/anim/<personaggio>-walk|atk|fly.webp; ax = punto d'aggancio nel fotogramma (0 sinistra, 1 destra), ox = suo spostamento dal centro (px a scala 128)
-for(const k in ANIM)for(const m of ['walk','atk','fly','st','carry','hit','alarm','emerge','dig','burrow','disg','trap','spawn','idle','sleep','sleepc','idle1','idle2','hit1','shell','shellc'])if(ANIM[k][m]){const a=ANIM[k][m];a.im=new Image();a.im.src=`icons/anim/${k}-${m}.webp`}
+for(const k in ANIM)for(const m of ['walk','atk','fly','st','carry','hit','alarm','emerge','dig','burrow','disg','trap','spawn','idle','sleep','sleepc','idle1','idle2','hit1','shell','shellc','charge','tired'])if(ANIM[k][m]){const a=ANIM[k][m];a.im=new Image();a.im.src=`icons/anim/${k}-${m}.webp`}
 // icone disegnate degli ordini (cartella icons/, file ord-<chiave>.webp); se non si caricano resta l'emoji
 const OIMG={};
 for(const k in ORDERS){if(ORDERS[k].noImg)continue;ORDERS[k].img='icons/ord-'+k+'.webp';const im=new Image();im.src=ORDERS[k].img;OIMG[k]=im}
@@ -1643,7 +1673,7 @@ function ordOK(type,k){const d=UNITS[type];if(!d||d.noOrders||!ORDERS[k])return 
 const OIC=o=>o.img?`<img class="oimg" src="${o.img}" alt="">`:o.i;
 for(const k in ARTSRC) UNITS[k].img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke-linejoin='round'>${ARTSRC[k]}</svg>`);
 // illustrazioni disegnate (cartella icons/); dove manca si usa il disegno vettoriale qui sopra
-for(const k of 'apicoltore arnia asino assassino avicoltore benefattore bracconiere cacciatore cane carpentiera castoro chioccia coltivatore corvo faina falco gallico gatto gazza germoglio gufo ladro lepre lupo mais monete mucca oca poliziotto postina procione puzzola spaventa spazzino staccionata tacchino talpa tartaruga topi toro trombettiere veterinario volpe'.split(' ')) if(UNITS[k]) UNITS[k].img='icons/'+k+'.webp';
+for(const k of 'capretta becco capralatte montone apicoltore arnia asino assassino avicoltore benefattore bracconiere cacciatore cane carpentiera castoro chioccia coltivatore corvo faina falco gallico gatto gazza germoglio gufo ladro lepre lupo mais monete mucca oca poliziotto postina procione puzzola spaventa spazzino staccionata tacchino talpa tartaruga topi toro trombettiere veterinario volpe'.split(' ')) if(UNITS[k]) UNITS[k].img='icons/'+k+'.webp';
 for(const k in UNITS) if(UNITS[k].img){IMG[k]=new Image();IMG[k].src=UNITS[k].img}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -1680,9 +1710,11 @@ function startCountdown(){if(window.FF_NOCOUNT)return;const ov=$('countOv'),chip
   if(G.picks&&G.picks.length)h+=`<div class="corow"><h3>📌 Scelti: di sicuro in partita</h3><div class="cochips">${G.picks.map(k=>chip(k,'pick')).join('')}</div></div>`;
   const pool=(G.pool||[]).filter(k=>UNITS[k]&&!UNITS[k].hidden);
   if(pool.length){const rc={thief:'var(--rthief)',def:'var(--rdef)',atk:'var(--ratk)',sup:'var(--rsup)',ctl:'var(--rctl)'},ord=['thief','def','atk','ctl','sup'];
-    h+=`<div class="corow"><h3>🧺 Personaggi in questa partita</h3><div class="copool">${[...pool].sort((a,b)=>ord.indexOf(roleOf(a))-ord.indexOf(roleOf(b))).map(k=>`<img class="uimg${(G.picks||[]).includes(k)?' pk':''}" src="${UNITS[k].img}" alt="${UNITS[k].n}" title="${UNITS[k].n}" style="--rc:${rc[roleOf(k)]||'transparent'}">`).join('')}</div></div>`}
+    h+=`<div class="corow"><h3>🧺 Personaggi in questa partita</h3><div class="copool" style="--cols:${Math.ceil(pool.length/2)}">${[...pool].sort((a,b)=>ord.indexOf(roleOf(a))-ord.indexOf(roleOf(b))).map(k=>`<img class="uimg${(G.picks||[]).includes(k)?' pk':''}" src="${UNITS[k].img}" alt="${UNITS[k].n}" title="${UNITS[k].n}" style="--rc:${rc[roleOf(k)]||'transparent'}">`).join('')}</div></div>`}
   {const T=(window.FF_TIPS||[]).filter(t=>t.cards.every(k=>k.startsWith('o:')?ORDERS[k.slice(2)]:UNITS[k]));if(T.length){const t=T[Math.floor(Math.random()*T.length)];
-    h+=`<div class="cotip" data-notr><b>💡 ${esc(tr('Lo sapevi?'))}</b> ${esc(t[LANG]||t.it)}</div>`}}
+    const spr=t.cards.filter(k=>!k.startsWith('o:')&&ANIM[k]).map(k=>{const a=ANIM[k].walk||ANIM[k].fly;return a?`<span class="cospr" style="background-image:url(icons/anim/${k}-${ANIM[k].walk?'walk':'fly'}.webp);aspect-ratio:${a.fw}/${a.fh};animation-delay:-${(Math.random()*.6).toFixed(2)}s"></span>`:''}).join('');
+    const oi=t.cards.filter(k=>k.startsWith('o:')).map(k=>OIC(ORDERS[k.slice(2)])).join('');
+    $('coTip').innerHTML=`<div class="cosprs">${spr}${oi?`<span class="cooi">${oi}</span>`:''}</div><div><b>💡 ${esc(tr('Lo sapevi?'))}</b> ${esc(t[LANG]||t.it)}</div>`}else $('coTip').innerHTML=''}
   $('coRecap').innerHTML=h;let n=10;$('coNum').textContent=n;ov.classList.remove('hidden');clearInterval(startCountdown.t);
   startCountdown.t=setInterval(()=>{n--;if(n<=0||!G){clearInterval(startCountdown.t);ov.classList.add('hidden');return}$('coNum').textContent=n},1000)}
 
@@ -1741,8 +1773,19 @@ function defaultPos(type,n,rng){
   const y=H/2+((n%5)-2)*80+(rng()-.5)*30;
   return{px:clamp(x+(rng()-.5)*40,26,W/2-26),py:clamp(y,30,H-30)};
 }
+// Capretta ★★★: si sceglie come evolve. Chi ha già un Becco o una Capra da latte non può più comprare Caprette.
+function evolveGoat(p,b){if(!b||b.type!=='capretta'||b.star!==3)return;
+  if(p.isMe&&G&&!G.tutorial){b.evoPending=true;setTimeout(()=>openEvo(b.uid),60);return}
+  b.type=p.board.filter(x=>roleOf(x.type)==='def').length>=2?'becco':'capralatte'}
+function openEvo(uid){const p=ME(),b=p&&p.board.find(x=>x.uid===uid);if(!b)return;EVO=uid;
+  $('evoBody').innerHTML=['becco','capralatte'].map(k=>`<button class="evochoice" data-evo="${k}"><div class="tcgbtn">${tcgCard(k,3)}</div><b>${k==='becco'?'⚔️ Attacco':'💚 Supporto'}</b></button>`).join('');
+  $('evoModal').classList.remove('hidden')}
+let EVO=null;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-evo]');if(!t||EVO==null)return;const p=ME(),b=p&&p.board.find(x=>x.uid===EVO);
+  if(b){b.type=t.dataset.evo;delete b.evoPending;toast(`La Capretta è diventata ${UNITS[b.type].n}!`)}EVO=null;$('evoModal').classList.add('hidden');renderAll()});
 function buyUnit(p,i,rng){
   const type=p.shop[i]; if(!type) return 'none';
+  if(type==='capretta'&&p.board.some(b=>UNITS[b.type]&&UNITS[b.type].evo)) return 'evolved';
   const RC=G&&G.rmb&&!p.ghost;
   const two=(p.shopStar||[])[i]===2;
   if(RC&&(G.rmb.counts[type]||0)<(two?3:1)){p.shop[i]=null;return 'soldout'}
@@ -1750,14 +1793,14 @@ function buyUnit(p,i,rng){
   if(two){const onF=p.board.filter(b=>!b.bench).length,twos=p.board.filter(b=>b.type===type&&b.star===2);
     if(p.board.length>=MAXB+MAXBENCH&&twos.length<2) return 'full';
     p.gold-=c;p.shop[i]=null;p.shopStar[i]=1;if(RC)G.rmb.counts[type]-=3;
-    if(twos.length>=2){const k3=twos[0];k3.star=3;const rm=twos.slice(1,3);p.board=p.board.filter(b=>!rm.includes(b));return 'merged3'}
+    if(twos.length>=2){const k3=twos[0];k3.star=3;const rm=twos.slice(1,3);p.board=p.board.filter(b=>!rm.includes(b));evolveGoat(p,k3);return 'merged3'}
     p.board.push({uid:++p.uidc,type,star:2,order:null,bench:onF>=MAXB,...defaultPos(type,onF,rng)});return onF>=MAXB?'bench':'ok'}
   const same=p.board.filter(b=>b.type===type&&b.star===1);
   if(p.board.length>=MAXB+MAXBENCH&&same.length<2) return 'full';
   p.gold-=c; p.shop[i]=null; if(RC) G.rmb.counts[type]--;
   if(same.length===2){const k=same[0];k.star=2;if(!k.order)k.order=same[1].order;p.board=p.board.filter(b=>b!==same[1]);
     const twos=p.board.filter(b=>b.type===type&&b.star===2);
-    if(twos.length>=3){const k3=twos[0];k3.star=3;if(!k3.order)k3.order=(twos.find(b=>b.order)||{}).order||null;const rm=twos.slice(1,3);p.board=p.board.filter(b=>!rm.includes(b));return 'merged3'}
+    if(twos.length>=3){const k3=twos[0];k3.star=3;if(!k3.order)k3.order=(twos.find(b=>b.order)||{}).order||null;const rm=twos.slice(1,3);p.board=p.board.filter(b=>!rm.includes(b));evolveGoat(p,k3);return 'merged3'}
     return 'merged'}
   const onField=p.board.filter(b=>!b.bench).length;
   p.board.push({uid:++p.uidc,type,star:1,order:null,bench:onField>=MAXB,...defaultPos(type,onField,rng)});
@@ -1836,6 +1879,7 @@ function botTurn(p,rng,ec,sk=.7){
 
 // ---------- simulazione ----------
 function spawn(b,side,id){
+  if(b.type==='capretta'&&b.star===3)b={...b,type:'becco'};
   if(UNITS[b.type]&&UNITS[b.type].noOrders&&b.order)b={...b,order:null}; // l'Asino fa di testa sua
   let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
   if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:3,rng:18,cd:1});// un ladro di guardia si difende
@@ -2093,6 +2137,7 @@ function dropEgg(u,S){
 function damage(t,amt,S,src){
   if(t.def.registered&&t.carrying!==null&&!t.usedReg&&amt>0){t.usedReg=true;fx(S,t.x,t.y-22,'raccomandata!','#fff6c4');return}
   if(t.shellT>0) amt*=.2;
+  if(t.def.ram&&(t.ramCd>0||t.tiredT>0)&&!t.ramOn) amt*=1.35;// il Montone che riprende fiato è più fragile
   // guardia del corpo: il ladro con una Scorta vicina subisce il 30% di danni in meno
   if(canCarry(t)&&S.units.some(a=>a.alive&&a!==t&&a.side===t.side&&a.order==='scorta'&&dist(a,t)<70)) amt*=.7;
   if(t.def.armor&&!(src&&(src.type==='lupo'||src.type==='toro'))) amt*=1-t.def.armor;
@@ -2117,6 +2162,7 @@ function attack(u,t,S){
   let dmg=u.dmg; if(u.def.bonus) for(const tag of t.def.tags) if(u.def.bonus[tag]) dmg*=u.def.bonus[tag];
   if(u.def.bonusType&&u.def.bonusType[t.type]) dmg*=u.def.bonusType[t.type];
   if(u.def.ambush&&!u.ambushed){u.ambushed=true;dmg*=u.def.ambush;u.invis=0;fx(S,t.x,t.y-26,'Agguato!','#fff6c4')}
+  if(roleOf(u.type)==='def'||u.order==='guardia')for(const a of S.units)if(a.alive&&a!==u&&a.side===u.side&&a.def.milk&&dist(a,u)<a.def.milk.r){dmg*=a.def.milk.mul;break}// Capra da latte
   if(u.def.ranged) u.shots=(u.shots||0)+1;
   if(u.def.ranged) S.tracers.push({x1:u.x,y1:u.y-(u.def.flying?10:0),x2:t.x,y2:t.y-(t.def.flying?10:0),t:.16,col:u.def.smoke?'#cfc6b4':u.side?'#ffd2c8':'#d6e4ff'});
   else u.lunge=.12;
@@ -2126,11 +2172,30 @@ function attack(u,t,S){
   if(u.def.stunHit) t.stun=Math.max(t.stun,u.def.stunHit);
   if(u.def.stunEvery&&!(u.stunCd>0)&&!t.def.unstoppable){t.stun=Math.max(t.stun,u.def.stunT);u.stunCd=u.def.stunEvery;fx(S,t.x,t.y-22,'stordito!','#fff6c4')}
   damage(t,dmg,S,u);
+  // Capretta e Becco: ogni colpo spinge indietro il bersaglio
+  if(u.def.pushHit&&t.alive&&!t.def.unstoppable&&t.role!=='static'&&!t.def.flying&&!t.underground){const d=dist(u,t)||1,k=u.def.pushHit*(u.star===2?1.2:1);
+    t.x=clamp(t.x+(t.x-u.x)/d*k,14,W-14);t.y=clamp(t.y+(t.y-u.y)/d*k,16,H-16)}
   // cono di fumo (Apicoltore): colpisce anche gli altri nemici davanti a lui, entro la portata e nell'angolo del cono
   if(u.def.cone){const ax=t.x-u.x,ay=t.y-u.y,al=Math.hypot(ax,ay)||1;
     for(const e of S.units) if(e!==t&&e.alive&&e.side!==u.side&&e.role!=='static'&&!e.underground&&e.invis<=0){const bx=e.x-u.x,by=e.y-u.y,bl=Math.hypot(bx,by);
       if(bl<=u.def.rng+10&&bl>0&&(ax*bx+ay*by)/(al*bl)>Math.cos(u.def.cone)){damage(e,u.dmg,S,u);S.tracers.push({x1:u.x,y1:u.y,x2:e.x,y2:e.y-(e.def.flying?10:0),t:.16,col:'#cfc6b4'})}}}
 }
+// Montone: carica in linea retta, si ferma sul primo nemico; più strada fa, più fa male e più lo spinge.
+// Poi riprende fiato (fermo) e si allontana dal nemico per la prossima rincorsa: intanto subisce più danni.
+function ramStep(u,S,dt,tg){const R=u.def.ram;
+  if(u.ramOn){const st=u.spd*3*dt;u.x+=u.ramDir.x*st;u.y+=u.ramDir.y*st;u.ramD+=st;if(Math.abs(u.ramDir.x)>.05)u.face=u.ramDir.x>0?1:-1;
+    const out=u.x<14||u.x>W-14||u.y<16||u.y>H-16;u.x=clamp(u.x,14,W-14);u.y=clamp(u.y,16,H-16);
+    const e=S.units.find(e=>e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.invis<=0&&(e.role!=='static'||e.def.wall)&&dist(u,e)<(e.def.wall?FENCE_W+16:26));
+    if(e){const k=Math.min(1,u.ramD/R.len);u.ramOn=false;u.ramCd=R.cd;u.tiredT=1.2;u.lunge=.12;
+      if(!e.def.unstoppable&&!e.def.wall){const d=dist(u,e)||1,p=20+130*k;e.x=clamp(e.x+(e.x-u.x)/d*p,14,W-14);e.y=clamp(e.y+(e.y-u.y)/d*p,16,H-16);e.stun=Math.max(e.stun,.3+.7*k)}
+      fx(S,e.x,e.y-24,k>.6?'CORNATA!':'cornata','#ffb0a0');damage(e,u.dmg*(1+R.mul*k),S,u)}
+    else if(out||u.ramD>=R.len){u.ramOn=false;u.ramCd=R.cd;u.tiredT=1.2}
+    return true}
+  if(u.tiredT>0){u.tiredT-=dt;return true}
+  if(u.ramCd>0){let n=null,nd=1e9;for(const e of S.units)if(e.alive&&e.side!==u.side&&e.role!=='static'){const d=dist(u,e);if(d<nd){nd=d;n=e}}
+    if(n&&nd<200){const d=nd||1;moveTo(u,u.x+(u.x-n.x)/d*60,u.y+(u.y-n.y)/d*60,dt,S);return true}return false}
+  if(tg&&!tg.def.flying&&!tg.underground){const d=dist(u,tg);if(d>70&&d<R.len){u.ramOn=true;u.ramD=0;u.ramDir={x:(tg.x-u.x)/d,y:(tg.y-u.y)/d};fx(S,u.x,u.y-24,'CARICA!','#ffb0a0');return true}}
+  return false}
 function thief(u,S,dt){
   const foe=S.eggs[1-u.side],home=S.eggs[u.side].home;
   if(u.fake){
@@ -2231,7 +2296,8 @@ function think(u,S,dt){
   if(u.def.heal&&u.dmg>0){let n=null,nd=u.def.rng;for(const e of S.units)if(e.alive&&e.side!==u.side&&e.role!=='static'&&canTarget(u,e)){const d=dist(u,e);if(d<=nd){nd=d;n=e}}
     if(n&&u.cd<=0)attack(u,n,S);if(own.state==='dropped'&&dist(u,own)<320){moveTo(u,own.x,own.y,dt,S);return}
     const p=idlePoint(u,S);if(dist(u,p)>5)moveTo(u,p.x,p.y,dt,S);return}
-  const tg=u.dmg>0?pickTarget(u,S):null;
+  const tg=(u.dmg>0||u.def.pushHit)?pickTarget(u,S):null;
+  if(u.def.ram&&ramStep(u,S,dt,tg))return;
   if(tg&&u.def.charge&&u.chargeCd<=0){const d=dist(u,tg);
     if(d>40&&d<240){u.chargeT=.9;u.chargeCd=u.def.chargeCd||5;u.chargeHit={};u.chDir={x:(tg.x-u.x)/d,y:(tg.y-u.y)/d};fx(S,u.x,u.y-24,'CARICA!','#ffb0a0');return}}
   if(tg){const hit=u.def.rng+(u.def.ranged?0:14),d=dist(u,tg);
@@ -2244,7 +2310,7 @@ function step(S,dt){
   const live=S.units.filter(u=>u.alive);
   // nessuno resta dentro un campo arato (spinte, uscite dal tunnel, unità piazzate lì sopra); nemmeno l'uovo caduto
   if(S.plots&&S.plots.length){for(const u of live) if(!u.def.flying&&!u.underground) pushOut(u,S,!!u.def.swim);for(const e of S.eggs) if(e.state==='dropped') pushOut(e,S)}
-  for(const u of live){if(u.def.unstoppable){u.stun=0;u.snare=0}if(u.shellT>0)u.shellT-=dt;if(u.shellCd>0)u.shellCd-=dt;u.cd=Math.max(0,u.cd-dt);if(u.boostT>0)u.boostT-=dt;if(u.chargeT>0)u.chargeT-=dt;if(u.chargeCd>0)u.chargeCd-=dt;if(u.pst>0)u.pst-=dt;if(u.stunCd>0)u.stunCd-=dt;if(u.stun>0)u.stun-=dt;if(u.snare>0)u.snare-=dt;if(u.invis>0){u.invis-=dt;if(u.invis<=0)fx(S,u.x,u.y-20,'visibile','#fff6c4')}
+  for(const u of live){if(u.def.unstoppable){u.stun=0;u.snare=0}if(u.shellT>0)u.shellT-=dt;if(u.shellCd>0)u.shellCd-=dt;u.cd=Math.max(0,u.cd-dt);if(u.boostT>0)u.boostT-=dt;if(u.chargeT>0)u.chargeT-=dt;if(u.chargeCd>0)u.chargeCd-=dt;if(u.ramCd>0)u.ramCd-=dt;if(u.pst>0)u.pst-=dt;if(u.stunCd>0)u.stunCd-=dt;if(u.stun>0)u.stun-=dt;if(u.snare>0)u.snare-=dt;if(u.invis>0){u.invis-=dt;if(u.invis<=0)fx(S,u.x,u.y-20,'visibile','#fff6c4')}
     if(u.hit>0)u.hit-=dt;if(u.lunge>0)u.lunge-=dt;if(u.lb>0)u.lb-=dt}
   for(const u of live){ if(!(u.underground||u.invis>0||u.disguised)) continue;
     for(const e of live){ if(e.side===u.side) continue; const d=dist(u,e);
@@ -2276,6 +2342,7 @@ function step(S,dt){
       if(u.bugleT<=0){u.bugleT=u.def.bugleRepeat||1e9;const T=u.def.bugle+(u.star===2?2:0);
         for(const a of live) if(a.alive&&a.side===u.side&&a.role!=='static'){a.boostT=Math.max(a.boostT,T);a.boostMul=Math.max(a.boostMul||1,1.35)}
         (S.rings=S.rings||[]).push({x:u.x,y:u.y,r:320,t:0,col:'255,230,128'});fx(S,u.x,u.y-24,'CARICA!','#ffe680');log(S,`${nm(u)} suona la carica`)}}
+    if(u.def.milk){const M=u.def.milk;for(const a of live) if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')&&a.hp<a.maxHp&&dist(a,u)<M.r) a.hp=Math.min(a.maxHp,a.hp+M.heal*dt)}
     if(u.def.heal){const r=u.def.healR||90,amt=u.def.heal*(u.star===2?1.5:1)*dt;
       for(const a of live) if(a.alive&&a.side===u.side&&a!==u&&a.role!=='static'&&(u.def.healAll||a.def.tags.includes('Animale'))&&a.hp<a.maxHp&&dist(a,u)<r) a.hp=Math.min(a.maxHp,a.hp+amt)}
     if(u.def.aura){for(const e of live) if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.underground&&dist(u,e)<u.def.aura.r) damage(e,u.def.aura.dps*dt,S,u)}
@@ -2466,7 +2533,7 @@ function drawEgg(x,y,scale,glow){
   ctx.fillStyle=g;ctx.strokeStyle='#6d4f00';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,11,14,0,0,7);ctx.fill();ctx.stroke();ctx.restore();
 }
 // la Mucca diventa più grande a ogni stella (e spinge più lontano): ★ 1, ★★ 1,2, ★★★ 1,4
-const sizeOf=(type,star)=>type==='mucca'?1+.2*((star||1)-1):1;
+const sizeOf=(type,star)=>type==='mucca'?1+.2*((star||1)-1):type==='becco'?1.35:type==='capralatte'?1.15:1;
 const pushR=u=>u.def.push*(u.type==='mucca'?1+.15*((u.star||1)-1):1);
 function drawToken(x,y,side,type,star,order,o={}){const k=sizeOf(type,star)*(o.big?1.5:1);
   if(k===1)return drawToken1(x,y,side,type,star,order,o);
@@ -2506,7 +2573,10 @@ function drawToken1(x,y,side,type,star,order,o={}){
     if(o.disguised&&ld(A.disg))sh=A.disg;// travestita (Volpe)
     if(o.carry&&ld(A.carry))sh=A.carry;
     if(o.sleep&&ld(A.sleep)){sh=o.carry&&ld(A.sleepc)?A.sleepc:A.sleep}// pisolino (Lepre), anche con l'uovo// con l'uovo in mano: corsa apposita (l'uovo è già disegnato nel foglio)
-    if(o.shAge!=null&&ld(A.shell)){sh=o.carry&&ld(A.shellc)?A.shellc:A.shell;f=o.shAge<.12?0:o.shAge<.25?1:o.shellT<.45?3:2}// chiusa nel guscio (Tartaruga): entra, resta chiusa, sbircia prima di uscire
+    if(o.ram&&ld(A.charge)){sh=A.charge;f=Math.floor(now*12)%sh.n}// carica del Montone
+    else if(o.charge&&ld(A.atk)){sh=A.atk;f=Math.floor(now*12)%sh.n}// carica del Toro: l'attacco in loop fino a fine corsa
+    else if(o.tired&&ld(A.tired)&&!(o.atk!=null&&o.atk<A.atk.n*AT)){sh=A.tired;f=Math.floor(now*5)%sh.n}// riprende fiato
+    else if(o.shAge!=null&&ld(A.shell)){sh=o.carry&&ld(A.shellc)?A.shellc:A.shell;f=o.shAge<.12?0:o.shAge<.25?1:o.shellT<.45?3:2}// chiusa nel guscio (Tartaruga): entra, resta chiusa, sbircia prima di uscire
     else if(ld(A.atk)&&o.atk!=null&&o.atk<A.atk.n*AT){sh=A.atk;f=Math.floor(o.atk/AT)}
     else if(ld(A.spawn)&&o.spAge!=null&&o.spAge<A.spawn.n*.14){sh=A.spawn;f=Math.floor(o.spAge/.14)}// lascia qualcosa in campo (monete, arnia…)
     else if(ld(A.trap)&&o.trAge!=null&&o.trAge<A.trap.n*.14){sh=A.trap;f=Math.floor(o.trAge/.14)}// piazza una trappola (Bracconiere)
@@ -2661,8 +2731,8 @@ function render(){
   for(const u of us){
     if((S.fog||S.mist)&&u.side!==G.me&&!S.units.some(a=>a.alive&&a.side===G.me&&sees(a,u))) continue;
     if(u.def.wall){const hh=u.def.wall*FENCE_L,f=u.hp/u.maxHp;if(f<1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(X(u.x)-14,u.y-hh-11,28,5);ctx.fillStyle=SIDE[C(u.side)].col;ctx.fillRect(X(u.x)-14,u.y-hh-11,28*f,5)}continue}
-    {const dd=u._lx==null?0:Math.hypot(u.x-u._lx,u.y-u._ly);u._wd=(u._wd||0)+(dd<20?dd:0);u._mv=dd>.05&&dd<20?.12:Math.max(0,(u._mv||0)-1/60);u._lx=u.x;u._ly=u.y;if(u.def.spawns){const n=S.units.filter(x=>x.owner===u.id).length;if(n>(u._psc||0))u._spT=performance.now();u._psc=n}if(u.def.traps){const n=S.traps.filter(t=>t.owner===u.id).length;if(n>(u._ptc||0))u._trT=performance.now();u._ptc=n}if(u._pu&&!u.underground)u._emT=performance.now();if(u._pu===false&&u.underground)u._buT=performance.now();if((u.stT||0)>(u._pst||0)+.5)u._at=performance.now();u._pst=u.stT||0;u._pu=!!u.underground;if(u.lunge>(u._pl||0)+.001)u._at=performance.now();u._pl=u.lunge;if(u.hit>(u._ph||0)+.001)u._ht=performance.now();u._ph=u.hit;if((u.shots||0)!==(u._ps||0))u._at=performance.now();u._ps=u.shots||0;if((u.alarmCd||0)>(u._pac||0)+.5)u._alT=performance.now();if((u.thrown||0)>(u._pth||0))u._alT=performance.now();u._pth=u.thrown||0;if(u.def.fakeEgg){const n=S.fakes.filter(f=>f.owner===u.id&&f.state==='home').length;if(n<(u._pfk??n))u._ht=performance.now();u._pfk=n;u._eggs=n}if(u.def.bridge&&((u.buildT>0&&!u.built)||(u.built&&!u._pbu))&&performance.now()-(u._spT||0)>560)u._spT=performance.now();u._pbu=!!u.built;if(u.shellT>0){if(!u._shT)u._shT=performance.now()}else u._shT=0;u._pac=u.alarmCd||0;if(u.def.bugle&&(u.bugleT||0)>(u._pbt??1)+.5)u._alT=performance.now();u._pbt=u.bugleT??1;if(u.def.lane&&performance.now()-(u._alT||0)>2500&&S.units.some(e=>e.alive&&e.side===u.side&&e.def.flying&&Math.hypot(e.x-u.x,e.y-u.y)<60))u._alT=performance.now();if(u.def.heal&&performance.now()-(u._alT||0)>2000&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&e.hp<e.maxHp&&Math.hypot(e.x-u.x,e.y-u.y)<(u.def.healR||90)&&(e.def.tags.includes('Animale')||u.def.healAll)))u._alT=performance.now()}
-    drawToken(X(u.x),u.y,C(u.side),u.type,u.star,u.order,{eggs:u._eggs||0,shAge:u._shT?(performance.now()-u._shT)/1000:null,shellT:u.shellT||0,st:statusOf(u,S),carry:u.carrying!==null,sleep:u.sleep>0,emAge:u._emT?(performance.now()-u._emT)/1000:null,buAge:u._buT?(performance.now()-u._buT)/1000:null,trAge:u._trT?(performance.now()-u._trT)/1000:null,spAge:u._spT?(performance.now()-u._spT)/1000:null,alAge:u._alT?(performance.now()-u._alT)/1000:null,hitAge:u._ht?(performance.now()-u._ht)/1000:null,walk:u._wd,moving:u._mv>0,atk:u._at?(performance.now()-u._at)/1000:null,col:G.duo&&duoOwner(u)!=null?duoColOf(duoOwner(u)):null,underground:u.underground,invis:u.invis>0,hpf:u.hp/u.maxHp,stun:u.stun,snare:u.snare,hit:u.hit,lunge:u.lunge,face:(F?-1:1)*(u.aimFace&&u._at&&performance.now()-u._at<450?u.aimFace:u.face),wait:u.wait,turned:u.turned,disguised:u.disguised,boost:u.boostT});
+    {const dd=u._lx==null?0:Math.hypot(u.x-u._lx,u.y-u._ly);u._wd=(u._wd||0)+(dd<20?dd:0);u._mv=dd>.05&&dd<20?.12:Math.max(0,(u._mv||0)-1/60);u._lx=u.x;u._ly=u.y;if(u.def.spawns){const n=S.units.filter(x=>x.owner===u.id).length;if(n>(u._psc||0))u._spT=performance.now();u._psc=n}if(u.def.traps){const n=S.traps.filter(t=>t.owner===u.id).length;if(n>(u._ptc||0))u._trT=performance.now();u._ptc=n}if(u._pu&&!u.underground)u._emT=performance.now();if(u._pu===false&&u.underground)u._buT=performance.now();if((u.stT||0)>(u._pst||0)+.5)u._at=performance.now();u._pst=u.stT||0;u._pu=!!u.underground;if(u.lunge>(u._pl||0)+.001)u._at=performance.now();u._pl=u.lunge;if(u.hit>(u._ph||0)+.001)u._ht=performance.now();u._ph=u.hit;if((u.shots||0)!==(u._ps||0))u._at=performance.now();u._ps=u.shots||0;if((u.alarmCd||0)>(u._pac||0)+.5)u._alT=performance.now();if((u.thrown||0)>(u._pth||0))u._alT=performance.now();u._pth=u.thrown||0;if(u.def.fakeEgg){const n=S.fakes.filter(f=>f.owner===u.id&&f.state==='home').length;if(n<(u._pfk??n))u._ht=performance.now();u._pfk=n;u._eggs=n}if(u.def.bridge&&((u.buildT>0&&!u.built)||(u.built&&!u._pbu))&&performance.now()-(u._spT||0)>560)u._spT=performance.now();u._pbu=!!u.built;if(u.shellT>0){if(!u._shT)u._shT=performance.now()}else u._shT=0;u._pac=u.alarmCd||0;if(u.def.bugle&&(u.bugleT||0)>(u._pbt??1)+.5)u._alT=performance.now();u._pbt=u.bugleT??1;if(u.def.lane&&performance.now()-(u._alT||0)>2500&&S.units.some(e=>e.alive&&e.side===u.side&&e.def.flying&&Math.hypot(e.x-u.x,e.y-u.y)<60))u._alT=performance.now();if(u.def.milk&&performance.now()-(u._alT||0)>2600&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&(roleOf(e.type)==='def'||e.order==='guardia')&&Math.hypot(e.x-u.x,e.y-u.y)<u.def.milk.r))u._alT=performance.now();if(u.def.heal&&performance.now()-(u._alT||0)>2000&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&e.hp<e.maxHp&&Math.hypot(e.x-u.x,e.y-u.y)<(u.def.healR||90)&&(e.def.tags.includes('Animale')||u.def.healAll)))u._alT=performance.now()}
+    drawToken(X(u.x),u.y,C(u.side),u.type,u.star,u.order,{ram:!!u.ramOn,charge:u.chargeT>0,tired:u.tiredT>0,eggs:u._eggs||0,shAge:u._shT?(performance.now()-u._shT)/1000:null,shellT:u.shellT||0,st:statusOf(u,S),carry:u.carrying!==null,sleep:u.sleep>0,emAge:u._emT?(performance.now()-u._emT)/1000:null,buAge:u._buT?(performance.now()-u._buT)/1000:null,trAge:u._trT?(performance.now()-u._trT)/1000:null,spAge:u._spT?(performance.now()-u._spT)/1000:null,alAge:u._alT?(performance.now()-u._alT)/1000:null,hitAge:u._ht?(performance.now()-u._ht)/1000:null,walk:u._wd,moving:u._mv>0,atk:u._at?(performance.now()-u._at)/1000:null,col:G.duo&&duoOwner(u)!=null?duoColOf(duoOwner(u)):null,underground:u.underground,invis:u.invis>0,hpf:u.hp/u.maxHp,stun:u.stun,snare:u.snare,hit:u.hit,lunge:u.lunge,face:(F?-1:1)*(u.aimFace&&u._at&&performance.now()-u._at<450?u.aimFace:u.face),wait:u.wait,turned:u.turned,disguised:u.disguised,boost:u.boostT});
     if(u.fake) drawEgg(X(u.x),u.y-(u.def.flying?40:28),.7,false);
     if(u.carrying!==null&&!(ANIM[u.type]&&ANIM[u.type].carry&&ANIM[u.type].carry.im.naturalWidth)) drawEgg(X(u.x),u.y-(u.def.flying?40:28),.7,false);
     if(u.lb>0){ctx.font='11px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.fillText('💨',X(u.x)-(F?-1:1)*u.face*18,u.y-22)}
@@ -2875,7 +2945,7 @@ function statVal(s,k){return k==='rng'&&s.atk&&!s.ranged?'mischia':(s[k]||'—')
 function statChips(type,star){const s=statsOf(type,star);return `<span class="stats">${STATDEF.map(([k,i,l])=>`<span class="sc" title="${l}"><i aria-hidden="true">${i}</i><span class="sr">${l} </span>${statVal(s,k)}</span>`).join('')}</span>`}
 // Ruoli: Difensore = il tuo uovo, Controllo = una zona del campo, Supporto = i compagni (cure, velocità, esche e contro-esche)
 const ROLES={thief:{n:'Ladro',d:"Ruba l'uovo"},def:{n:'Difensore',d:"Resta vicino al tuo uovo e ferma chi lo vuole rubare"},atk:{n:'Attaccante',d:'Caccia le unità nemiche'},sup:{n:'Supporto',d:'Aiuta i compagni: cure, velocità ed esche'},ctl:{n:'Controllo',d:'Tiene una zona del campo: ostacoli, aree e trappole'}};
-const ROLEOF={asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
+const ROLEOF={capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
   cacciatore:'atk',assassino:'atk',spazzino:'sup',mais:'sup',spaventa:'sup',coltivatore:'sup',benefattore:'sup'};
 const roleOf=k=>ROLEOF[k]||'sup';
 function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
@@ -2953,8 +3023,8 @@ document.addEventListener('click',e=>{
     if(b.bench){Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng))}
     b.bench=!b.bench;renderAll();return}
   if(t.dataset.sell){sellUnit(p,+t.dataset.sell);if(G.sel===+t.dataset.sell)G.sel=null;toast('Venduta: +1 oro');renderAll();return}
-  if(t.dataset.buy!==undefined){const bt=p.shop[+t.dataset.buy],r=buyUnit(p,+t.dataset.buy,G.rng);if(bt&&!['gold','full','soldout','none'].includes(r)){telBuy(bt);buzz(10);if(!$('cardModal').classList.contains('hidden'))closeCard()}
-    toast({gold:'Oro insufficiente.',full:'Campo e panchina pieni. Vendi un\'unità prima.',bench:'Campo pieno: l\'unità va in panchina.',merged:'Tre copie unite: unità ★★!',merged3:'Tre ★★ unite: unità ★★★ con potere speciale!',soldout:'Esaurito: tutte le copie di questo personaggio sono già in gioco.',ok:''}[r]||'');renderAll();return}
+  if(t.dataset.buy!==undefined){const bt=p.shop[+t.dataset.buy],r=buyUnit(p,+t.dataset.buy,G.rng);if(bt&&!['gold','full','soldout','none','evolved'].includes(r)){telBuy(bt);buzz(10);if(!$('cardModal').classList.contains('hidden'))closeCard()}
+    toast({gold:'Oro insufficiente.',full:'Campo e panchina pieni. Vendi un\'unità prima.',bench:'Campo pieno: l\'unità va in panchina.',merged:'Tre copie unite: unità ★★!',merged3:'Tre ★★ unite: unità ★★★ con potere speciale!',soldout:'Esaurito: tutte le copie di questo personaggio sono già in gioco.',evolved:'Hai già fatto crescere la tua Capretta: non puoi comprarne altre.',ok:''}[r]||'');renderAll();return}
   if(t.dataset.ord!==undefined){
     const u=p.board.find(b=>b.uid===G.sel);
     if(!u){toast('Tocca prima una tua unità (sul campo o nella squadra), poi l\'ordine.');return}
@@ -3010,7 +3080,7 @@ function renderUnitMenu(){const el=$('unitMenu');
     ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${Object.entries(ORDERS).filter(([k])=>ordOK(b.type,k)).map(([k,x])=>`<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`).join('')}</div>
     <p class="umdesc${d.noOrders?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
-      <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}">🪑 In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
+      <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}"><img class="rhic" style="width:22px;height:22px" src="icons/nav/panchina.webp" alt=""> In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
   el.classList.remove('hidden');
   const r=cv.getBoundingClientRect(),k=sizeOf(b.type,b.star),sx=r.left+b.px*r.width/W,sy=r.top+b.py*r.height/H,w=el.offsetWidth,h=el.offsetHeight,off=(22*k)*r.width/W+10;
   if(LANDS.matches){// telefono in orizzontale: accanto all'unità, dal lato con più spazio, sempre dentro lo schermo

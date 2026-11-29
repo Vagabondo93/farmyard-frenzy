@@ -2,7 +2,7 @@
 // Pagina e script: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata.
 // Immagini: prima la copia salvata. Quando cambi immagini già esistenti, aumenta VERSION.
 // tools/test-pwa.js controlla che tutte le icone siano in PRECACHE.
-const VERSION='ff-v21';
+const VERSION='ff-v22';
 const PRECACHE=[
  "./",
  "index.html",
@@ -59,6 +59,23 @@ const PRECACHE=[
  "icons/anim/coltivatore-spawn.webp",
  "icons/anim/postina-walk.webp",
  "icons/anim/postina-carry.webp",
+ "icons/capretta.webp",
+ "icons/becco.webp",
+ "icons/capralatte.webp",
+ "icons/montone.webp",
+ "icons/nav/campo.webp",
+ "icons/nav/panchina.webp",
+ "icons/anim/capretta-walk.webp",
+ "icons/anim/capretta-atk.webp",
+ "icons/anim/becco-walk.webp",
+ "icons/anim/becco-atk.webp",
+ "icons/anim/capralatte-walk.webp",
+ "icons/anim/capralatte-alarm.webp",
+ "icons/anim/capralatte-atk.webp",
+ "icons/anim/montone-walk.webp",
+ "icons/anim/montone-charge.webp",
+ "icons/anim/montone-atk.webp",
+ "icons/anim/montone-tired.webp",
  "icons/anim/topi-atk.webp",
  "icons/anim/postina-atk.webp",
  "icons/anim/volpe-atk.webp",
