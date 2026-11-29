@@ -322,6 +322,36 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 .qn-roster{display:none!important}
 .fpbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
 /* vista compatta su schermi grandi: il campo usa tutto lo spazio, la colonna di destra resta stretta */
+.sidetabs{display:none}.rbox{position:relative}.rbox>.rx{display:grid!important;position:absolute!important;top:8px!important;right:8px!important;left:auto!important;float:none;margin:0;z-index:3}
+html body.fpbig #game .side{display:flex!important;flex-direction:column;gap:8px;height:calc(100dvh - 76px);overflow:hidden}
+html body.fpbig #sidePanel .popable>h3{cursor:default}html body.fpbig #sidePanel .acc>h3::after{display:none!important}
+html body.fpbig #sidePanel #poolPanel,html body.fpbig #sidePanel #intelPanel{flex:0 1 auto;overflow-y:auto;min-height:0;max-height:30dvh}
+html body.fpbig #game .side #poolList{display:flex!important;flex-wrap:wrap}
+html body.fpbig #game .side #poolList .pchip{font-size:13px!important;padding:3px 8px 3px 4px!important;line-height:1.2!important;gap:4px!important}html body.fpbig #game .side #poolList .pchip small{display:revert!important}
+html body.fpbig #sidePanel #logPanel,html body.fpbig #sidePanel #chatPanel{flex:1 1 0;min-height:150px;flex-direction:column;overflow:hidden}
+html body.fpbig #sideTabs{margin-top:auto}
+html body.fpbig #sidePanel #logPanel:not(.hidden),html body.fpbig #sidePanel #chatPanel:not(.hidden){display:flex}
+html body.fpbig #sidePanel #logPanel>h3,html body.fpbig #sidePanel #chatPanel>h3{display:none}
+html body.fpbig #sidePanel .log,html body.fpbig #sidePanel .chatlog{flex:1 1 auto;max-height:none!important;overflow-y:auto}
+html body.fpbig.st-chat #sidePanel #logPanel,html body.fpbig.st-log #sidePanel #chatPanel{display:none!important}
+html body.fpbig .sidetabs{display:flex;gap:6px;flex:none;order:0}
+html body.fpbig #game .quicknav{left:200px!important;width:calc(var(--fieldw) - 184px)!important}
+.sidetabs button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:8px;border-radius:12px;border:2px solid #3a240f;background:linear-gradient(180deg,#7a5230,#55381e);color:#fff3d6;cursor:pointer}
+.sidetabs button.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);border-color:#8a5d00;color:#3a2600}
+html body.fpbig #game .quicknav button{padding:10px 22px!important;font-size:20px!important;gap:10px!important}
+html body.fpbig #game .quicknav .qni{width:42px!important;height:42px!important;margin:-8px 0!important}
+html body.fpbig #game .quicknav button span{font-size:18px!important}
+html body.fpbig #readyBtn{padding:14px 28px!important;font-size:22px!important}
+html body.fpbig #speedBox .btn{font-size:18px;padding:8px 16px}
+html body.fpbig .ords{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:8px!important}
+html body.fpbig .ord{padding:8px 10px!important;gap:4px 8px!important}html body.fpbig .ord .ds{display:block!important}html body.fpbig .ord .ic .oimg{width:34px!important;height:34px!important}
+html body.fpbig #game>#shopPanel,html body.fpbig #game>#teamPanel{width:min(1240px,calc(100vw - 24px))!important}
+html body.fpbig #rosterModal .rbox{max-width:1100px}
+html body.fpbig.pop-shop #game>#shopPanel{display:block!important}html body.fpbig #shopPanel>#shop{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:10px!important}
+html body.fpbig #shopPanel>h3,html body.fpbig #shopPanel>#ordHint{margin:14px 0 4px!important}
+html body.fpbig .ord{display:grid!important;grid-template-columns:40px 1fr!important;text-align:left!important;justify-items:start!important;align-items:center}
+html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px!important;font-weight:800}html body.fpbig .ord .ds{font-size:13px!important;line-height:1.3}
+.fsbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
 html body.fp #game{--fieldw:min(calc(100vw - 380px),calc((100dvh - 130px)*var(--far,1.7778)))}
 @media (min-height:521px){html body.fp #game>#shopPanel,html body.fp #game>#teamPanel{left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100vw - 16px));bottom:auto;max-height:calc(100dvh - 90px)}}
 @media (orientation:landscape) and (max-height:520px){.fpbtn{display:none}}
@@ -598,7 +628,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
       <button class="btn hidden" id="mailBtn" aria-label="Posta">✉️ <span class="mailn hidden" id="mailN"></span></button>
       <span class="pill" id="eloPill">Ospite</span>
-      <button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
+      <button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
       <button class="btn hidden" id="menuBtn">Menu</button>
     </div>
   </header>
@@ -814,6 +844,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   </div>
   <div class="modal hidden" id="rosterModal" role="dialog" aria-modal="true" aria-label="Campo e panchina">
     <div class="rbox">
+      <button class="popx rx" data-ract="close" aria-label="Chiudi">✕</button>
       <div class="rcols">
         <section><h3>🏟️ In campo <small id="rFieldN"></small></h3><div class="rgrid" id="rField"></div></section>
         <section><h3>🪑 Panchina <small id="rBenchN"></small></h3><div class="rgrid" id="rBench"></div></section>
@@ -873,6 +904,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <div class="intel" id="intel"></div>
         <p class="empty" style="margin:8px 0 0">L'avversario vede la tua del round precedente. Contrattacca!</p>
       </div>
+      <div class="sidetabs" id="sideTabs" role="tablist"><button data-st="chat" id="stChat" role="tab">💬 Chat</button><button data-st="log" role="tab">📜 Cronaca</button></div>
       <div class="panel acc" id="logPanel">
         <h3>Cronaca</h3>
         <div class="log" id="log"><div class="empty">Gli eventi della battaglia appariranno qui.</div></div>
@@ -2307,17 +2339,30 @@ const COARSE=matchMedia('(pointer:coarse)').matches;
 const LANDS0=matchMedia('(orientation:landscape) and (max-height:520px)'),COMPACT0=matchMedia('(max-width:620px),(orientation:landscape) and (max-height:520px)');
 // Vista compatta (anche da PC): la stessa disposizione del telefono in orizzontale, attivata con il pulsante in alto
 let FPV=false;try{FPV=localStorage.getItem('ff-fp')==='1'}catch(e){}
+const fpBig=()=>FPV&&innerHeight>520&&innerWidth>900;// vista compatta su uno schermo da PC
 const LANDS={get matches(){return FPV||LANDS0.matches},addEventListener:(t,f)=>LANDS0.addEventListener(t,f)};
-const COMPACT={get matches(){return FPV||COMPACT0.matches},addEventListener:(t,f)=>COMPACT0.addEventListener(t,f)};
+const COMPACT={get matches(){return (FPV&&!fpBig())||COMPACT0.matches},addEventListener:(t,f)=>COMPACT0.addEventListener(t,f)};
 try{COMPACT.addEventListener('change',()=>{if(G&&G.phase)renderAll()})}catch(e){}
 // copia le regole del telefono in orizzontale sotto body.fp (una volta sola, all'avvio)
-(function(){let out='';const sc=sel=>sel.split(',').map(x=>{x=x.trim();return /^body\b/.test(x)?'body.fp'+x.slice(4):/^html\b/.test(x)?x:'body.fp '+x}).join(',');
+(function(){let out='';const sc=sel=>sel.split(',').map(x=>{x=x.trim();return /^body\b/.test(x)?'body.fp'+x.slice(4):/^html\b/.test(x)?'html:has(body.fp)'+x.slice(4):'body.fp '+x}).join(',');
   const walk=rules=>{for(const r of rules){if(r.type===1&&!/fpbtn/.test(r.selectorText))out+=sc(r.selectorText)+r.cssText.slice(r.cssText.indexOf('{'))+'\n'}};
   for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r.type===4&&/max-height:\s*520px|max-width:\s*620px/.test(r.conditionText||r.media.mediaText))walk(r.cssRules)}
   const st=document.createElement('style');st.id='fpCss';st.textContent=out;document.head.appendChild(st)})();
-function setFP(on){FPV=!!on;try{localStorage.setItem('ff-fp',FPV?'1':'0')}catch(e){}document.body.classList.toggle('fp',FPV);
+function setFP(on){FPV=!!on;try{localStorage.setItem('ff-fp',FPV?'1':'0')}catch(e){}document.body.classList.toggle('fp',FPV);fpLayout();$('fsBtn').classList.toggle('hidden',!FPV||!document.fullscreenEnabled);
   $('fpTxt').textContent=FPV?'Vista normale':'Vista compatta';$('fpBtn').classList.toggle('on',FPV);if(!FPV&&typeof setPop==='function')setPop(null);
   if(G&&G.phase)renderAll();try{fitCanvas()}catch(e){}}
+// su PC: In questa partita e Formazione avversaria sempre aperti; chat e cronaca in basso con le linguette
+let STAB='chat';
+function fpLayout(){const big=fpBig();document.body.classList.toggle('fpbig',big);
+  for(const id of ['poolPanel','intelPanel','logPanel','chatPanel'])$(id).classList.toggle('open',big);
+  const chat=!$('chatPanel').classList.contains('hidden');if(!chat)STAB='log';
+  $('stChat').classList.toggle('hidden',!chat);document.body.classList.toggle('st-chat',big&&STAB==='chat');document.body.classList.toggle('st-log',big&&STAB==='log');
+  for(const b of document.querySelectorAll('#sideTabs [data-st]'))b.classList.toggle('on',b.dataset.st===STAB)}
+document.addEventListener('click',e=>{const b=e.target.closest('#sideTabs [data-st]');if(!b)return;STAB=b.dataset.st;fpLayout()});
+new MutationObserver(()=>{if(FPV){if(!$('chatPanel').classList.contains('hidden')&&!fpLayout.chat)STAB='chat';fpLayout.chat=!$('chatPanel').classList.contains('hidden');fpLayout()}}).observe($('chatPanel'),{attributes:true,attributeFilter:['class']});
+addEventListener('resize',()=>{if(FPV){const was=document.body.classList.contains('fpbig');fpLayout();if(was!==fpBig()&&G&&G.phase)renderAll()}});
+$('fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('fsTxt').textContent=on?'Esci da schermo intero':'Schermo intero';$('fsBtn').classList.toggle('on',on)});
 $('fpBtn').onclick=()=>setFP(!FPV);setFP(FPV);
 function fitCanvas(){const k=Math.min(COARSE?2:3,Math.max(1,(window.devicePixelRatio||1)*(cv.clientWidth||W)/W));
   if(Math.abs(k-DPR)<.05&&cv.width===Math.round(W*DPR))return;DPR=k;cv.width=Math.round(W*k);cv.height=Math.round(H*k);ctx.setTransform(k,0,0,k,0,0)}
@@ -2831,7 +2876,7 @@ document.addEventListener('click',e=>{
   const cs=e.target.closest('[data-cs]');if(cs){CM.star=+cs.dataset.cs;drawCard();return}
   if(e.target.id==='cmClose'||e.target.id==='cardModal')closeCard();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard();closeRoster()}{const sc=e.target.closest&&e.target.closest('[data-shopcard]');if(sc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sc.click();return}}const c=e.target.closest&&e.target.closest('.tcgbtn');if(c&&e.target===c&&!c.dataset.sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard();closeRoster();if(typeof setPop==='function')setPop(null)}{const sc=e.target.closest&&e.target.closest('[data-shopcard]');if(sc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sc.click();return}}const c=e.target.closest&&e.target.closest('.tcgbtn');if(c&&e.target===c&&!c.dataset.sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
 function renderCodex(){
   const RO=['thief','def','ctl','atk','sup'],ks=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).sort((a,b)=>RO.indexOf(roleOf(a))-RO.indexOf(roleOf(b))||UNITS[a].t-UNITS[b].t);
   $('codex').innerHTML=`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
@@ -3999,7 +4044,7 @@ function renderRoster(){if(!G)return;const p=ME(),shop=G.phase==='shop',field=p.
     h=`<b class="rname">${d.n} ${'★'.repeat(b.star)}</b><button class="btn primary" data-ract="move" ${room?'':'disabled'}>${b.bench?'↑ In campo':'↓ In panchina'}</button>
       <button class="btn sell" data-ract="sell">Vendi +1</button><button class="btn" data-card="${b.type}:${b.star}">Scheda</button>`}
   else h=`<span class="rhint">Tocca un'unità per spostarla o venderla. Toccane una in campo e una in panchina per scambiarle.</span>`;
-  $('rBar').innerHTML=h+`<button class="btn" data-ract="close">Chiudi</button>`}
+  $('rBar').innerHTML=h}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-roster]')){openRoster();return}
   if(e.target===$('rosterModal')){closeRoster();return}
@@ -4029,7 +4074,7 @@ document.addEventListener('click',e=>{
     setPop(document.body.classList.contains('pop-'+w)?null:w);return}
   $(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
 // pannelli a fisarmonica a destra (in orizzontale): se ne apre uno, l'altro si chiude
-document.addEventListener('click',e=>{const h=e.target.closest('#sidePanel .acc>h3');if(!h||!LANDS.matches)return;const p=h.parentElement,o=!p.classList.contains('open');
+document.addEventListener('click',e=>{const h=e.target.closest('#sidePanel .acc>h3');if(!h||!LANDS.matches||document.body.classList.contains('fpbig'))return;const p=h.parentElement,o=!p.classList.contains('open');
   if(p.classList.contains('popable')){const w=p.id==='poolPanel'?'pool':'intel';setPop(document.body.classList.contains('pop-'+w)?null:w);return}
   document.querySelectorAll('#sidePanel .acc').forEach(x=>x.classList.remove('open'));p.classList.toggle('open',o)});
 try{LANDS.addEventListener('change',()=>{setPop(null)})}catch(e){}
