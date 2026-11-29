@@ -42,6 +42,19 @@ service cloud.firestore {
       allow read: if true;
       allow create: if request.auth != null && request.resource.size() < 40;
     }
+    // amministratori: un documento admins/<id> {on: true} creato a mano dalla console di Firebase
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+    }
+    // avviso in testa e notizie scritte a mano: tutti leggono, solo gli amministratori scrivono
+    match /site/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /sitenews/{id} {
+      allow read: if true;
+      allow write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
     match /rooms/{code} {
       allow read: if true;
       allow write: if request.auth != null;

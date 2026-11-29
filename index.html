@@ -321,6 +321,14 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 .tpow.on{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--ink)}
 .qn-roster{display:none!important}
 .popx{display:none}
+.sitebanner{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:8px 12px;border-radius:12px;font-weight:700;line-height:1.35;background:#2f6fa6;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.sitebanner.hidden{display:none}.sitebanner.work{background:repeating-linear-gradient(-45deg,#f2c230 0 14px,#e3ad12 14px 28px);color:#2b1d00}.sitebanner.warn{background:#c2462e}
+.sitebanner #sbText{flex:1;white-space:pre-line}.sitebanner .sbx{border:0;background:rgba(0,0,0,.18);color:inherit;width:28px;height:28px;border-radius:50%;cursor:pointer;flex:none}
+body:has(#game:not(.hidden)) .sitebanner{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:45;width:max-content;max-width:min(680px,calc(100vw - 24px));margin:0;font-size:13px;padding:4px 6px 4px 12px}
+body:has(#game:not(.hidden)) .sitebanner .sbx{width:22px;height:22px}
+.adminpanel{display:grid;gap:10px;border:2px dashed var(--gold)}.adminpanel.hidden{display:none}.admsec{display:grid;gap:6px}.admsec h4{margin:0}
+.admsec textarea,.admsec input,.admsec select{font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.admitem{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 8px;border-radius:10px;background:var(--chip)}
 .countov{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:rgba(12,18,8,.9);color:#fff;text-align:center}
 .countov.hidden{display:none}
 .cobox{display:grid;gap:clamp(4px,1.6vh,10px);justify-items:center;width:min(820px,100%);max-height:100%;overflow:hidden;scrollbar-width:none}
@@ -529,7 +537,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   /* finestra Market: a sinistra le carte, a destra gli ordini, tutto senza scorrere */
   body.pop-shop #game>#shopPanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:14px;align-content:start}
   #shopPanel>.popx{position:absolute;top:6px;right:6px;margin:0;float:none}
-  #shopPanel>.shopbar{grid-column:1;grid-row:1;padding-right:0}
+  #shopPanel>.shopbar{grid-column:1/-1;grid-row:1;padding-right:46px}
   #shopPanel>#shop{grid-column:1;grid-row:2/4;align-self:start}
   #shopPanel>h3{grid-column:2;grid-row:1;margin:4px 40px 0 0!important}
   #shopPanel>#ordHint{grid-column:2;grid-row:2;font-size:12px;line-height:1.3}
@@ -570,6 +578,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
 </style>
 
 <div class="wrap">
+  <div class="sitebanner hidden" id="siteBanner" role="status" aria-live="polite"><span id="sbIcon" aria-hidden="true"></span><span id="sbText"></span><button class="sbx" id="sbClose" aria-label="Nascondi avviso">✕</button></div>
   <header class="top">
     <h1 id="topTitle" class="hidden"><img class="toplogo" src="logo.webp" alt="Farmyard Frenzy: The Golden Egg"></h1>
     <div class="score hidden" id="scoreBox" aria-live="polite">
@@ -616,7 +625,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <div style="font-family:var(--f-display);font-size:24px" id="meNick"></div>
         <div class="statline"><span class="pill gold">Elo <span id="meElo"></span></span><span class="pill">🌫️ Nebbia <span id="meEloF"></span></span><span class="pill" id="meWL"></span></div>
         <button class="btn hidden reqbadge" id="reqBadge"></button>
-        <div class="statline"><button class="linkbtn" id="renBtn">Cambia nickname</button><button class="linkbtn" id="guestBtn">Gioca come ospite</button><button class="linkbtn hidden" id="logoutBtn">Esci</button></div>
+        <div class="statline"><button class="linkbtn" id="renBtn">Cambia nickname</button><button class="linkbtn" id="guestBtn">Gioca come ospite</button><button class="linkbtn hidden" id="logoutBtn">Esci</button><button class="linkbtn" id="uidBtn" title="Serve per diventare amministratore sul sito">Copia il mio ID</button></div>
         <div id="renBox" class="hidden" style="display:grid;gap:6px">
           <label for="renIn" style="font-weight:700">Nuovo nickname</label>
           <div class="field-row"><input id="renIn" maxlength="16" autocomplete="nickname"><button class="btn primary" id="renSave">Salva</button><button class="btn" id="renCancel">Annulla</button></div>
@@ -691,6 +700,23 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <h3>📰 Novità</h3>
       <div id="newsList"><p class="empty">Nessuna novità.</p></div>
       <button class="linkbtn hidden" id="newsMore">Mostra le novità precedenti</button>
+    </div>
+    <div class="panel adminpanel hidden" id="adminPanel">
+      <h3>🛠️ Amministrazione</h3>
+      <section class="admsec"><h4>Avviso in testa</h4>
+        <label for="admBText">Testo dell'avviso (lo vedono tutti, in home e in partita)</label>
+        <textarea id="admBText" rows="2" maxlength="280" placeholder="es. Lavori in corso: stasera dalle 21 il gioco può interrompersi."></textarea>
+        <div class="field-row"><select id="admBLevel" aria-label="Tipo di avviso"><option value="work">🚧 Lavori in corso</option><option value="warn">⚠️ Attenzione</option><option value="info">ℹ️ Informazione</option></select>
+          <button class="btn primary" id="admBSave">Pubblica avviso</button><button class="btn" id="admBOff">Togli avviso</button></div>
+      </section>
+      <section class="admsec"><h4>Nuova notizia</h4>
+        <label for="admNTitle">Titolo</label><input id="admNTitle" maxlength="80">
+        <label for="admNText">Testo (ogni riga diventa un punto dell'elenco)</label><textarea id="admNText" rows="4" maxlength="1500"></textarea>
+        <label for="admNCards">Personaggi da mostrare (facoltativo, separati da virgola: es. gufo, veterinario)</label><input id="admNCards" maxlength="200">
+        <div class="field-row"><button class="btn primary" id="admNSave">Pubblica notizia</button></div>
+        <div id="admNList"></div>
+      </section>
+      <p class="toast" id="admMsg" aria-live="polite" style="margin:0"></p>
     </div>
     <div class="panel metapanel" id="metaPanel">
       <div class="row" style="align-items:center;flex-wrap:wrap;gap:8px"><h3 style="margin:0">📊 Meta dei giocatori</h3>
@@ -1372,14 +1398,14 @@ const UNITS={
    d:"Un muro lento e gigantesco vicino all'uovo: spinge via i nemici che le passano accanto e rallenta molto i ladri.",beats:'Ladro, Topi, Toro',loses:'Gazza, Cacciatrice, Mais'},
  lupo:{n:'Lupo',i:'🐺',t:2,cost:4,minRound:2,tags:['Animale','Killer'],hp:55,dmg:8,spd:90,rng:18,cd:.8,role:'hunter',advance:true,prio:{Guardiano:5},bonus:{Guardiano:1.6},bonusType:{asino:1.6},
    d:"Avanza nel campo nemico e caccia i difensori, con il 60% di danno in più su Cane, Gatto, Oca, Tacchino, Poliziotto e Asino.",beats:'Cane, Gatto, Oca, Tacchino, Asino',loses:'Cacciatrice, Galli-co, Mais'},
- falco:{n:'Falco',i:'🦅',t:2,tags:['Animale','Volante'],hp:27,dmg:3,spd:98,rng:16,cd:.7,flying:true,role:'hunter',prio:{Volante:8},bonus:{Volante:4.5},
+ falco:{n:'Falco',i:'🦅',t:2,tags:['Animale','Volante'],hp:27,dmg:3,spd:98,rng:16,cd:.7,flying:true,role:'hunter',prio:{Volante:8},bonus:{Volante:4.2},
    d:"Vola e caccia chi vola, con danno triplo su Corvo, Gazza e altri falchi. Senza bersagli volanti attacca il resto con poco danno.",beats:'Corvo, Gazza, Falco',loses:'Cacciatrice, Spaventapasseri, Poliziotto'},
  toro:{n:'Toro',i:'🐂',t:3,minRound:4,tags:['Animale'],hp:98,dmg:6.5,spd:55,rng:20,cd:1,role:'hunter',advance:true,charge:true,
    d:"Carica in linea retta il nemico più vicino e travolge chi incontra: 20 danni e stordimento. Ricarica in 5 s.",beats:'Poliziotto, Cacciatrice, Ladro',loses:'Mais, Mucca, trappole'},
  chioccia:{n:'Chioccia',i:'🐔',t:2,cost:2,fogOnly:true,tags:['Animale','Esca'],hp:150,dmg:0,spd:0,role:'static',fakeEgg:true,
    d:"Cova un uovo finto nella tua metà campo: i ladri nemici puntano all'uovo più vicino e scoprono l'inganno solo arrivati al nido, restando storditi 2 s.",beats:'Faina, Topi, Volpe',loses:'Spazzino, Lupo, Cacciatrice'},
- veterinario:{n:'Veterinario',i:'🧑‍⚕️',t:2,cost:2,minRound:3,tags:['Umano'],hp:100,dmg:2,spd:75,rng:60,cd:1.5,ranged:true,stunHit:0.25,role:'medic',heal:14,healR:120,
-   d:"Segue l'animale alleato più vicino e cura tutti gli animali alleati entro 120: 14 vita al secondo, di più se ★★. Con la siringa sedativa colpisce da lontano, fino a 60: pochi danni, ma stordisce per un attimo.",beats:'Assassino, Cacciatrice',loses:'Lupo, Assassino se resta solo'},
+ veterinario:{n:'Veterinario',i:'🧑‍⚕️',t:2,cost:2,minRound:3,tags:['Umano'],hp:110,dmg:3,spd:75,rng:70,cd:1.5,ranged:true,stunHit:0.25,role:'medic',heal:20,healR:140,
+   d:"Scorta l'animale alleato più vicino e cura tutti gli animali alleati entro 140: 20 vita al secondo, di più se ★★. Con la siringa sedativa colpisce chi gli arriva a tiro, fino a 70, senza inseguirlo: pochi danni, ma stordisce per un attimo.",beats:'Assassino, Cacciatrice',loses:'Lupo, Assassino se resta solo'},
  avicoltore:{n:'Avicoltore',i:'🪺',t:2,cost:2,minRound:2,tags:['Umano'],hp:110,dmg:8,rng:18,cd:1,spd:70,role:'escort',guardR:130,followFly:true,lane:2.5,
    d:"Corrente d'aria: i tuoi volanti che volano verso di lui vanno 2,5 volte più veloci (3 se ★★), da qualunque distanza, e fanno da soli il giro passando da lui quando così arrivano prima. Resta nella tua metà campo e si difende con il bastone solo da chi gli arriva vicino.",beats:'Squadre lente a difendere contro gazze e falchi',loses:'Chi lo raggiunge, squadre senza volanti'},
  gufo:{n:'Gufo',i:'🦉',t:2,tags:['Animale','Volante'],hp:30,dmg:4,spd:70,rng:20,cd:.9,flying:true,role:'center',guardR:200,reveal:130,owlEye:true,invis:999,ambush:1.5,prio:{Piccolo:5},bonus:{Piccolo:1.3},
@@ -1396,7 +1422,7 @@ const UNITS={
    d:"Lenta ma inarrestabile: immune a trappole, stordimenti, arresti, esche e rallentamenti, e con l'uovo non rallenta. Se in 1 s perde più di un quarto della vita si chiude nel guscio per 2 s: ferma, ma subisce l'80% di danni in meno.",beats:'Poliziotto, Bracconiere, Apicoltore, Spaventapasseri',loses:'Lupo, Assassino, Cacciatrice'},
  postina:{n:'Postina',i:'📮',t:2,tags:['Umano','Ladro'],hp:46,dmg:0,spd:76,carry:1,role:'thief',dodge:.25,
    d:"In bicicletta porta l'uovo a casa senza rallentare: le consegne sono il suo mestiere. Schiva il 25% dei colpi corpo a corpo.",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
- asino:{n:'Asino',i:'🫏',t:2,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:6,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
+ asino:{n:'Asino',i:'🫏',t:2,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:7,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
    d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Coltivatore: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Coltivatore',loses:'Lupo, Toro, Gazza'},
@@ -2101,6 +2127,10 @@ function think(u,S,dt){
       else{ if(dist(u,own.home)>34) moveTo(u,own.home.x,own.home.y,dt,S); else u.hp=Math.min(u.maxHp,u.hp+6*dt); return } }
   }
   if(u.carrying!==null||u.fake||(canCarry(u)&&u.role==='thief')){thief(u,S,dt);return}
+  // Veterinario: resta con l'animale che cura e spara la siringa solo a chi gli arriva a tiro, senza inseguire
+  if(u.def.heal&&u.dmg>0){let n=null,nd=u.def.rng;for(const e of S.units)if(e.alive&&e.side!==u.side&&e.role!=='static'&&canTarget(u,e)){const d=dist(u,e);if(d<=nd){nd=d;n=e}}
+    if(n&&u.cd<=0)attack(u,n,S);if(own.state==='dropped'&&dist(u,own)<320){moveTo(u,own.x,own.y,dt,S);return}
+    const p=idlePoint(u,S);if(dist(u,p)>5)moveTo(u,p.x,p.y,dt,S);return}
   const tg=u.dmg>0?pickTarget(u,S):null;
   if(tg&&u.def.charge&&u.chargeCd<=0){const d=dist(u,tg);
     if(d>40&&d<240){u.chargeT=.9;u.chargeCd=u.def.chargeCd||5;u.chargeHit={};u.chDir={x:(tg.x-u.x)/d,y:(tg.y-u.y)/d};fx(S,u.x,u.y-24,'CARICA!','#ffb0a0');return}}
@@ -2964,8 +2994,34 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-mm]');if(t
 $('metaMore').onclick=()=>{METAALL=true;renderMeta()};
 // ---------- novità (file news.js): testo nelle quattro lingue, carte dei nuovi personaggi, mini-report dei win rate ----------
 let NEWSALL=false;
+// ---------- avviso in testa e notizie scritte a mano (dal pannello Amministrazione) ----------
+let SITENEWS=[],SITEBANNER=null,ISADMIN=false,SITESUB=null;
+function startSite(db){if(SITESUB)return;SITESUB=1;
+  try{db.doc('site/banner').onSnapshot(s=>{SITEBANNER=s.exists?s.data():null;renderBanner()},()=>{})}catch(e){}
+  try{db.collection('sitenews').orderBy('at','desc').limit(30).onSnapshot(s=>{SITENEWS=s.docs.map(d=>({id:d.id,...d.data(),manual:true})).filter(n=>n&&n.title&&n.date);renderNews();renderAdmin()},()=>{})}catch(e){}}
+function renderBanner(){const b=SITEBANNER,el=$('siteBanner');if(!el)return;
+  const on=!!(b&&b.on&&b.text)&&(()=>{try{return sessionStorage.getItem('ff-sbhide')!==String(b.at)}catch(e){return true}})();
+  el.classList.toggle('hidden',!on);if(!on)return;const lv=['work','warn','info'].includes(b.level)?b.level:'info';
+  el.className='sitebanner '+lv;$('sbIcon').textContent={work:'🚧',warn:'⚠️',info:'ℹ️'}[lv];$('sbText').textContent=String(b.text);$('sbText').setAttribute('data-notr','')}
+$('uidBtn').onclick=async()=>{if(!UID)return;try{await navigator.clipboard.writeText(UID);lobbyMsg('ID copiato: '+UID)}catch(e){lobbyMsg('Il tuo ID: '+UID)}};
+$('sbClose').onclick=()=>{try{sessionStorage.setItem('ff-sbhide',String(SITEBANNER&&SITEBANNER.at))}catch(e){}$('siteBanner').classList.add('hidden')};
+function admMsg(t){$('admMsg').textContent=t}
+function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);if(!ISADMIN)return;
+  if(SITEBANNER&&document.activeElement!==$('admBText')&&!$('admBText').value){$('admBText').value=SITEBANNER.text||'';$('admBLevel').value=SITEBANNER.level||'work'}
+  $('admNList').innerHTML=SITENEWS.length?'<b>Notizie pubblicate a mano</b>'+SITENEWS.map(n=>`<div class="admitem"><span data-notr>${esc(n.date)} · ${esc(n.title)}</span><button class="linkbtn" data-delnews="${esc(n.id)}">Elimina</button></div>`).join(''):''}
+$('admBSave').onclick=async()=>{const t=$('admBText').value.trim();if(!t){admMsg('Scrivi il testo dell\'avviso.');return}
+  try{await DB.doc('site/banner').set({text:t.slice(0,280),level:$('admBLevel').value,on:true,at:Date.now()});admMsg('Avviso pubblicato: ora lo vedono tutti.')}catch(e){admMsg('Non riesco a pubblicare l\'avviso: non hai i permessi.')}};
+$('admBOff').onclick=async()=>{try{await DB.doc('site/banner').set({text:'',level:'info',on:false,at:Date.now()});$('admBText').value='';admMsg('Avviso tolto.')}catch(e){admMsg('Non riesco a togliere l\'avviso: non hai i permessi.')}};
+$('admNSave').onclick=async()=>{const title=$('admNTitle').value.trim(),lines=$('admNText').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!title||!lines.length){admMsg('Scrivi titolo e testo della notizia.');return}
+  const cards=$('admNCards').value.split(',').map(x=>x.trim().toLowerCase()).filter(k=>UNITS[k]&&!UNITS[k].hidden).slice(0,6);
+  const d=new Date(),date=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,id=Date.now()+'_'+Math.random().toString(36).slice(2,6);
+  const doc={date,title:title.slice(0,80),at:Date.now()};if(lines.length>1)doc.list=lines.slice(0,12).map(x=>x.slice(0,300));else doc.text=lines[0].slice(0,1500);if(cards.length)doc.cards=cards;
+  try{await DB.doc('sitenews/'+id).set(doc);$('admNTitle').value=$('admNText').value=$('admNCards').value='';admMsg('Notizia pubblicata.')}catch(e){admMsg('Non riesco a pubblicare la notizia: non hai i permessi.')}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-delnews]');if(!b||!ISADMIN)return;if(!confirm('Eliminare questa notizia?'))return;
+  try{await DB.doc('sitenews/'+b.dataset.delnews).delete();admMsg('Notizia eliminata.')}catch(err){admMsg('Non riesco a eliminarla: non hai i permessi.')}});
 function renderNews(){
-  const N=(window.FF_NEWS||[]).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const N=[...(window.FF_NEWS||[]),...SITENEWS].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   const L=v=>v&&typeof v==='object'&&!Array.isArray(v)?(v[LANG]??v.it):v;
   const fmt=d=>{try{return new Date(d+'T12:00:00').toLocaleDateString(LANG,{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
   const list=NEWSALL?N:N.slice(0,4);
@@ -2976,7 +3032,7 @@ function renderNews(){
     ${n.cards?`<div class="ncards">${n.cards.filter(k=>UNITS[k]).map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1">${tcgCard(k,1,{compact:true})}</div>`).join('')}</div>`:''}
     ${n.wr?`<div class="nwr"><div class="box"><b>Più forti</b>${n.wr.top.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>Più deboli</b>${n.wr.bottom.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
-      <div class="box"><b>In equilibrio</b><div class="row"><span>Personaggi tra 40% e 60%</span><span>${n.wr.ok}/${n.wr.n}</span></div><div class="row"><span>Battaglie simulate</span><span>${Number(n.wr.battles).toLocaleString(LANG)}</span></div></div></div>`:''}
+      <div class="box"><b>In equilibrio</b><div class="row"><span>Personaggi tra 45% e 60%</span><span>${n.wr.ok}/${n.wr.n}</span></div><div class="row"><span>Battaglie simulate</span><span>${Number(n.wr.battles).toLocaleString(LANG)}</span></div></div></div>`:''}
   </article>`).join(''):'<p class="empty">Nessuna novità.</p>';
   $('newsMore').classList.toggle('hidden',NEWSALL||N.length<=4);
 }
@@ -3016,10 +3072,11 @@ async function initFirebase(off){
   try{
     const V='https://www.gstatic.com/firebasejs/10.12.2/';
     await loadScript(V+'firebase-app-compat.js');await loadScript(V+'firebase-auth-compat.js');await loadScript(V+'firebase-firestore-compat.js');
-    firebase.initializeApp(cfg);FBAUTH=firebase.auth();DB=fbAdapter(firebase.firestore());CANWRITE=true;
+    firebase.initializeApp(cfg);FBAUTH=firebase.auth();DB=fbAdapter(firebase.firestore());CANWRITE=true;startSite(DB);
     FBAUTH.onAuthStateChanged(u=>{
-      if(!u){UID=null;RAW=PROFILE=null;SUBS.forEach(f=>f());SUBS=[];ONLINE='login';renderLobby();return}
+      if(!u){UID=null;RAW=PROFILE=null;ISADMIN=false;renderAdmin();SUBS.forEach(f=>f());SUBS=[];ONLINE='login';renderLobby();return}
       UID=u.uid;ONLINE='loading';renderLobby();startProfile(DB,off);
+      DB.doc('admins/'+UID).get().then(s=>{ISADMIN=!!(s.exists&&s.data()&&s.data().on!==false);renderAdmin()}).catch(()=>{ISADMIN=false;renderAdmin()});
     });
   }catch(e){off()}
 }
@@ -3031,7 +3088,8 @@ async function initOnline(){
     const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
     if(!db||!user){clearTimeout(t);off();return}
     UID=await user.id(); if(!UID){clearTimeout(t);off();return}
-    DB=db; CANWRITE=(await user.can('data.write'))!==false;
+    DB=db; CANWRITE=(await user.can('data.write'))!==false;startSite(db);
+    try{ISADMIN=!!((await user.isOwner())||(await user.canEdit()))}catch(e){ISADMIN=false}renderAdmin();
     startProfile(db,()=>{clearTimeout(t);off()});
     const tt=setInterval(()=>{if(ONLINE==='ok'){clearTimeout(t);clearInterval(tt)}},300);
   }catch(e){clearTimeout(t);off()}
