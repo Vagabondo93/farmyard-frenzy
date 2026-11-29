@@ -1416,9 +1416,9 @@ const UNITS={
    d:"Lavora attorno al punto in cui la piazzi e costruisce una staccionata ogni 3 s (fino a 3): i nemici a terra devono girarci intorno o abbatterla.",beats:'Ladro, Faina, Topi, Toro',loses:'Volanti, Talpa, Spazzino'},
  castoro:{n:'Castoro',i:'🦫',t:1,cost:1,fogOnly:true,tags:['Animale'],hp:125,dmg:10,spd:62,rng:18,cd:1,role:'guard',guardR:120,bridge:2,
    d:"Solo in Nebbia. All'inizio costruisce in 2 s un ponte in più sul ruscello, all'altezza a cui lo metti, poi lo difende. Il ponte resta per tutto il round e lo usano tutti.",beats:'Talpa, squadre lente',loses:'Falco, Cacciatrice, Lupo'},
- lepre:{n:'Lepre',i:'🐇',t:2,tags:['Animale','Ladro','Piccolo'],hp:30,dmg:0,spd:100,carry:.85,role:'thief',nap:4,
+ lepre:{n:'Lepre',i:'🐇',t:2,tags:['Animale','Ladro','Piccolo'],hp:30,dmg:0,spd:103,carry:.85,role:'thief',nap:4,
    d:"La ladra più veloce del campo, anche con l'uovo. Ma quando torna con l'uovo, appena rientra nella sua metà campo, si ferma a fare un pisolino di 4 s (3 s se ★★): se la colpiscono si sveglia.",beats:'Squadre lente, Tacchino, Mucca',loses:'Gatto, Gufo, Oca'},
- tartaruga:{n:'Tartaruga',i:'🐢',t:2,cost:2,tags:['Animale','Ladro'],hp:200,dmg:0,spd:40,carry:1,role:'thief',unstoppable:true,noLure:true,shell:true,
+ tartaruga:{n:'Tartaruga',i:'🐢',t:2,cost:2,tags:['Animale','Ladro'],hp:215,dmg:0,spd:40,carry:1,role:'thief',unstoppable:true,noLure:true,shell:true,
    d:"Lenta ma inarrestabile: immune a trappole, stordimenti, arresti, esche e rallentamenti, e con l'uovo non rallenta. Se in 1 s perde più di un quarto della vita si chiude nel guscio per 2 s: ferma, ma subisce l'80% di danni in meno.",beats:'Poliziotto, Bracconiere, Apicoltore, Spaventapasseri',loses:'Lupo, Assassino, Cacciatrice'},
  postina:{n:'Postina',i:'📮',t:2,tags:['Umano','Ladro'],hp:46,dmg:0,spd:76,carry:1,role:'thief',dodge:.25,
    d:"In bicicletta porta l'uovo a casa senza rallentare: le consegne sono il suo mestiere. Schiva il 25% dei colpi corpo a corpo.",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
@@ -1432,13 +1432,13 @@ const UNITS={
  trombettiere:{n:'Trombettiere',i:'🎺',t:1,tags:['Umano'],hp:36,dmg:0,spd:50,role:'escort',guardR:130,follow:true,bugle:6,
    d:"Segue chi nella tua squadra ha il ruolo di ladro (Ladro, Faina, Gazza ladra, Topi…) restando qualche passo indietro, anche quando la Talpa è sottoterra. Dopo un secondo suona la carica: tutti gli alleati vanno il 35% più veloci per 6 s (8 s se ★★). Se la squadra resta senza ladri, va lui a rubare l'uovo.",beats:'Talpa, ladri lenti',loses:'Chi lo raggiunge'},
  arnia:{n:'Arnia',i:'🍯',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:60,dmg:0,spd:0,role:'static',aura:{r:85,dps:5,slow:.6}},
- germoglio:{n:'Germoglio',i:'🌱',t:1,hidden:true,tags:['Oggetto','Esca'],hp:45,dmg:0,spd:0,role:'static',lure:150,lureTag:'Animale',eat:.75},
+ germoglio:{n:'Germoglio',i:'🌱',t:1,hidden:true,tags:['Oggetto','Esca'],hp:45,dmg:0,spd:0,role:'static',lure:140,lureTag:'Animale',eat:.75},
  monete:{n:'Monete',i:'🪙',t:1,hidden:true,tags:['Oggetto','Esca'],hp:40,dmg:0,spd:0,role:'static',lure:120,lureTag:'Umano',eat:1.5,bribe:220},
  poliziotto:{n:'Poliziotto',i:'👮',t:2,cost:4,tags:['Umano','Guardiano'],hp:56,dmg:5.5,spd:55,rng:85,cd:1,ranged:true,role:'guard',guardR:230,prio:{Ladro:4,Umano:1},bonus:{Ladro:1.35},bonusType:{ladro:1.4},arrest:true,missFly:.5,
    d:"Spara a distanza media e dà la caccia ai ladri: +35% di danno su tutti i ladri e quasi il doppio sul Ladro. Contro chi vola sbaglia un colpo su due. Arresto: quando colpisce chi porta l'uovo, nel 33% dei casi (55% se ★★, 60% sul Ladro) lo stordisce per 1,5 s e gli fa cadere l'uovo.",beats:'Tutti i ladri visibili',loses:'Assassino, Ladro invisibile'},
  bracconiere:{n:'Bracconiere',i:'🧔',t:2,cost:2,tags:['Umano','Trappole'],hp:38,dmg:5,spd:50,rng:18,cd:1,role:'guard',guardR:200,traps:3,trapEvery:5,stunEvery:4,stunT:.5,
    d:"Pattuglia attorno al punto in cui lo piazzi e si mette sulla strada dei ladri. Piazza una trappola ogni 5 s (4 s se ★★), fino a 3 attive (4 se ★★): bloccano 2,5 s e fanno 15 danni, ma non prendono chi vola o scava. Ogni 4 s il suo colpo stordisce per mezzo secondo. Se la tua squadra resta senza ladri, va lui a rubare l'uovo.",beats:'Ladro, Cane, Assassino',loses:'Corvo, Talpa'},
- assassino:{n:'Assassino',i:'🥷',t:3,cost:5,tags:['Umano','Killer'],hp:36,dmg:7,spd:88,rng:18,cd:.8,role:'hunter',advance:true,prio:{Umano:5},bonus:{Umano:3.5},
+ assassino:{n:'Assassino',i:'🥷',t:3,cost:5,tags:['Umano','Killer'],hp:40,dmg:7.5,spd:88,rng:18,cd:.8,role:'hunter',advance:true,prio:{Umano:5},bonus:{Umano:3.5},
    d:"Rapido, avanza verso il campo nemico e fa 4× danno agli Umani, che caccia per primi.",beats:'Cacciatrice, Poliziotto, Ladro',loses:'Cane, Tacchino'},
  talpa:{n:'Talpa',i:'🦫',t:3,tags:['Animale','Ladro','Scavatore','Piccolo'],hp:112,dmg:0,spd:68,carry:.85,role:'thief',burrow:true,
    d:"Viaggia sottoterra: non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo, ma torna lenta in superficie.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
@@ -1485,19 +1485,19 @@ const P3={
  talpa:{n:"Tunnel",d:"Dopo aver preso l'uovo torna sottoterra e lo porta a casa senza farsi vedere.",m:{reburrow:true}},
 };
 const ORDERS={
- guardia:{n:'Guardia',i:'🛡️',d:"Diventa un difensore: resta entro 150 dal tuo uovo e attacca chi si avvicina. Se rubano l'uovo insegue il ladro ovunque e torna al suo posto solo quando l'uovo è di nuovo a casa. Un ladro con Guardia non ruba più: difende con un attacco debole."},
- assalto:{n:'Assalto',i:'⚔️',d:"Combatte attorno all'uovo nemico per aprire la strada ai tuoi ladri. Nessun effetto sui ladri."},
+ guardia:{n:'Guardia',i:'🛡️',d:"Diventa un difensore con il 20% di vita in più: resta entro 150 dal tuo uovo e attacca chi si avvicina. Se rubano l'uovo insegue il ladro ovunque e torna al suo posto solo quando l'uovo è di nuovo a casa. Un ladro con Guardia non ruba più: difende con un attacco debole."},
+ assalto:{n:'Assalto',i:'⚔️',d:"Combatte attorno all'uovo nemico per aprire la strada ai tuoi ladri, con il 25% di danno in più. Nessun effetto sui ladri."},
  mirinoU:{n:'Mirino: Umani',i:'🎯',d:"Priorità assoluta agli Umani.",prio:{Umano:6}},
  mirinoA:{n:'Mirino: Animali',i:'🐾',d:"Priorità assoluta agli Animali.",prio:{Animale:6}},
  mirinoL:{n:'Mirino: Ladri',i:'🔎',d:"Priorità assoluta ai Ladri.",prio:{Ladro:6}},
- scorta:{n:'Scorta',i:'🤝',d:"Segue il tuo ladro (prima chi porta l'uovo) e attacca chi gli si avvicina. Non si fa distrarre dalle provocazioni, ma le esche sì."},
- fianco:{n:'Aggiramento',i:'↪️',d:"Passa dal bordo del campo invece che dal centro, all'andata e al ritorno."},
+ scorta:{n:'Scorta',i:'🤝',d:"Segue il tuo ladro (prima chi porta l'uovo) e attacca chi gli si avvicina. Ha il 20% di vita in più, tiene il passo del ladro che accompagna, che subisce il 30% di danni in meno finché gli sta vicino, e non si fa distrarre dalle provocazioni (le esche sì)."},
+ fianco:{n:'Aggiramento',i:'↪️',d:"Passa dal bordo del campo invece che dal centro, all'andata e al ritorno, con il 10% di velocità in più."},
  attesa:{n:'Attesa',i:'⏳',d:"Resta fermo i primi 4 secondi, poi agisce. Utile per far partire prima gli altri."},
- scatto:{n:'Scatto',i:'💨',d:"+25% velocità, −25% vita."},
+ scatto:{n:'Scatto',i:'💨',d:"+20% velocità, −25% vita."},
  corazza:{n:'Corazza',i:'🧱',d:"+40% vita, −15% velocità."},
  ritirata:{n:'Ritirata',i:'🩹',d:"Sotto il 35% di vita torna all'uovo e si cura fino all'80%."},
- mirinoT:{n:'Mirino: Tiratori',i:'🏹',d:"Priorità assoluta ai Tiratori: Cacciatrice, Poliziotto e gli altri che sparano da lontano.",prio:{Tiratore:6}},
- mirinoV:{n:'Mirino: Volanti',i:'🪶',noImg:true,d:"Priorità assoluta a chi vola. Solo per chi può colpire i volanti.",prio:{Volante:6}},
+ mirinoT:{n:'Mirino: Tiratori',i:'🏹',d:"Priorità assoluta ai Tiratori: Cacciatrice, Poliziotto e gli altri che sparano da lontano.",prio:{Tiratore:5}},
+ mirinoV:{n:'Mirino: Volanti',i:'🪶',noImg:true,d:"Priorità a chi vola, con il 40% di danno in più contro i volanti. Solo per chi può colpire chi vola.",prio:{Volante:3}},
  mirinoO:{n:'Mirino: Esche',i:'🧺',d:"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.",prio:{Esca:10}},
  mirinoS:{n:'Mirino: Strutture',i:'🪓',noImg:true,d:"Va per prima cosa ad abbattere staccionate e arnie nemiche.",prio:{Struttura:10}},
  deboli:{n:'Finisci i feriti',i:'🩸',d:"Tra i nemici entro 200 sceglie quello con meno vita rimasta."},
@@ -1775,7 +1775,9 @@ function spawn(b,side,id){
   let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
   if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:3,rng:18,cd:1});// un ladro di guardia si difende
   let hp=d.hp*sm,spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
-  if(b.order==='scatto'){spd*=1.25;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
+  if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
+  if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
+  if(b.order==='mirinoV')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Volante:((d.bonus||{}).Volante||1)*1.4})}); if(b.order==='assalto'&&d.role!=='thief'&&d.role!=='static')dmg*=1.25;
   const prio=Object.assign({},d.prio||{}); const o=ORDERS[b.order];
   if(o&&o.prio) for(const k in o.prio) prio[k]=(prio[k]||0)+o.prio[k];
   let role=d.role,leash=d.guardR||0;
@@ -1783,7 +1785,7 @@ function spawn(b,side,id){
   if(b.order==='guardia'&&role==='thief'){role='guard';leash=150}
   // gli ordini di posizione valgono per tutti tranne oggetti e ladri e prevalgono sul comportamento automatico del personaggio
   if(b.order==='assalto'&&role!=='static'&&role!=='thief'){role='assault';leash=220}
-  if(b.order==='scorta'&&role!=='static'&&role!=='thief'){role='escort';leash=80} // Scorta prevale sul posizionamento automatico del personaggio
+  if(b.order==='scorta'&&role!=='static'&&role!=='thief'){role='escort';leash=130} // Scorta prevale sul posizionamento automatico del personaggio
   if(b.order==='centro'&&role!=='static'&&role!=='thief'){role='center';leash=170}
   const x=side===0?b.px:W-b.px;
   return{id,side,buid:b.uid??null,type:b.type,def:d,star:b.star,order:b.order,x,y:b.py,sx:x,sy:b.py,hp,maxHp:hp,spd,dmg,cd:0,alive:true,carrying:null,
@@ -1975,7 +1977,9 @@ function pickTarget(u,S){
 }
 function moveTo(u,tx,ty,dt,S){
   if(u.snare>0||u.spd<=0) return;
-  let sp=u.spd; if(u.carrying!==null||u.fake) sp*=(u.star===2&&u.def.carry2)||u.def.carry||1;
+  let sp=u.spd; if(u.order==='fianco')sp*=1.1;
+  if(u.order==='scorta'&&u.role==='escort'){const a=allyThief(u,S);if(a&&dist(u,a)<160)sp=Math.max(sp,a.spd*.95)}// la scorta tiene il passo del ladro
+  if(u.carrying!==null||u.fake) sp*=(u.star===2&&u.def.carry2)||u.def.carry||1;
   if(u.boostT>0) sp*=u.boostMul||1.3; if(u.chargeT>0) sp*=2.6;
   if(u.fed) sp*=Math.max(.7,1-u.def.fullSlow*u.fed);
   if(!u.def.unstoppable) for(const e of S.units) if(e.alive&&e.side!==u.side&&e.def.aura&&dist(u,e)<e.def.aura.r){sp*=e.def.aura.slow;break}
@@ -2020,6 +2024,8 @@ function dropEgg(u,S){
 function damage(t,amt,S,src){
   if(t.def.registered&&t.carrying!==null&&!t.usedReg&&amt>0){t.usedReg=true;fx(S,t.x,t.y-22,'raccomandata!','#fff6c4');return}
   if(t.shellT>0) amt*=.2;
+  // guardia del corpo: il ladro con una Scorta vicina subisce il 30% di danni in meno
+  if(canCarry(t)&&S.units.some(a=>a.alive&&a!==t&&a.side===t.side&&a.order==='scorta'&&dist(a,t)<70)) amt*=.7;
   if(t.def.armor&&!(src&&(src.type==='lupo'||src.type==='toro'))) amt*=1-t.def.armor;
   for(const a of S.units) if(a.alive&&a!==t&&a.side===t.side&&a.def.shieldAura&&dist(a,t)<a.def.shieldAura){amt*=.7;break}
   if(t.def.shell&&amt>0){t.dmgWin=(t.dmgWin||[]).filter(x=>S.t-x[0]<1);t.dmgWin.push([S.t,amt]);
@@ -2068,7 +2074,7 @@ function thief(u,S,dt){
       if(a){const e=S.eggs[u.carrying];a.carrying=u.carrying;e.carrier=a.id;u.carrying=null;u.passes=(u.passes||0)+1;u.thrown=(u.thrown||0)+1;
         S.tracers.push({x1:u.x,y1:u.y-12,x2:a.x,y2:a.y-12,t:.45,T:.45,egg:true,col:'#ffe680'});fx(S,a.x,a.y-26,'PASSAGGIO!','#ffe680');log(S,`${nm(u)} lancia l'uovo a ${nm(a)}`);return}
     }
-    if(u.order==='fianco'&&!u.flankBack){const wp={x:W/2,y:u.sy<H/2?36:H-36};if(dist(u,wp)<30)u.flankBack=true;else return moveTo(u,wp.x,wp.y,dt,S)}
+    if(u.order==='fianco'&&!u.flankBack){const wp={x:W/2,y:H/2+(u.sy<H/2?-1:1)*Math.min(H/2-36,190)};if(dist(u,wp)<30)u.flankBack=true;else return moveTo(u,wp.x,wp.y,dt,S)}
     return moveTo(u,home.x,home.y,dt,S);
   }
   if(u.role!=='thief') return false;
@@ -2076,7 +2082,7 @@ function thief(u,S,dt){
     return moveTo(u,c.x-u.face*34,c.y+(u.id%2?22:-22),dt,S)}
   let tgt=foe,bd=foe.state==='taken'?1e9:dist(u,foe);
   for(const f of S.fakes) if(f.side!==u.side&&f.state==='home'){const d=dist(u,f);if(d<bd){bd=d;tgt=f}}
-  if(u.order==='fianco'&&!u.flankOut){const wp={x:W/2,y:u.sy<H/2?36:H-36};if(dist(u,wp)<30)u.flankOut=true;else return moveTo(u,wp.x,wp.y,dt,S)}
+  if(u.order==='fianco'&&!u.flankOut){const wp={x:W/2,y:H/2+(u.sy<H/2?-1:1)*Math.min(H/2-36,190)};if(dist(u,wp)<30)u.flankOut=true;else return moveTo(u,wp.x,wp.y,dt,S)}
   moveTo(u,tgt.x,tgt.y,dt,S);
   if(u.underground&&dist(u,tgt)<24){u.underground=false;fx(S,u.x,u.y-20,'Sbuca!','#ffe6a8');log(S,`${nm(u)} sbuca sotto l'uovo!`)}
 }
