@@ -121,7 +121,9 @@ canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:non
 .umgrid button .oimg{width:30px;height:30px}.umgrid button.on{border-color:#e0a91c;background:color-mix(in srgb,#f2c230 22%,var(--chip))}.umgrid button.cur{outline:2px solid var(--good);outline-offset:-2px}
 .umdesc{margin:0;font-size:13px;line-height:1.35;min-height:2.7em}
 .umfoot{display:flex;gap:6px;flex-wrap:wrap}.umfoot .btn{flex:1 1 auto;padding:9px 8px;font-size:14px}
-@media (max-width:520px){.umgrid button{font-size:9.5px;min-height:58px}.umgrid button .oimg{width:28px;height:28px}}
+@media (max-width:520px){.umgrid button{font-size:9.5px;min-height:64px}.umgrid button .oimg{width:40px;height:40px}}
+/* icone degli ordini su fondo bianco, ben leggibili */
+.umgrid button .oimg{background:#fff;border-radius:50%;padding:3px;box-shadow:0 1px 3px rgba(0,0,0,.3);box-sizing:border-box}
 .banner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .banner .box{pointer-events:auto;background:rgba(20,26,14,.9);color:#fff;border-radius:18px;padding:18px 24px;text-align:center;max-width:88%;
   display:grid;gap:10px;justify-items:center;box-shadow:0 14px 40px rgba(0,0,0,.4);border:2px solid rgba(242,194,48,.5)}
@@ -539,7 +541,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   .board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .umenu{z-index:120;width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start;gap:6px 10px;padding:8px}
   .umenu>.umh,.umenu>.umsub{grid-column:1/-1}.umenu>.umgrid{grid-column:1;grid-row:span 2}.umenu>.umdesc,.umenu>.umfoot{grid-column:2}
-  .umenu>.umgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.umgrid button{padding:3px 1px;font-size:8.5px;letter-spacing:-.2px}.umgrid button .oimg{width:22px;height:22px}
+  .umenu>.umgrid{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}.umgrid button{padding:3px 1px;font-size:8.5px;letter-spacing:-.2px}.umgrid button .oimg{width:36px;height:36px}
   .umfoot{display:grid;gap:6px}.umfoot .btn{padding:7px 8px;font-size:13px}.umdesc{font-size:12px;min-height:0}
 
   /* telefono in orizzontale: niente scorrimento della pagina. In alto il punteggio, a sinistra il campo,
@@ -2020,12 +2022,13 @@ function pickTarget(u,S){
     return en.filter(e=>canTarget(u,e)&&dist(u,e)<u.def.rng+16).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
   // Scorta: resta attaccata a chi accompagna; se se ne allontana prima lo raggiunge, e non si fa distrarre da esche e provocazioni
   if(esc){const a=anchorOf(u,S);if(a&&dist(u,a)>90)return null}
+  // chi è sotto l'effetto di un'esca resta sull'esca, anche se passa chi porta il nostro uovo
+  const l=!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&canTarget(u,e));if(l)return l;
   // chi porta il nostro uovo: Guardia lo insegue sempre, Presidia il centro se passa nella sua zona (poi non lo molla)
   {const c=en.find(e=>e.carrying===u.side&&canTarget(u,e));
     if(c&&(u.order==='guardia'||(u.order==='centro'&&(u.chase===c.id||Math.hypot(c.x-(W/2-(u.side?-1:1)*60),c.y-u.sy)<220)))){u.chase=c.id;return c}
-    if(c&&!esc&&(u.chase===c.id||dist(u,c)<250)){u.chase=c.id;return c}// chi ha il nostro uovo vicino: si molla l'esca e si va su di lui
+    if(c&&!esc&&(u.chase===c.id||dist(u,c)<250)){u.chase=c.id;return c}// chi ha il nostro uovo vicino (e nessuna esca addosso): si va su di lui
     if(!c)u.chase=null}
-  const l=!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&canTarget(u,e));if(l)return l;
   // l'Avicoltore si difende solo da vicino, e non si mette a picchiare oggetti (lo Spaventapasseri però lo attira, come tutti gli Umani)
   if(u.def.followFly&&!esc) return en.filter(e=>canTarget(u,e)&&dist(u,e)<60&&!e.def.tags.includes('Oggetto')).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null;
   const tz=!esc&&en.find(e=>e.def.taunt&&dist(u,e)<e.def.taunt&&canTarget(u,e)); if(tz) return tz;
