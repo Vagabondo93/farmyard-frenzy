@@ -886,7 +886,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
 "Questo ordine non ha effetto su questo personaggio.": "Cet ordre n'a aucun effet sur ce personnage.",
-"Va per prima cosa ad abbattere staccionate e arnie nemiche.": "Va d'abord abattre les clôtures et les ruches ennemies.",
+"Va per prima cosa ad abbattere staccionate e arnie nemiche, con il 50% di danno in più contro di loro.": "Va d'abord abattre les clôtures et les ruches ennemies, avec 50 % de dégâts en plus contre elles.",
 "Mirino: Strutture": "Viseur : Structures",
 "Priorità a chi vola, con il 40% di danno in più contro i volanti. Solo per chi può colpire chi vola.": "Priorité à ceux qui volent, avec 40 % de dégâts en plus contre eux. Seulement pour qui peut toucher les volants.",
 "Mirino: Volanti": "Viseur : Volants",

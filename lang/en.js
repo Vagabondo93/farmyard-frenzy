@@ -886,7 +886,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
 "Questo ordine non ha effetto su questo personaggio.": "This order has no effect on this character.",
-"Va per prima cosa ad abbattere staccionate e arnie nemiche.": "Goes first for enemy fences and beehives.",
+"Va per prima cosa ad abbattere staccionate e arnie nemiche, con il 50% di danno in più contro di loro.": "Goes first for enemy fences and beehives, with 50% more damage against them.",
 "Mirino: Strutture": "Aim: Structures",
 "Priorità a chi vola, con il 40% di danno in più contro i volanti. Solo per chi può colpire chi vola.": "Priority on flyers, with 40% more damage against them. Only for those who can hit flyers.",
 "Mirino: Volanti": "Aim: Flyers",

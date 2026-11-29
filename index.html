@@ -1499,7 +1499,7 @@ const ORDERS={
  mirinoT:{n:'Mirino: Tiratori',i:'🏹',d:"Priorità assoluta ai Tiratori: Cacciatrice, Poliziotto e gli altri che sparano da lontano.",prio:{Tiratore:5}},
  mirinoV:{n:'Mirino: Volanti',i:'🪶',noImg:true,d:"Priorità a chi vola, con il 40% di danno in più contro i volanti. Solo per chi può colpire chi vola.",prio:{Volante:3}},
  mirinoO:{n:'Mirino: Esche',i:'🧺',d:"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.",prio:{Esca:10}},
- mirinoS:{n:'Mirino: Strutture',i:'🪓',noImg:true,d:"Va per prima cosa ad abbattere staccionate e arnie nemiche.",prio:{Struttura:10}},
+ mirinoS:{n:'Mirino: Strutture',i:'🪓',noImg:true,d:"Va per prima cosa ad abbattere staccionate e arnie nemiche, con il 50% di danno in più contro di loro.",prio:{Struttura:10}},
  deboli:{n:'Finisci i feriti',i:'🩸',d:"Tra i nemici entro 200 sceglie quello con meno vita rimasta."},
  mimetica:{n:'Mimetica',i:'🌿',d:"Invisibile per i primi 4 secondi: nessuno può prenderla di mira."},
  centro:{n:'Presidia il centro',i:'🚩',d:"Si piazza a metà campo e attacca chi prova a passare. Se gli passa vicino chi porta il tuo uovo, lo insegue ovunque."},
@@ -1777,6 +1777,7 @@ function spawn(b,side,id){
   let hp=d.hp*sm,spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
   if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
+  if(b.order==='mirinoS')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Struttura:((d.bonus||{}).Struttura||1)*1.5})});
   if(b.order==='mirinoV')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Volante:((d.bonus||{}).Volante||1)*1.4})}); if(b.order==='assalto'&&d.role!=='thief'&&d.role!=='static')dmg*=1.25;
   const prio=Object.assign({},d.prio||{}); const o=ORDERS[b.order];
   if(o&&o.prio) for(const k in o.prio) prio[k]=(prio[k]||0)+o.prio[k];

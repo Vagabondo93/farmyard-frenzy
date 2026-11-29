@@ -886,7 +886,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
 "Questo ordine non ha effetto su questo personaggio.": "Esta orden no tiene efecto en este personaje.",
-"Va per prima cosa ad abbattere staccionate e arnie nemiche.": "Va primero a derribar vallas y colmenas enemigas.",
+"Va per prima cosa ad abbattere staccionate e arnie nemiche, con il 50% di danno in più contro di loro.": "Va primero a derribar vallas y colmenas enemigas, con un 50% más de daño contra ellas.",
 "Mirino: Strutture": "Mira: Estructuras",
 "Priorità a chi vola, con il 40% di danno in più contro i volanti. Solo per chi può colpire chi vola.": "Prioridad a quien vuela, con un 40% más de daño contra los voladores. Solo para quien puede golpear a quien vuela.",
 "Mirino: Volanti": "Mira: Voladores",
