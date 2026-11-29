@@ -342,7 +342,10 @@ html body.fpbig #game .quicknav button{padding:10px 22px!important;font-size:20p
 html body.fpbig #game .quicknav .qni{width:42px!important;height:42px!important;margin:-8px 0!important}
 html body.fpbig #game .quicknav button span{font-size:18px!important}
 html body.fpbig #readyBtn{padding:14px 28px!important;font-size:22px!important}
-html body.fpbig #speedBox .btn{font-size:18px;padding:8px 16px}
+html body.fpbig #speedBox{gap:10px!important}html body.fpbig #speedBox .btn{font-size:22px!important;padding:10px 22px!important;min-width:64px}
+#game #speedBox .btn{min-width:46px;font-size:17px!important;padding:7px 14px!important}
+html body.fpbig #game .main.wide .side{display:none!important}
+html body.fpbig:has(.main.wide) #game{--fieldw:min(calc(100vw - 32px),calc((100dvh - 120px)*var(--far,1.7778)))}
 html body.fpbig .ords{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!important;gap:8px!important}
 html body.fpbig .ord{padding:8px 10px!important;gap:4px 8px!important}html body.fpbig .ord .ds{display:block!important}html body.fpbig .ord .ic .oimg{width:34px!important;height:34px!important}
 html body.fpbig #game>#shopPanel,html body.fpbig #game>#teamPanel{width:min(1240px,calc(100vw - 24px))!important}
@@ -351,6 +354,17 @@ html body.fpbig.pop-shop #game>#shopPanel{display:block!important}html body.fpbi
 html body.fpbig #shopPanel>h3,html body.fpbig #shopPanel>#ordHint{margin:14px 0 4px!important}
 html body.fpbig .ord{display:grid!important;grid-template-columns:40px 1fr!important;text-align:left!important;justify-items:start!important;align-items:center}
 html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px!important;font-weight:800}html body.fpbig .ord .ds{font-size:13px!important;line-height:1.3}
+.libbox{position:relative;width:min(1200px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:10px;align-content:start}
+.libbox>.lx{display:grid!important;position:absolute!important;top:10px;right:10px;left:auto!important;margin:0;float:none;z-index:3}
+.libtabs{justify-self:start}.libmod{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.libmod>div{background:var(--chip);border-radius:14px;padding:10px 12px;line-height:1.4}
+.libmod b{display:block;font-size:17px;margin-bottom:4px}#libModal{z-index:65}
+.homebtn #tfN{padding:0 7px;margin-left:2px;background:var(--good);color:#fff}
+body:has(#game:not(.hidden)) .homebtn{display:none}body:has(#socialPanel.hidden) #topFriends{display:none}body:has(#logoutBtn.hidden) #topLogout{display:none}
+@media (min-width:761px){body:not(:has(#game:not(.hidden))) .top{position:sticky;top:6px;z-index:40}}
+.cotip{max-width:min(720px,100%);margin-top:6px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.1);font-size:14px;line-height:1.4;text-align:left}
+.cotip b{color:#ffd75e}
+@media (max-height:520px){.cotip{font-size:12px;padding:4px 10px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}}
+html body.fpbig:has(.main.wide) #sideBtn{position:fixed;right:16px;bottom:14px;z-index:46;font-size:17px;padding:10px 16px}
 .fsbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
 html body.fp #game{--fieldw:min(calc(100vw - 380px),calc((100dvh - 130px)*var(--far,1.7778)))}
 @media (min-height:521px){html body.fp #game>#shopPanel,html body.fp #game>#teamPanel{left:50%;right:auto;transform:translateX(-50%);width:min(980px,calc(100vw - 16px));bottom:auto;max-height:calc(100dvh - 90px)}}
@@ -628,7 +642,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
       <button class="btn hidden" id="mailBtn" aria-label="Posta">✉️ <span class="mailn hidden" id="mailN"></span></button>
       <span class="pill" id="eloPill">Ospite</span>
-      <button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
+      <button class="btn homebtn" id="topFriends" data-scroll="socialPanel" title="Amici e giocatori online">👥 <span>Amici</span> <span class="pill" id="tfN">0</span></button><button class="btn homebtn" id="topRank" data-scroll="rankPanel">🏆 <span>Classifiche</span></button><button class="btn homebtn" id="topLogout">🚪 <span>Esci</span></button><button class="btn libbtn" id="libBtn" title="Tutti i personaggi, gli ordini e le modalità di gioco">📖 <span>Libreria</span></button><button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
       <button class="btn hidden" id="menuBtn">Menu</button>
     </div>
   </header>
@@ -823,6 +837,14 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     </div>
   </div>
 
+  <div class="modal hidden" id="libModal" role="dialog" aria-modal="true" aria-label="Libreria">
+    <div class="libbox panel">
+      <button class="popx lx" data-libclose aria-label="Chiudi">✕</button>
+      <h2 style="margin:0">📖 Libreria</h2>
+      <div class="seg libtabs"><button data-lt="pg" class="on">Personaggi</button><button data-lt="ord">Ordini</button><button data-lt="mod">Modalità</button><button data-lt="stat">📊 Statistiche</button></div>
+      <div id="libBody"></div>
+    </div>
+  </div>
   <div class="modal hidden" id="cardModal" role="dialog" aria-modal="true" aria-label="Scheda personaggio">
     <div class="cmbox">
       <div id="cmCard"></div>
@@ -832,7 +854,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   </div>
 
   <div class="countov hidden" id="countOv" role="dialog" aria-modal="true" aria-labelledby="coT">
-    <div class="cobox"><p class="cot" id="coT">La partita sta per iniziare</p><div class="conum" id="coNum" aria-live="assertive">5</div><div id="coRecap"></div></div>
+    <div class="cobox"><p class="cot" id="coT">La partita sta per iniziare</p><div class="conum" id="coNum" aria-live="assertive">10</div><div id="coRecap"></div></div>
   </div>
   <div class="modal hidden" id="leaveModal" role="alertdialog" aria-modal="true" aria-labelledby="leaveH">
     <div class="mbox" style="max-width:420px;display:grid;gap:12px;text-align:left">
@@ -1657,7 +1679,9 @@ function startCountdown(){if(window.FF_NOCOUNT)return;const ov=$('countOv'),chip
   const pool=(G.pool||[]).filter(k=>UNITS[k]&&!UNITS[k].hidden);
   if(pool.length){const rc={thief:'var(--rthief)',def:'var(--rdef)',atk:'var(--ratk)',sup:'var(--rsup)',ctl:'var(--rctl)'},ord=['thief','def','atk','ctl','sup'];
     h+=`<div class="corow"><h3>🧺 Personaggi in questa partita</h3><div class="copool">${[...pool].sort((a,b)=>ord.indexOf(roleOf(a))-ord.indexOf(roleOf(b))).map(k=>`<img class="uimg${(G.picks||[]).includes(k)?' pk':''}" src="${UNITS[k].img}" alt="${UNITS[k].n}" title="${UNITS[k].n}" style="--rc:${rc[roleOf(k)]||'transparent'}">`).join('')}</div></div>`}
-  $('coRecap').innerHTML=h;let n=5;$('coNum').textContent=n;ov.classList.remove('hidden');clearInterval(startCountdown.t);
+  {const T=(window.FF_TIPS||[]).filter(t=>t.cards.every(k=>k.startsWith('o:')?ORDERS[k.slice(2)]:UNITS[k]));if(T.length){const t=T[Math.floor(Math.random()*T.length)];
+    h+=`<div class="cotip" data-notr><b>💡 ${esc(tr('Lo sapevi?'))}</b> ${esc(t[LANG]||t.it)}</div>`}}
+  $('coRecap').innerHTML=h;let n=10;$('coNum').textContent=n;ov.classList.remove('hidden');clearInterval(startCountdown.t);
   startCountdown.t=setInterval(()=>{n--;if(n<=0||!G){clearInterval(startCountdown.t);ov.classList.add('hidden');return}$('coNum').textContent=n},1000)}
 
 // Ogni partita usa solo una selezione di personaggi: così le copie per le ★★ si trovano davvero.
@@ -1996,12 +2020,14 @@ function pickTarget(u,S){
     return en.filter(e=>canTarget(u,e)&&dist(u,e)<u.def.rng+16).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
   // Scorta: resta attaccata a chi accompagna; se se ne allontana prima lo raggiunge, e non si fa distrarre da esche e provocazioni
   if(esc){const a=anchorOf(u,S);if(a&&dist(u,a)>90)return null}
-  if(u.def.followFly&&!esc) return en.filter(e=>canTarget(u,e)&&dist(u,e)<60).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null; // l'Avicoltore si difende solo da vicino
   // chi porta il nostro uovo: Guardia lo insegue sempre, Presidia il centro se passa nella sua zona (poi non lo molla)
   {const c=en.find(e=>e.carrying===u.side&&canTarget(u,e));
     if(c&&(u.order==='guardia'||(u.order==='centro'&&(u.chase===c.id||Math.hypot(c.x-(W/2-(u.side?-1:1)*60),c.y-u.sy)<220)))){u.chase=c.id;return c}
+    if(c&&!esc&&(u.chase===c.id||dist(u,c)<250)){u.chase=c.id;return c}// chi ha il nostro uovo vicino: si molla l'esca e si va su di lui
     if(!c)u.chase=null}
   const l=!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&canTarget(u,e));if(l)return l;
+  // l'Avicoltore si difende solo da vicino, e non si mette a picchiare oggetti (lo Spaventapasseri però lo attira, come tutti gli Umani)
+  if(u.def.followFly&&!esc) return en.filter(e=>canTarget(u,e)&&dist(u,e)<60&&!e.def.tags.includes('Oggetto')).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null;
   const tz=!esc&&en.find(e=>e.def.taunt&&dist(u,e)<e.def.taunt&&canTarget(u,e)); if(tz) return tz;
   const anc=anchorOf(u,S); let best=null,bs=-1e9;
   for(const e of en){
@@ -2601,7 +2627,7 @@ function render(){
     ctx.font='44px "Lilita One",sans-serif';ctx.fillText('?',W*.75,H/2-14);
     ctx.font='bold 15px Nunito,sans-serif';ctx.fillText('Formazione avversaria nascosta',W*.75,H/2+22);
     if(!p.board.some(b=>!b.bench)){ctx.font='bold 16px Nunito,sans-serif';ctx.fillText(LANDS.matches?'Compra unità dal Market qui sotto ▾':'Compra unità dal market qui sotto',W*.25,H/2+60)}
-    else{ctx.font='bold 12px Nunito,sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('Trascina le unità · le esche anche in campo nemico',W*.25,H-16)}
+    else{ctx.font='bold 12px Nunito,sans-serif';ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillText('Trascina le unità · le esche anche in campo nemico',W*.25,H-30)}
     return;
   }
   const S=G.sim; if(!S) return;
@@ -2863,7 +2889,7 @@ function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
     ${o.foot?`<div class="tfoot">${o.foot}</div>`:''}
   </article>`}
 let CM={type:null,star:1};
-function openCard(type,star){CM={type,star,buy:null};drawCard();$('cardModal').classList.remove('hidden');$('cmClose').focus()}
+function openCard(type,star){if(typeof UM!=='undefined'&&UM!=null)closeUnitMenu();CM={type,star,buy:null};drawCard();$('cardModal').classList.remove('hidden');$('cmClose').focus()}
 function openShopCard(i){const p=ME(),t=p.shop[i];if(!t)return;CM={type:t,star:(p.shopStar||[])[i]===2?2:1,buy:i};drawCard();$('cardModal').classList.remove('hidden');$('cmClose').focus()}
 function drawCard(){const shopC=CM.buy!=null&&G&&ME().shop[CM.buy]===CM.type&&CM.star===(((ME().shopStar||[])[CM.buy]===2)?2:1)?shopCost(ME(),CM.buy):null;
   $('cmCard').innerHTML=tcgCard(CM.type,CM.star,shopC!=null?{cost:shopC}:{});
@@ -2877,6 +2903,34 @@ document.addEventListener('click',e=>{
   if(e.target.id==='cmClose'||e.target.id==='cardModal')closeCard();
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCard();closeRoster();if(typeof setPop==='function')setPop(null)}{const sc=e.target.closest&&e.target.closest('[data-shopcard]');if(sc&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sc.click();return}}const c=e.target.closest&&e.target.closest('.tcgbtn');if(c&&e.target===c&&!c.dataset.sel&&(e.key==='Enter'||e.key===' ')){e.preventDefault();c.click()}});
+let LIBT='pg';
+const MODES=[['⚔️ Classica',"1 contro 1: ognuno ha il suo uovo d'oro, si compra in market e si piazzano le unità. Vince chi fa prima le prese richieste (3 di base). Si gioca contro i bot, in amichevole o in classificata."],
+ ['🌫️ Nebbia',"Si parte con 7 oro, servono 7 prese e al centro un bosco nasconde chi non è in linea di vista; un ruscello si attraversa solo sui ponti. Ha personaggi e classifica sue."],
+ ['👑 Royal Rumble',"Fino a 8 giocatori, ognuno con 3 uova. A ogni round affronti un avversario diverso; vince l'ultimo che resta con almeno un uovo."],
+ ['👥 2 contro 2',"Un solo uovo per squadra, ognuno con il suo market. Campo più alto e round più lunghi, con campi arati, laghetti e banchi di nebbia."],
+ ['🏆 Classificata',"Partita online che cambia l'Elo. C'è sempre la fase di ban a turni (chi inizia è scelto a caso): 2 ban e 1 scelta a testa in 1 contro 1, 1 ban a testa nella Royal Rumble."],
+ ['🤝 Amichevole',"Partita online con un amico tramite codice o link, senza Elo. Puoi scegliere il numero di prese e attivare i ban."],
+ ['🤖 Contro i bot',"Allenamento offline contro il bot, che sceglie personaggi e ordini in base alla tua squadra."],
+ ['🎓 Tutorial',"Una partita guidata che spiega market, squadra, ordini e battaglia passo per passo."]];
+const METAHOME=document.createComment('meta');$('metaPanel').before(METAHOME);
+function metaBack(){if($('metaPanel').parentNode!==METAHOME.parentNode)METAHOME.after($('metaPanel'))}
+function renderLib(){for(const b of document.querySelectorAll('[data-lt]'))b.classList.toggle('on',b.dataset.lt===LIBT);
+  if(LIBT==='stat'){$('libBody').innerHTML='';$('libBody').appendChild($('metaPanel'));try{loadMeta();renderMeta()}catch(e){}return}
+  metaBack();
+  const RO=['thief','def','ctl','atk','sup'],ks=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).sort((a,b)=>RO.indexOf(roleOf(a))-RO.indexOf(roleOf(b))||UNITS[a].t-UNITS[b].t);
+  $('libBody').innerHTML=LIBT==='pg'?`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
+    <p class="empty" style="margin:8px 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
+    <div class="tcggrid">${ks.map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
+   :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${Object.values(ORDERS).map(o=>`<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`).join('')}</div>`
+   :`<div class="libmod">${MODES.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>`}
+function openLib(){renderLib();$('libModal').classList.remove('hidden')}
+function closeLib(){$('libModal').classList.add('hidden');metaBack()}
+$('libBtn').onclick=openLib;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(!b)return;const t=$(b.dataset.scroll);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+$('topLogout').onclick=()=>$('logoutBtn').click();
+document.addEventListener('click',e=>{const t=e.target.closest('[data-lt]');if(t){LIBT=t.dataset.lt;renderLib();return}
+  if(e.target.closest('[data-libclose]')||e.target.id==='libModal')closeLib()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cardModal').classList.contains('hidden'))closeLib()},true);
 function renderCodex(){
   const RO=['thief','def','ctl','atk','sup'],ks=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).sort((a,b)=>RO.indexOf(roleOf(a))-RO.indexOf(roleOf(b))||UNITS[a].t-UNITS[b].t);
   $('codex').innerHTML=`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
@@ -2953,7 +3007,7 @@ function renderUnitMenu(){const el=$('unitMenu');
     ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${Object.entries(ORDERS).filter(([k])=>ordOK(b.type,k)).map(([k,x])=>`<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`).join('')}</div>
     <p class="umdesc${d.noOrders?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
-      <button class="btn" data-swap="${b.uid}">🪑 In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
+      <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}">🪑 In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
   el.classList.remove('hidden');
   const r=cv.getBoundingClientRect(),k=sizeOf(b.type,b.star),sx=r.left+b.px*r.width/W,sy=r.top+b.py*r.height/H,w=el.offsetWidth,h=el.offsetHeight,off=(22*k)*r.width/W+10;
   if(LANDS.matches){// telefono in orizzontale: accanto all'unità, dal lato con più spazio, sempre dentro lo schermo
@@ -3258,6 +3312,7 @@ function renderSocial(){
   $('onlineList').innerHTML=on.length?on.slice(0,40).map(p=>`<li class="${p.id===UID?'me':''}"><span class="pos"><i class="dot on"></i></span><span>${esc(p.nick)}${p.id===UID?' (tu)':''}</span><span class="wl">${p.busy?'in partita':'Elo '+(+p.elo||1000)}</span><b>${p.id!==UID&&!isFriend(p.id)&&!reqPending(p.id)?`<button class="linkbtn" data-friend="${esc(p.id)}" data-nick="${esc(p.nick)}">＋ Amico</button>`:''}${p.busy?'':inv(p.id)}</b></li>`).join(''):'<li class="empty">Nessuno online in questo momento.</li>';
   const fr=myFriends().map(f=>({...f,p:PRES.find(x=>x.id===f.id)})).sort((a,b)=>isOn(b.p)-isOn(a.p));
   {const lf=$('lobbyFriends');if(lf)lf.innerHTML=LOBBY?fr.filter(f=>isOn(f.p)&&!f.p.busy).map(f=>`<button class="btn" data-invite="${esc(f.id)}">Invita ${esc(f.nick)}</button>`).join('')||'<span class="empty">Nessun amico online da invitare: scrivi un nickname qui sotto o manda il link.</span>':''}
+  $('tfN').textContent=fr.filter(f=>isOn(f.p)).length;
   $('friendList').innerHTML=fr.length?fr.map(f=>`<li><span class="pos"><i class="dot${isOn(f.p)?' on':''}"></i></span><span>${esc(f.nick)}</span><span class="wl">${isOn(f.p)?(f.p.busy?'in partita':'online'):'offline'}</span><b>${isOn(f.p)&&!f.p.busy?inv(f.id):''}</b></li>`).join(''):'<li class="empty">Ancora nessun amico: aggiungili dalla lista online o dalla lobby.</li>';
   const req=FREQ.filter(r=>r.to===UID&&r.status==='pending');
   $('reqBox').classList.toggle('hidden',!req.length);
