@@ -1385,12 +1385,12 @@ const UNITS={
    d:"Vola sopra il tuo uovo: scopre ladri invisibili e fa riemergere le talpe entro 115. Solo i tiratori lo colpiscono.",beats:'Talpa, Ladro, Gazza',loses:'Cacciatrice, Poliziotto, Spaventapasseri, Mais'},
  gazza:{n:'Gazza ladra',i:'🪶',t:2,tags:['Animale','Volante','Ladro'],hp:30,dmg:0,spd:78,carry:.55,flying:true,role:'thief',
    d:"Ladra volante: ignora trappole, Tacchino e attacchi corpo a corpo. Ma è fragile e con l'uovo vola lenta.",beats:'Cane, Tacchino, Bracconiere',loses:'Corvo, Cacciatrice, Poliziotto, Spaventapasseri'},
- coltivatore:{n:'Coltivatore',i:'🧑‍🌾',t:3,tags:['Umano'],hp:90,dmg:7,spd:50,rng:18,cd:1,role:'guard',guardR:150,wander:[220,420],spawns:{type:'germoglio',every:2.5,max:5},
+ coltivatore:{n:'Contadina',i:'👩‍🌾',t:3,tags:['Umano'],hp:90,dmg:7,spd:50,rng:18,cd:1,role:'guard',guardR:150,wander:[220,420],spawns:{type:'germoglio',every:2.5,max:5},
    d:'Avanza a metà campo e pianta un germoglio ogni 2,5 s (fino a 5, ogni 2 s se ★★): mini esche che attirano gli Animali nemici e fermano Faina e Gazza per 0,75 s. Si mette sulla strada degli Animali nemici diretti al tuo uovo.',beats:'Cane, Faina, Gazza, Corvo',loses:'Assassino, Cacciatrice'},
  benefattore:{n:'Benefattore',i:'🎩',t:3,cost:2,tags:['Umano'],hp:100,dmg:0,spd:55,role:'guard',guardR:150,wander:[220,420],spawns:{type:'monete',every:2,max:5},
    d:'Avanza a metà campo e lascia monete ogni 2 s (fino a 5). Ogni Umano nemico, anche armato, si ferma a raccoglierle per 1,5 s (2,5 s se ★★) invece di combattere. Ogni Umano corrotto ti dà +1 oro nel market successivo (massimo 3).',beats:'Ladro, Assassino, Poliziotto, Cacciatrice',loses:'Animali'},
  spazzino:{n:'Spazzino',i:'🧹',t:2,tags:['Umano'],hp:78,dmg:7,spd:76,rng:18,cd:.7,role:'hunter',prio:{Oggetto:12},bonus:{Oggetto:4},noLure:true,sweeper:true,
-   d:"Ignora le esche nemiche e le distrugge (4× danno), anche germogli e monete. Smonta le trappole che trova sul percorso. Quando non restano esche o trappole nemiche, va lui a rubare l'uovo.",beats:'Mais, Spaventapasseri, Coltivatore, Benefattore, Bracconiere',loses:'Assassino, Cane, Poliziotto'},
+   d:"Ignora le esche nemiche e le distrugge (4× danno), anche germogli e monete. Smonta le trappole che trova sul percorso. Quando non restano esche o trappole nemiche, va lui a rubare l'uovo.",beats:'Mais, Spaventapasseri, Contadina, Benefattore, Bracconiere',loses:'Assassino, Cane, Poliziotto'},
  topi:{n:'Topi',i:'🐭',t:1,cost:1,tags:['Animale','Ladro','Piccolo'],hp:10,dmg:0,spd:85,carry:.7,role:'thief',pack:2,
    d:"Tre topolini per una carta: fragilissimi, ma basta che uno arrivi all'uovo.",beats:'Tacchino, Mucca, Poliziotto',loses:'Gatto, Cane, Apicoltore'},
  volpe:{n:'Volpe',i:'🦊',t:2,fogOnly:true,tags:['Animale','Ladro'],hp:55,dmg:0,spd:78,carry:.8,role:'thief',disguise:true,
@@ -1431,8 +1431,8 @@ const UNITS={
    d:"In bicicletta porta l'uovo a casa senza rallentare: le consegne sono il suo mestiere. Schiva il 25% dei colpi corpo a corpo.",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
  asino:{n:'Asino',i:'🫏',t:2,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:7,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
-   d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Coltivatore: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
-   beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Coltivatore',loses:'Lupo, Toro, Gazza'},
+   d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Contadina: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
+   beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
  staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:120,dmg:0,spd:0,role:'static',wall:22},
  apicoltore:{n:'Apicoltore',i:'🐝',t:3,cost:5,minRound:3,tags:['Umano'],hp:55,dmg:2.5,spd:55,rng:38,cd:1,ranged:true,smoke:true,cone:.6,role:'guard',guardR:120,spawns:{type:'arnia',every:999,max:1},
    d:"All'inizio piazza un'arnia: le api pungono (5 danni al secondo) e rallentano del 40% i nemici entro 85. Con l'affumicatore soffia un cono di fumo davanti a sé, fino a 38: fa 2,5 danni a tutti i nemici nel fumo, anche a chi vola.",beats:'Topi, Faina, Ladro',loses:'Spazzino, Gazza, Falco'},
@@ -1560,10 +1560,10 @@ const ANIM={
   gallico:{h:35,stride:5,walk:{n:4,fw:112,fh:130,ax:.5},atk:{n:4,fw:152,fh:130,ax:.507}},
   gufo:{h:40,fly:{n:4,fw:174,fh:170,ax:.546},atk:{n:4,fw:174,fh:182,ax:.495}},
   avicoltore:{h:45,stride:7,walk:{n:4,fw:98,fh:130,ax:.5},alarm:{n:4,fw:140,fh:118,ax:.487},atk:{n:4,fw:140,fh:118,ax:.487}},
-  coltivatore:{h:45,stride:6,walk:{n:4,fw:100,fh:129,ax:.5},spawn:{n:4,fw:103,fh:127,ax:.498},atk:{n:4,fw:139,fh:116,ax:.566}},
+  coltivatore:{h:45,stride:6,walk:{n:4,fw:108,fh:130,ax:.5},spawn:{n:4,fw:105,fh:127,ax:.5},atk:{n:4,fw:126,fh:110,ax:.442}},
   procione:{h:32,stride:8,walk:{n:4,fw:193,fh:133,ax:.5},carry:{n:4,fw:190,fh:150,ax:.5},alarm:{n:4,fw:234,fh:158,ax:.471},atk:{n:4,fw:218,fh:134,ax:.494}},
   postina:{h:49,stride:10,walk:{n:4,fw:96,fh:129,ax:.5},carry:{n:4,fw:97,fh:124,ax:.5},atk:{n:4,fw:124,fh:127,ax:.446}},
-  carpentiera:{h:45,stride:7,walk:{n:4,fw:98,fh:130,ax:.5},spawn:{n:4,fw:118,fh:132,ax:.508}},
+  carpentiera:{h:45,stride:7,walk:{n:4,fw:98,fh:130,ax:.5},spawn:{n:4,fw:118,fh:132,ax:.508},atk:{n:4,fw:113,fh:130,ax:.535}},
   chioccia:{h:40,fps:2.5,hitT:.16,idle:{n:4,fw:116,fh:130,ax:.5},hit:{n:4,fw:139,fh:145,ax:.525},idle1:{n:4,fw:116,fh:130,ax:.5},idle2:{n:4,fw:116,fh:130,ax:.5},hit1:{n:4,fw:138,fh:144,ax:.521}},
   castoro:{h:34,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},spawn:{n:4,fw:175,fh:131,ax:.484},atk:{n:4,fw:205,fh:153,ax:.604}},
   tartaruga:{h:34,stride:8,walk:{n:4,fw:178,fh:132,ax:.5},carry:{n:4,fw:177,fh:189,ax:.5},shell:{n:4,fw:188,fh:151,ax:.519},shellc:{n:4,fw:171,fh:175,ax:.526},atk:{n:4,fw:211,fh:128,ax:.456}},
@@ -1959,7 +1959,7 @@ function anchorOf(u,S){
 }
 function pickTarget(u,S){
   const en=S.units.filter(e=>e.alive&&e.side!==u.side),esc=u.order==='scorta';
-  if(u.def.stubborn){ // l'Asino non insegue nessuno... tranne Apicoltore e Coltivatore nemici, che va ad aggredire ovunque siano
+  if(u.def.stubborn){ // l'Asino non insegue nessuno... tranne Apicoltore e Contadina nemici, che va ad aggredire ovunque siano
     const h=en.filter(e=>(e.type==='apicoltore'||e.type==='coltivatore')&&canTarget(u,e)).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(h)return h;
     return en.filter(e=>canTarget(u,e)&&dist(u,e)<u.def.rng+16).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
   // Scorta: resta attaccata a chi accompagna; se se ne allontana prima lo raggiunge, e non si fa distrarre da esche e provocazioni
