@@ -67,7 +67,7 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 @keyframes coachpulse{50%{outline-color:#ffe680}}
 @media (prefers-reduced-motion:reduce){.coach-hl{animation:none}}
 .chatlog{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;line-height:1.35}
-.chatlog>:first-child{margin-top:auto}.chatlog .m{flex:none}.chatlog .m b{margin-right:6px}
+.chatlog>:first-child{margin-top:auto}.chatlog .m{flex:none}.chatlog .m b{margin-right:6px;color:#e0503c}
 .unread{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:10px;background:#d64545;color:#fff;font-size:12px;font-weight:900}.unread:empty{display:none}.chatlog .m.me b{color:var(--rdef)}.chatlog .empty{margin:0}
 .reqbadge{justify-self:start;background:color-mix(in srgb,#f2c230 35%,var(--chip))}
 .lobbybox{max-width:640px;max-height:92vh;overflow-y:auto}
@@ -1467,7 +1467,7 @@ const UNITS={
    d:'Avanza a metà campo e pianta un germoglio ogni 2,5 s (fino a 5, ogni 2 s se ★★): mini esche che attirano gli Animali nemici e fermano Faina e Gazza per 0,75 s. Si mette sulla strada degli Animali nemici diretti al tuo uovo.',beats:'Cane, Faina, Gazza, Corvo',loses:'Assassino, Cacciatrice'},
  benefattore:{n:'Benefattore',i:'🎩',t:3,cost:2,tags:['Umano'],hp:100,dmg:0,spd:55,role:'guard',guardR:150,wander:[220,420],spawns:{type:'monete',every:2,max:5},
    d:'Avanza a metà campo e lascia monete ogni 2 s (fino a 5). Ogni Umano nemico, anche armato, si ferma a raccoglierle per 1,5 s (2,5 s se ★★) invece di combattere. Ogni Umano corrotto ti dà +1 oro nel market successivo (massimo 3).',beats:'Ladro, Assassino, Poliziotto, Cacciatrice',loses:'Animali'},
- spazzino:{n:'Spazzino',i:'🧹',t:2,tags:['Umano'],hp:78,dmg:7,spd:76,rng:18,cd:.7,role:'hunter',prio:{Oggetto:12},bonus:{Oggetto:4},noLure:true,sweeper:true,
+ spazzino:{n:'Spazzino',fogHp:.8,i:'🧹',t:2,tags:['Umano'],hp:70,dmg:7,spd:76,rng:18,cd:.7,role:'hunter',prio:{Oggetto:12},bonus:{Oggetto:4},noLure:true,sweeper:true,
    d:"Ignora le esche nemiche e le distrugge (4× danno), anche germogli e monete. Smonta le trappole che trova sul percorso. Quando non restano esche o trappole nemiche, va lui a rubare l'uovo.",beats:'Mais, Spaventapasseri, Contadina, Benefattore, Bracconiere',loses:'Assassino, Cane, Poliziotto'},
  topi:{n:'Topi',i:'🐭',t:1,cost:1,tags:['Animale','Ladro','Piccolo'],hp:10,dmg:0,spd:85,carry:.7,role:'thief',pack:2,
    d:"Tre topolini per una carta: fragilissimi, ma basta che uno arrivi all'uovo.",beats:'Tacchino, Mucca, Poliziotto',loses:'Gatto, Cane, Apicoltore'},
@@ -1479,7 +1479,7 @@ const UNITS={
    d:"Starnazza quando vede un ladro entro 170: i difensori alleati vicini corrono il 35% più veloci per 3 s. Becca anche i volanti (pur non volando) e in Nebbia attraversa il ruscello a nuoto (più lenta in acqua).",beats:'Ladro, Faina, Topi, Gazza',loses:'Assassino, Volpe, Lupo'},
  gatto:{n:'Gatto',i:'🐈',t:2,tags:['Animale','Guardiano'],hp:48,dmg:6,spd:80,rng:18,cd:.75,role:'center',guardR:200,fullSlow:.1,prio:{Piccolo:6,Ladro:2},bonus:{Piccolo:1.4},hearUnder:75,
    d:"Si apposta a metà campo e caccia gli animali piccoli (Topi, Faina, Talpa, Lepre, Puzzola) con danno +40%. Sente le talpe sottoterra entro 75 e le fa riemergere. Ogni animale piccolo che elimina lo rende più sazio e lento del 10%.",beats:'Topi, Faina, Talpa',loses:'Cane, Lupo, Cacciatrice'},
- mucca:{n:'Mucca',i:'🐄',t:2,cost:2,minRound:3,tags:['Animale','Guardiano'],hp:340,dmg:9,spd:38,rng:20,cd:1.1,role:'guard',guardR:120,push:62,block:true,
+ mucca:{n:'Mucca',i:'🐄',t:2,cost:2,minRound:3,tags:['Animale','Guardiano'],hp:370,dmg:9,spd:38,rng:20,cd:1.1,role:'guard',guardR:120,push:62,block:true,
    d:"Un muro lento e gigantesco vicino all'uovo: spinge via i nemici che le passano accanto e rallenta molto i ladri.",beats:'Ladro, Topi, Toro',loses:'Gazza, Cacciatrice, Mais'},
  lupo:{n:'Lupo',i:'🐺',t:2,cost:4,minRound:2,tags:['Animale','Killer'],hp:55,dmg:8,spd:90,rng:18,cd:.8,role:'hunter',advance:true,prio:{Guardiano:5},bonus:{Guardiano:1.6},bonusType:{asino:1.6},
    d:"Avanza nel campo nemico e caccia i difensori, con il 60% di danno in più su Cane, Gatto, Oca, Tacchino, Poliziotto e Asino.",beats:'Cane, Gatto, Oca, Tacchino, Asino',loses:'Cacciatrice, Galli-co, Mais'},
@@ -1511,13 +1511,13 @@ const UNITS={
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
    d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Contadina: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
- capretta:{n:'Capretta',i:'🐐',t:1,tags:['Animale'],hp:44,dmg:0,spd:82,rng:18,cd:0.45,role:'guard',guardR:170,pushHit:22,stunHit:0.08,
+ capretta:{n:'Capretta',fogHp:.85,i:'🐐',t:1,tags:['Animale'],hp:41,dmg:0,spd:82,rng:18,cd:0.45,role:'guard',guardR:170,pushHit:22,stunHit:0.08,
    d:"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
  becco:{n:'Becco',i:'🐐',t:3,hidden:true,evo:true,tags:['Animale'],hp:70,dmg:5,spd:68,rng:20,cd:.9,role:'hunter',advance:true,pushHit:42,stunHit:.3,prio:{Guardiano:2},
    d:"La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
  capralatte:{n:'Capra da latte',i:'🐐',t:3,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
    d:"La Capretta cresciuta al supporto: resta con i difensori e i difensori alleati entro 130 fanno il 30% di danno in più e recuperano 4 vita al secondo.",beats:'Squadre con tanti difensori',loses:'Lupo, Assassino'},
- montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:155,dmg:11,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:4,len:450,mul:3.5},noFog:true,
+ montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:165,dmg:11,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:4,len:450,mul:3.5},noFog:true,
    d:"Carica in linea retta fino a 450: si ferma sul primo nemico che incontra, fa danno e lo spinge tanto più lontano quanto più strada ha fatto (fino a 4,5 volte il danno). Poi riprende fiato e si allontana per una nuova rincorsa: in quei secondi subisce il 20% di danni in più. Non gioca in Nebbia: il ruscello gli spezza la carica.",beats:'Tacchino, Mucca, staccionate',loses:'Cacciatrice, Poliziotto, Gazza'},
  staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:120,dmg:0,spd:0,role:'static',wall:22},
  apicoltore:{n:'Apicoltore',i:'🐝',t:3,cost:5,minRound:3,tags:['Umano'],hp:55,dmg:2.5,spd:55,rng:38,cd:1,ranged:true,smoke:true,cone:.6,role:'guard',guardR:120,spawns:{type:'arnia',every:999,max:1},
@@ -1636,8 +1636,8 @@ const ANIM={
   trombettiere:{h:50,stride:6,walk:{n:4,fw:90,fh:129,ax:.5},alarm:{n:4,fw:116,fh:131,ax:.571},carry:{n:4,fw:86,fh:130,ax:.5}},
   apicoltore:{h:43,stride:6,walk:{n:4,fw:109,fh:130,ax:.5},atk:{n:4,fw:164,fh:130,ax:.56},spawn:{n:4,fw:112,fh:126,ax:.532}},
   puzzola:{h:32,stride:6,walk:{n:4,fw:120,fh:130,ax:.5},atk:{n:4,fw:122,fh:119,ax:.544}},
-  oca:{h:38,stride:5,walk:{n:4,fw:126,fh:130,ax:.5},atk:{n:4,fw:185,fh:132,ax:.501},alarm:{n:4,fw:135,fh:142,ax:.491}},
-  poliziotto:{h:49,stride:6,walk:{n:4,fw:95,fh:130,ax:.5},atk:{n:4,fw:99,fh:129,ax:.475}},
+  oca:{h:38,stride:5,walk:{n:4,fw:125,fh:130,ax:.5},atk:{n:4,fw:185,fh:132,ax:.501},alarm:{n:4,fw:135,fh:142,ax:.491}},
+  poliziotto:{h:49,stride:6,walk:{n:4,fw:95,fh:129,ax:.5},atk:{n:4,fw:99,fh:128,ax:.469}},
   ladro:{h:43,stride:6,walk:{n:4,fw:120,fh:130,ax:.5},carry:{n:4,fw:120,fh:134,ax:.5},atk:{n:4,fw:179,fh:131,ax:.489}},
   lepre:{h:30,stride:9,walk:{n:4,fw:173,fh:139,ax:.5},carry:{n:4,fw:178,fh:164,ax:.5},sleep:{n:4,fw:160,fh:138,ax:.5},sleepc:{n:4,fw:160,fh:138,ax:.5},atk:{n:4,fw:199,fh:169,ax:.546}},
   spazzino:{h:45,stride:7,walk:{n:4,fw:92,fh:132,ax:.5},carry:{n:4,fw:97,fh:131,ax:.5},atk:{n:4,fw:145,fh:134,ax:.453}},
@@ -1897,7 +1897,7 @@ function spawn(b,side,id){
   if(UNITS[b.type]&&UNITS[b.type].noOrders&&b.order)b={...b,order:null}; // l'Asino fa di testa sua
   let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
   if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:3,rng:18,cd:1});// un ladro di guardia si difende
-  let hp=d.hp*sm,spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
+  let hp=d.hp*sm*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
   if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
   if(b.order==='mirinoS')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Struttura:((d.bonus||{}).Struttura||1)*1.5})});
@@ -2241,7 +2241,10 @@ function thief(u,S,dt){
 function idlePoint(u,S){
   const own=S.eggs[u.side].home,foe=S.eggs[1-u.side].home;
   switch(u.role){
-    case 'guard':if(u.order==='guardia'){ // Guardia: resta entro 150 dall'uovo, dal lato in cui l'hai piazzato
+    case 'guard':if(u.def.milk&&u.order!=='guardia'){let best=null,bd=1e9;// Capra da latte: sta dietro al difensore alleato più vicino
+        for(const a of S.units)if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')){const d=dist(u,a);if(d<bd){bd=d;best=a}}
+        if(best)return{x:best.x-(u.side?-1:1)*30,y:best.y+(u.id%2?18:-18)}}
+      if(u.order==='guardia'){ // Guardia: resta entro 150 dall'uovo, dal lato in cui l'hai piazzato
         const dx=u.sx-own.x,dy=u.sy-own.y,L=Math.hypot(dx,dy)||1,r=Math.min(L,110);return{x:own.x+dx/L*r,y:own.y+dy/L*r}}
       if((u.def.spawns&&UNITS[u.def.spawns.type].lureTag)||u.def.stink){
       const tag=u.def.stink?null:UNITS[u.def.spawns.type].lureTag;let best=null,bd=1e9;
@@ -2295,10 +2298,10 @@ function think(u,S,dt){
   if(u.wait>0){u.wait-=dt;return}
   if(u.eatT>0){u.eatT-=dt;return}
   if(u.tauntT>0&&u.carrying===null){u.tauntT-=dt;const t=S.units.find(x=>x.id===u.tauntBy&&x.alive);
-    if(t){if(u.dmg>0&&canTarget(u,t)){if(dist(u,t)<=u.def.rng+(u.def.ranged?0:14)+(t.def.push?20:0)){if(u.cd<=0)attack(u,t,S)}else moveTo(u,t.x,t.y,dt,S)}
+    if(t){if((u.dmg>0||u.def.pushHit)&&canTarget(u,t)){if(dist(u,t)<=u.def.rng+(u.def.ranged?0:14)+(t.def.push?20:0)){if(u.cd<=0)attack(u,t,S)}else moveTo(u,t.x,t.y,dt,S)}
       else if(dist(u,t)>40)moveTo(u,t.x,t.y,dt,S);return}}
   if(u.carrying===null&&!u.underground){
-    const b=!u.def.noLure&&S.units.find(e=>e.alive&&e.side!==u.side&&e.def.lure&&(u.dmg<=0||e.def.bribe)&&u.def.tags.includes(e.def.lureTag)&&!(e.def.lureNoOrder&&u.order)&&!(u.ate&&u.ate[e.id])&&dist(u,e)<(e.def.bribe&&u.dmg>0?e.def.bribe:e.def.lure));
+    const b=!u.def.noLure&&S.units.find(e=>e.alive&&e.side!==u.side&&e.def.lure&&((u.dmg<=0&&!u.def.pushHit)||e.def.bribe)&&u.def.tags.includes(e.def.lureTag)&&!(e.def.lureNoOrder&&u.order)&&!(u.ate&&u.ate[e.id])&&dist(u,e)<(e.def.bribe&&(u.dmg>0||u.def.pushHit)?e.def.bribe:e.def.lure));
     if(b){ if(dist(u,b)<26){u.eatT=b.def.eat||2.5;(u.ate=u.ate||{})[b.id]=1;
         if(b.def.bribe){const own=S.units.find(x=>x.id===b.owner);if(own&&own.star>=2)u.eatT=2.5;b.alive=false;S.bribes[b.side]=(S.bribes[b.side]||0)+1}fx(S,u.x,u.y-22,b.def.lureTag==='Animale'?'sta mangiando':b.type==='monete'?'raccoglie i soldi':'spaventato!','#ffe6a8');log(S,`${nm(u)} si distrae con ${nm(b)}`)}
       else moveTo(u,b.x,b.y,dt,S); return }
