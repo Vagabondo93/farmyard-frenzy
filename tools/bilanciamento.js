@@ -14,7 +14,7 @@ await p.goto('file://'+tmp);
 const res=await p.evaluate(({N,BUDGET,STAR2,ROUND,VAR,ORDP})=>{
   const A=window.__api,U=A.UNITS(),O=Object.keys(A.ORD()),C=A.COST(),DUO=VAR==='duo';if(DUO)A.field(760);
   // solo i personaggi davvero acquistabili in questa mappa e in questo round
-  const types=Object.keys(U).filter(k=>!U[k].hidden&&(VAR==='fog'||!U[k].fogOnly)&&!(VAR!=='classic'&&U[k].classicOnly)&&(U[k].minRound||1)<=ROUND&&(U[k].t<3||ROUND>=3));
+  const types=Object.keys(U).filter(k=>!U[k].hidden&&(VAR==='fog'||!U[k].fogOnly)&&!(VAR==='fog'&&U[k].noFog)&&!(VAR!=='classic'&&U[k].classicOnly)&&(U[k].minRound||1)<=ROUND&&(U[k].t<3||ROUND>=3));
   const rng=A.mul(12345);
   // solo ordini che hanno effetto su quel personaggio (come nel gioco)
   const ord=t=>{if(rng()>=ORDP)return null;const L=O.filter(k=>A.ok(t,k));return L.length?L[Math.floor(rng()*L.length)]:null};
