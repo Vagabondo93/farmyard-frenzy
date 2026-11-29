@@ -388,6 +388,7 @@ html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px
 .libbox>.lx{display:grid!important;position:absolute!important;top:10px;right:10px;left:auto!important;margin:0;float:none;z-index:3}
 .libtabs{justify-self:start}.libmod{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.libmod>div{background:var(--chip);border-radius:14px;padding:10px 12px;line-height:1.4}
 .libmod b{display:block;font-size:17px;margin-bottom:4px}#libModal{z-index:65}
+.pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px}.pager:empty{display:none}.rank .rankme{border-top:2px dashed var(--line);margin-top:4px}
 .homebtn #tfN{padding:0 7px;margin-left:2px;background:var(--good);color:#fff}
 body:has(#game:not(.hidden)) .homebtn{display:none}body:has(#socialPanel.hidden) #topFriends{display:none}body:has(#logoutBtn.hidden) #topLogout{display:none}
 @media (min-width:761px){body:not(:has(#game:not(.hidden))) .top{position:sticky;top:6px;z-index:40}}
@@ -831,6 +832,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <div class="field-row"><input id="friendIn" list="recentList" maxlength="16" placeholder="Nickname di un giocatore" autocomplete="off"><button class="btn" id="friendAdd">＋ Amico</button><button class="btn hidden" id="friendInv">Invita</button></div>
       <datalist id="recentList"></datalist>
       <ol class="rank" id="friendList"></ol>
+      <div class="pager" id="friendPager"></div>
     </div>
     <div class="panel" id="rankPanel">
       <h3>Classifica <span class="seg" role="tablist"><button class="on" data-rt="classic">Classica</button><button data-rt="fog">🌫️ Nebbia</button><button data-rt="rumble">👑 Rumble</button></span></h3>
@@ -3229,9 +3231,15 @@ function renderLobby(){try{renderResume()}catch(e){}
   const ol=$('rankList');
   if(ONLINE!=='ok'){ol.innerHTML=`<li class="empty">${ONLINE==='loading'?'Caricamento…':'Classifica non disponibile in questa vista.'}</li>`;return}
   const fog=RANKTAB==='fog',rum=RANKTAB==='rumble',L=(fog?BOARDF:rum?BOARDR:BOARD).filter(p=>fog?p.eloFog!=null:rum?p.eloRumble!=null:true);
-  ol.innerHTML=L.length?L.map((p,i)=>`<li class="${p.id===UID?'me':''}"><span class="pos">${i+1}</span><span>${esc(p.nick)}</span><span class="wl">${rum?`${+p.winsRumble||0} vinte su ${+p.gamesRumble||0}`:`${+(fog?p.winsFog:p.wins)||0}V ${+(fog?p.lossesFog:p.losses)||0}S`}</span><b>${Math.round(+(fog?p.eloFog:rum?p.eloRumble:p.elo)||0)}</b></li>`).join(''):
+  const ef=fog?'eloFog':rum?'eloRumble':'elo',myE=PROFILE&&PROFILE[ef]!=null?+PROFILE[ef]:null,inTop=L.slice(0,15).some(p=>p.id===UID);
+  let extra='';if(PROFILE&&!inTop&&myE!=null){const k=RANKTAB+':'+Math.round(myE);if(MYRANK.k!==k&&Date.now()-MYRANK.t>30000){MYRANK.k=k;MYRANK.t=Date.now();
+      DB.collection('players').where(ef,'>',myE).get().then(sn=>{MYRANK.n=(sn.docs?sn.docs.length:sn.size)+1;MYRANK.for=k;renderLobby()}).catch(()=>{})}
+    if(MYRANK.for===k)extra=`<li class="me rankme"><span class="pos">${MYRANK.n}</span><span>${esc(PROFILE.nick)} (tu)</span><span class="wl">${rum?`${+PROFILE.winsRumble||0} vinte su ${+PROFILE.gamesRumble||0}`:`${+(fog?PROFILE.winsFog:PROFILE.wins)||0}V ${+(fog?PROFILE.lossesFog:PROFILE.losses)||0}S`}</span><b>${Math.round(myE)}</b></li>`}
+  ol.innerHTML=L.length?L.slice(0,15).map((p,i)=>`<li class="${p.id===UID?'me':''}"><span class="pos">${i+1}</span><span>${esc(p.nick)}</span><span class="wl">${rum?`${+p.winsRumble||0} vinte su ${+p.gamesRumble||0}`:`${+(fog?p.winsFog:p.wins)||0}V ${+(fog?p.lossesFog:p.losses)||0}S`}</span><b>${Math.round(+(fog?p.eloFog:rum?p.eloRumble:p.elo)||0)}</b></li>`).join(''):
     '<li class="empty">Nessun giocatore ancora. Iscriviti per primo!</li>';
+  if(L.length&&extra)ol.innerHTML+=extra;
 }
+var MYRANK={k:null,t:0,n:0,for:null};
 // ---------- "Lo sapevi?" (file tips.js): uno a caso all'apertura, poi cambia da solo ----------
 let TIPI=0,TIPT=null,TIPHOVER=false,TIPN=0;
 const TIPKIND={syn:'Sinergia',ctr:'Counter naturale',early:'Forte a inizio partita',late:'Forte a fine partita',sit:'Situazionale'};
@@ -3474,7 +3482,9 @@ function renderSocial(){
   const fr=myFriends().map(f=>({...f,p:PRES.find(x=>x.id===f.id)})).sort((a,b)=>isOn(b.p)-isOn(a.p));
   {const lf=$('lobbyFriends');if(lf)lf.innerHTML=LOBBY?fr.filter(f=>isOn(f.p)&&!f.p.busy).map(f=>`<button class="btn" data-invite="${esc(f.id)}">Invita ${esc(f.nick)}</button>`).join('')||'<span class="empty">Nessun amico online da invitare: scrivi un nickname qui sotto o manda il link.</span>':''}
   $('tfN').textContent=fr.filter(f=>isOn(f.p)).length;
-  $('friendList').innerHTML=fr.length?fr.map(f=>`<li><span class="pos"><i class="dot${isOn(f.p)?' on':''}"></i></span><span>${esc(f.nick)}</span><span class="wl">${isOn(f.p)?(f.p.busy?'in partita':'online'):'offline'}</span><b>${isOn(f.p)&&!f.p.busy?inv(f.id):''}</b></li>`).join(''):'<li class="empty">Ancora nessun amico: aggiungili dalla lista online o dalla lobby.</li>';
+  const FP=8,np=Math.max(1,Math.ceil(fr.length/FP));FRPAGE=Math.min(FRPAGE,np-1);
+  $('friendPager').innerHTML=np>1?`<button class="linkbtn" data-frp="-1" ${FRPAGE?'':'disabled'}>‹</button><span>${FRPAGE+1} / ${np}</span><button class="linkbtn" data-frp="1" ${FRPAGE<np-1?'':'disabled'}>›</button>`:'';
+  $('friendList').innerHTML=fr.length?fr.slice(FRPAGE*FP,FRPAGE*FP+FP).map(f=>`<li><span class="pos"><i class="dot${isOn(f.p)?' on':''}"></i></span><span>${esc(f.nick)}</span><span class="wl">${isOn(f.p)?(f.p.busy?'in partita':'online'):'offline'}</span><b>${isOn(f.p)&&!f.p.busy?inv(f.id):''}</b></li>`).join(''):'<li class="empty">Ancora nessun amico: aggiungili dalla lista online o dalla lobby.</li>';
   const req=FREQ.filter(r=>r.to===UID&&r.status==='pending');
   $('reqBox').classList.toggle('hidden',!req.length);
   $('reqBadge').classList.toggle('hidden',!req.length);$('reqBadge').textContent=req.length===1?'📨 1 richiesta di amicizia':`📨 ${req.length} richieste di amicizia`;
@@ -3587,12 +3597,15 @@ function startMail(){
     const un=MAIL.filter(m=>!m.read).length;$('mailN').textContent=un;$('mailN').classList.toggle('hidden',!un);renderMail()},()=>{}));
   SUBS.push(()=>$('mailBtn').classList.add('hidden'));
 }
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-maildel]');if(!b||!DB||!UID)return;b.disabled=true;
+  try{await DB.doc(`mail/${UID}/inbox/${b.dataset.maildel}`).delete();MAIL=MAIL.filter(m=>m.id!==b.dataset.maildel);renderMail()}catch(err){b.disabled=false;toast('Non riesco a eliminare il messaggio.')}});
+var FRPAGE=0;document.addEventListener('click',e=>{const b=e.target.closest('[data-frp]');if(!b)return;FRPAGE=Math.max(0,FRPAGE+(+b.dataset.frp));renderSocial()});
 function renderMail(){
   if($('mailModal').classList.contains('hidden'))return;
   for(const b of document.querySelectorAll('[data-mt]'))b.classList.toggle('on',b.dataset.mt===MAILTAB);
   $('mailIn').classList.toggle('hidden',MAILTAB!=='in');$('mailNew').classList.toggle('hidden',MAILTAB!=='new');$('mailFb').classList.toggle('hidden',MAILTAB!=='fb');
   const fmt=t=>{try{return new Date(t).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
-  $('mailList').innerHTML=MAIL.length?MAIL.slice(0,50).map(m=>`<li class="${m.read?'':'unread'}"><div class="mh"><b data-notr>${esc(m.fromNick)}</b><span data-notr>${esc(fmt(m.at))}</span></div><div class="mt" data-notr>${esc(m.text)}</div><div><button class="linkbtn" data-reply="${esc(m.fromNick)}">Rispondi</button></div></li>`).join(''):'<li class="empty">Nessun messaggio.</li>';
+  $('mailList').innerHTML=MAIL.length?MAIL.slice(0,50).map(m=>`<li class="${m.read?'':'unread'}"><div class="mh"><b data-notr>${esc(m.fromNick)}</b><span data-notr>${esc(fmt(m.at))}</span></div><div class="mt" data-notr>${esc(m.text)}</div><div><button class="linkbtn" data-reply="${esc(m.fromNick)}">Rispondi</button> <button class="linkbtn" data-maildel="${esc(m.id)}">🗑 Elimina</button></div></li>`).join(''):'<li class="empty">Nessun messaggio.</li>';
   if(MAILTAB==='in') for(const m of MAIL) if(!m.read) DB.doc(`mail/${UID}/inbox/${m.id}`).update({read:true}).catch(()=>{});
 }
 function openMail(tab){MAILTAB=tab||'in';$('mailMsg').textContent='';$('mailModal').classList.remove('hidden');renderMail()}
@@ -4219,7 +4232,7 @@ const COACH_STEPS=[
  {el:'#shop',t:"Nuovo round, nuovo oro. Vedi le due Faine? Con 3 copie uguali i personaggi si uniscono e diventano ★★, più forti. Tre ★★ fanno una ★★★ con un potere speciale.",next:true},
  {el:'#shop',t:"Compra le due Faine: insieme a quella che hai già diventano una Faina ★★.",wait:()=>ME().board.some(b=>b.type==='faina'&&b.star>=2)},
  {el:'#board',t:"Ecco la tua Faina ★★! Ora gli ordini: tocca la Faina nella tua squadra per selezionarla.",wait:()=>{const u=ME().board.find(b=>b.uid===G.sel);return !!u}},
- {el:'#orders',t:"Poi tocca un ordine, per esempio Scatto (+25% velocità). Ogni ordine costa 1 oro e cambia come si comporta l'unità.",wait:()=>ME().board.some(b=>b.order)},
+ {el:'#orders',t:"Poi tocca un ordine, per esempio Scatto (+20% velocità). Ogni ordine costa 1 oro e cambia come si comporta l'unità.",wait:()=>ME().board.some(b=>b.order)},
  {el:'#shop',t:"A ogni nuovo round il market si ricarica con personaggi nuovi, scelti a caso.",next:true},
  {el:'#lockBtn',t:"Se ti piacciono le carte rimaste, premi Blocca: al prossimo round le ritrovi, e si riempiono solo i posti delle carte che hai comprato.",next:true},
  {el:'#rerollBtn',t:"Con Rimescola invece cambi subito tutte le carte del market, per 1 oro.",next:true},
