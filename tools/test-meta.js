@@ -41,6 +41,10 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   ok(!JSON.stringify(d).includes('MetaM')&&!JSON.stringify(d).includes('"meta"'),'il riepilogo non contiene nickname né id del giocatore');
   await p.click('#menuBtn');if(await p.isVisible('#leaveYes'))await p.click('#leaveYes');await p.waitForSelector('#metaPanel');await p.waitForFunction(()=>document.querySelectorAll('#metaBody tr').length>0&&!/nessuna partita/i.test(document.getElementById('metaBody').textContent),null,{timeout:10000});
   ok(true,'la sezione Meta mostra i personaggi: '+(await p.$$eval('#metaBody tr',r=>r.slice(0,3).map(x=>x.textContent.replace(/\s+/g,' ').trim()).join(' | '))));
+  {await p.evaluate(()=>{const lb=document.getElementById('libModal');if(lb&&!lb.classList.contains('hidden'))return;});
+   const th=await p.$('[data-ms="n"]');if(th&&await th.isVisible()){await th.click();
+    const v=await p.$$eval('#metaBody tr',r=>r.map(x=>+(x.children[3]&&x.children[3].textContent)||0));ok(v.every((x,i)=>i===0||v[i-1]>=x),'la tabella Meta si ordina cliccando l\'intestazione (round giocati: '+v.slice(0,5).join(', ')+')');
+    if(process.env.SHOT){const el=await p.$('#metaPanel');await el.screenshot({path:process.env.SHOT})}}}
   ok(errs.length===0,errs.length?'errori: '+errs.join(' | '):'nessun errore JavaScript');
   await b.close();srv.close();
 })();

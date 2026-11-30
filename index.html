@@ -126,6 +126,9 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .banpool .pchip:disabled{cursor:default}
 .metapanel .scroll{overflow-x:auto}.metatab{width:100%;border-collapse:collapse;font-size:14px}.metatab th{text-align:left;font-size:12px;color:var(--muted);font-weight:800;padding:6px 8px;border-bottom:2px solid var(--line)}
 .metatab td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.metatab td .uimg{width:22px;height:22px;vertical-align:middle;margin-right:6px}
+.metatab th[data-ms]{cursor:pointer;user-select:none;white-space:nowrap}.metatab th[data-ms]:hover{color:var(--ink)}.metatab th.on{color:var(--ink)}.metatab th.on::after{content:' ' attr(data-dir);font-size:10px}
+.metatab tr.mr td{background:color-mix(in srgb,var(--rc,transparent) 9%,transparent)}.metatab tr.mr td:first-child{border-left:4px solid var(--rc,transparent)}
+.metatab tr.r-thief{--rc:var(--rthief)}.metatab tr.r-def{--rc:var(--rdef)}.metatab tr.r-atk{--rc:var(--ratk)}.metatab tr.r-ctl{--rc:var(--rctl)}.metatab tr.r-sup{--rc:var(--rsup)}
 .metatab .bar{display:inline-block;height:7px;border-radius:4px;background:#e0a91c;vertical-align:middle;margin-left:6px}.metatab .na{color:var(--muted)}
 .mailbox{max-width:560px;max-height:90vh;overflow-y:auto}.mailbox textarea,.mailbox select,.mailbox input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .maillist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.maillist li{background:var(--chip);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
@@ -917,7 +920,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <div class="seg"><button class="on" data-mm="all">Tutte</button><button data-mm="classic">Classica</button><button data-mm="fog">🌫️ Nebbia</button><button data-mm="rumble">👑 Rumble</button><button data-mm="duo">👥 2v2</button></div>
         <div class="seg"><button class="on" data-mk="all">Tutte</button><button data-mk="ranked">🏆 Classificate</button><button data-mk="friendly">🤝 Amichevoli</button><button data-mk="pve">🤖 Contro i bot</button></div></div>
       <p class="empty" id="metaNote" style="margin:6px 0">Dalle scelte dei giocatori in tutte le partite, anche contro i bot (il tutorial no): quanto viene preso ogni personaggio quando compare nel market, quanto vince quando scende in campo e quanto spesso riceve un ordine.</p>
-      <div class="scroll"><table class="metatab"><thead><tr><th>Personaggio</th><th>Preso quando compare</th><th>Round vinti in campo</th><th>Con un ordine</th><th>Ordine preferito</th></tr></thead><tbody id="metaBody"></tbody></table></div>
+      <div class="scroll"><table class="metatab"><thead><tr><th data-ms="name">Personaggio</th><th data-ms="pick">Preso quando compare</th><th data-ms="wr">Round vinti in campo</th><th data-ms="n">Round giocati</th><th data-ms="ord">Con un ordine</th><th>Ordine preferito</th></tr></thead><tbody id="metaBody"></tbody></table></div>
       <button class="linkbtn hidden" id="metaMore">Mostra tutti i personaggi</button>
     </div>
     <div class="panel hidden" id="socialPanel">
@@ -3404,7 +3407,7 @@ function startTipsTimer(){clearInterval(TIPT);TIPT=setInterval(()=>{if(!TIPHOVER
 $('tipBox').addEventListener('mouseenter',()=>TIPHOVER=true);$('tipBox').addEventListener('mouseleave',()=>TIPHOVER=false);
 startTipsTimer();setTimeout(buildFacts,0);
 // ---------- Meta dei giocatori: somma le ultime 500 partite salvate ----------
-let META=null,METAKIND='all',METAMODE='all',METAALL=false,METAT=0;
+let META=null,METAKIND='all',METAMODE='all',METAALL=false,METAT=0,METASORT='pick',METADIR=-1;
 async function loadMeta(){if(!DB||Date.now()-METAT<120000)return;METAT=Date.now();
   try{const sn=await DB.collection('telemetry').orderBy('at','desc').limit(500).get();META=sn.docs.map(d=>d.data()).filter(x=>x&&x.of);renderMeta()}catch(e){}}
 function renderMeta(){const body=$('metaBody');if(!body)return;
@@ -3418,16 +3421,21 @@ function renderMeta(){const body=$('metaBody');if(!body)return;
     for(const k in x.dw||{})g(k).dw+=+x.dw[k]||0;for(const k in x.dl||{})g(k).dl+=+x.dl[k]||0;for(const k in x.oc||{})g(k).oc+=+x.oc[k]||0;
     for(const k in x.ot||{}){const [t,o]=k.split('|');if(ORDERS[o])g(t).ot[o]=(g(t).ot[o]||0)+(+x.ot[k]||0)}}
   const rows=Object.entries(S).filter(([k,v])=>UNITS[k]&&!UNITS[k].hidden&&v.of>0).map(([k,v])=>({k,...v,pick:v.bo/v.of,wr:v.dw+v.dl?v.dw/(v.dw+v.dl):null,ord:v.fi?v.oc/v.fi:null,
-    fav:Object.entries(v.ot).sort((a,b)=>b[1]-a[1])[0]})).sort((a,b)=>b.pick-a.pick);
+    fav:Object.entries(v.ot).sort((a,b)=>b[1]-a[1])[0],n:v.dw+v.dl}));
+  // ordinamento: si clicca l'intestazione (dal più grande al più piccolo, di nuovo per invertire); i valori mancanti vanno in fondo
+  const sv=r=>METASORT==='name'?UNITS[r.k].n:METASORT==='wr'?(r.n>=5?r.wr:null):METASORT==='ord'?(r.fi>=5?r.ord:null):r[METASORT];
+  rows.sort((a,b)=>{const x=sv(a),y=sv(b);if(x==null&&y==null)return b.pick-a.pick;if(x==null)return 1;if(y==null)return -1;return METASORT==='name'?METADIR*-1*String(x).localeCompare(String(y)):METADIR*(x-y)||b.pick-a.pick});
+  for(const th of document.querySelectorAll('[data-ms]')){th.classList.toggle('on',th.dataset.ms===METASORT);th.dataset.dir=th.dataset.ms===METASORT?(METADIR<0?'▼':'▲'):''}
   $('metaNote').textContent=L.length<5?`Servono più partite per una statistica affidabile: per ora ${L.length}. Le statistiche si riempiono man mano che si gioca.`:
     `Ultime ${L.length} partite (tutte le modalità tranne il tutorial; contro i bot contano solo le scelte del giocatore): quanto viene preso ogni personaggio quando compare nel market, quanto vince quando scende in campo e quanto spesso riceve un ordine.`;
   const pc=v=>v==null?'<span class="na">—</span>':`${Math.round(v*100)}%<span class="bar" style="width:${Math.round(v*60)}px"></span>`;
   const show=METAALL?rows:rows.slice(0,12);
-  body.innerHTML=show.length?show.map(r=>`<tr><td>${IC(UNITS[r.k])}${UNITS[r.k].n}</td><td>${pc(Math.min(1,r.pick))} <small class="na">${r.bo}/${r.of}</small></td><td>${r.dw+r.dl>=5?pc(r.wr):'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(Math.min(1,r.ord)):'<span class="na">—</span>'}</td><td>${r.fav?OIC(ORDERS[r.fav[0]])+' '+ORDERS[r.fav[0]].n:'<span class="na">—</span>'}</td></tr>`).join('')
-    :'<tr><td colspan="5" class="na">Ancora nessuna partita registrata.</td></tr>';
+  body.innerHTML=show.length?show.map(r=>`<tr class="mr r-${roleOf(r.k)}"><td>${IC(UNITS[r.k])}${UNITS[r.k].n}</td><td>${pc(Math.min(1,r.pick))} <small class="na">${r.bo}/${r.of}</small></td><td>${r.dw+r.dl>=5?pc(r.wr):'<span class="na">—</span>'}</td><td>${r.n||'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(Math.min(1,r.ord)):'<span class="na">—</span>'}</td><td>${r.fav?OIC(ORDERS[r.fav[0]])+' '+ORDERS[r.fav[0]].n:'<span class="na">—</span>'}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="na">Ancora nessuna partita registrata.</td></tr>';
   $('metaMore').classList.toggle('hidden',METAALL||rows.length<=12)}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-mm]');if(t){METAMODE=t.dataset.mm;renderMeta()}const k=e.target.closest('[data-mk]');if(k){METAKIND=k.dataset.mk;renderMeta()}});
 $('metaMore').onclick=()=>{METAALL=true;renderMeta()};
+document.addEventListener('click',e=>{const th=e.target.closest('[data-ms]');if(!th)return;const k=th.dataset.ms;if(METASORT===k)METADIR=-METADIR;else{METASORT=k;METADIR=k==='name'?1:-1}renderMeta()});
 // ---------- novità (file news.js): testo nelle quattro lingue, carte dei nuovi personaggi, mini-report dei win rate ----------
 let NEWSALL=false;
 // ---------- avviso in testa e notizie scritte a mano (dal pannello Amministrazione) ----------

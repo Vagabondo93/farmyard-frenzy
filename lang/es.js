@@ -627,6 +627,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Attaccanti": "Atacantes",
 "Cerca un personaggio…": "Busca un personaje…",
 "Cerca un personaggio": "Busca un personaje",
+"Round giocati": "Rondas jugadas",
 "Comune": "Común",
 "Non comune": "Poco común",
 "Rara": "Rara",
