@@ -365,6 +365,21 @@ html body.fpbig .ords{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))!
 html body.fpbig .ord{padding:8px 10px!important;gap:4px 8px!important}html body.fpbig .ord .ds{display:block!important}html body.fpbig .ord .ic .oimg{width:34px!important;height:34px!important}
 html body.fpbig #game>#shopPanel,html body.fpbig #game>#teamPanel{width:min(1240px,calc(100vw - 24px))!important}
 html body.fpbig #rosterModal .rbox{max-width:1100px}
+/* su PC, vista compatta: la squadra a tutta larghezza, 7 carte intere in fila, sotto gli ordini */
+html body.fpbig #game>#teamPanel{width:calc(100vw - 24px)!important}
+html body.fpbig #board{grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:8px!important;align-items:stretch}
+html body.fpbig #board .tcg{padding:6px 7px;gap:5px;border-width:4px;height:100%}
+html body.fpbig #board .tcg .tname{font-size:15px}html body.fpbig #board .tcg .tcost{width:24px;height:24px;font-size:12px}
+html body.fpbig #board .tcg .tart{height:clamp(56px,10vh,100px)!important;aspect-ratio:auto}
+html body.fpbig #board .tcg .ttags{font-size:10px}
+html body.fpbig #board .tcg .tstats{gap:1px;padding:5px 6px;font-size:11.5px}html body.fpbig #board .tcg .tl{display:none}html body.fpbig #board .tcg .trow{grid-template-columns:1.4em 1fr 3.6em;gap:5px;font-size:11.5px}
+html body.fpbig #board{padding:6px 4px}
+html body.fpbig #board .tcg .ttext,html body.fpbig #board .tcg .tvs,html body.fpbig #board .tcg .tpow{font-size:11.5px;line-height:1.3}
+html body.fpbig #board .tcg .tfoot{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:auto}
+html body.fpbig #board .tcg .tfoot .acts{display:flex;flex-wrap:wrap;gap:3px}html body.fpbig #board .tcg .tfoot .acts .sell{flex:1 1 auto;padding:4px 5px;font-size:11.5px}
+html body.fpbig #board .tcg .tfoot .oc{font-size:12px}
+html body.fpbig #board>.slot{min-height:200px!important;display:flex;align-items:center;justify-content:center;text-align:center}
+
 html body.fpbig.pop-shop #game>#shopPanel{display:block!important}html body.fpbig #shopPanel>#shop{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
 html body.fpbig #shopPanel>h3,html body.fpbig #shopPanel>#ordHint{margin:14px 0 4px!important}
 html body.fpbig #shop .tcg{padding:8px 10px;gap:6px}html body.fpbig #shop .tcg .tart{height:clamp(70px,12vh,120px)!important}html body.fpbig #shop .tcg .ttext,html body.fpbig #shop .tcg .tvs,html body.fpbig #shop .tcg .tpow{font-size:12.5px;line-height:1.35}html body.fpbig #shop .tcg .tstats{gap:2px;padding:6px 8px}
@@ -1053,7 +1068,7 @@ TRP.sort((a,b)=>b.lit-a.lit);
 const clean=c=>!/[A-Za-zÀ-ÿ]/.test(c)||TRX.has(c.trim());
 function trCore(c,depth){
   let r=TRX.get(c);if(r!=null)return r;
-  if(depth<3) for(const p of TRP){
+  if(depth<5) for(const p of TRP){
     let best=null,bs=-1;
     for(const re of [p.lazy,p.greedy]){const m=c.match(re);if(!m)continue;const caps=m.slice(1);const sc=caps.filter(clean).length;if(sc>bs){bs=sc;best=caps}}
     if(best){const caps=best.map(x=>{const t=x.trim();let o=trCore(t,depth+1);
@@ -2495,6 +2510,8 @@ const LANDS0=matchMedia('(orientation:landscape) and (max-height:520px)'),COMPAC
 // Vista compatta (anche da PC): la stessa disposizione del telefono in orizzontale, attivata con il pulsante in alto
 let FPV=false;try{FPV=localStorage.getItem('ff-fp')==='1'}catch(e){}
 const fpBig=()=>FPV&&innerHeight>520&&innerWidth>900;// vista compatta su uno schermo da PC
+// su PC (mouse e schermo grande) esiste solo la vista compatta: la vista normale resta per tablet e telefoni
+const isPC=()=>innerHeight>520&&innerWidth>900&&matchMedia('(hover:hover) and (pointer:fine)').matches;
 const LANDS={get matches(){return FPV||LANDS0.matches},addEventListener:(t,f)=>LANDS0.addEventListener(t,f)};
 const COMPACT={get matches(){return (FPV&&!fpBig())||COMPACT0.matches},addEventListener:(t,f)=>COMPACT0.addEventListener(t,f)};
 try{COMPACT.addEventListener('change',()=>{if(G&&G.phase)renderAll()})}catch(e){}
@@ -2504,7 +2521,7 @@ try{COMPACT.addEventListener('change',()=>{if(G&&G.phase)renderAll()})}catch(e){
   const walk=rules=>{for(const r of rules){if(r.type===1&&!/fpbtn/.test(r.selectorText))out+=sc(r.selectorText)+r.cssText.slice(r.cssText.indexOf('{'))+'\n'}};
   for(const sh of document.styleSheets){let rs;try{rs=sh.cssRules}catch(e){continue}for(const r of rs)if(r.type===4&&/max-height:\s*520px|max-width:\s*620px/.test(r.conditionText||r.media.mediaText))walk(r.cssRules)}
   const st=document.createElement('style');st.id='fpCss';st.textContent=out;document.head.appendChild(st)})();
-function setFP(on){FPV=!!on;try{localStorage.setItem('ff-fp',FPV?'1':'0')}catch(e){}document.body.classList.toggle('fp',FPV);fpLayout();$('fsBtn').classList.toggle('hidden',!FPV||!document.fullscreenEnabled);
+function setFP(on){if(isPC())on=true;FPV=!!on;$('fpBtn').classList.toggle('hidden',isPC());try{localStorage.setItem('ff-fp',FPV?'1':'0')}catch(e){}document.body.classList.toggle('fp',FPV);fpLayout();$('fsBtn').classList.toggle('hidden',!FPV||!document.fullscreenEnabled);
   $('fpTxt').textContent=FPV?'Vista normale':'Vista compatta';$('fpBtn').classList.toggle('on',FPV);if(!FPV&&typeof setPop==='function')setPop(null);
   if(G&&G.phase)renderAll();try{fitCanvas()}catch(e){}}
 // su PC: In questa partita e Formazione avversaria sempre aperti; chat e cronaca in basso con le linguette
@@ -2517,7 +2534,7 @@ for(const k of ['chat','log','glob'])document.body.classList.toggle('st-'+k,tabs
 document.addEventListener('click',e=>{const b=e.target.closest('#sideTabs [data-st]');if(!b)return;STAB=b.dataset.st;fpLayout();if(STAB==='chat'){const el=$('chatLog');el.scrollTop=el.scrollHeight}if(STAB==='glob'){const el=$('gLog');el.scrollTop=el.scrollHeight}setTimeout(showUnread,0)});
 document.addEventListener('click',e=>{if(e.target.closest('#chatPanel>h3'))setTimeout(showUnread,0)});
 new MutationObserver(()=>{const on=!$('chatPanel').classList.contains('hidden');if(on===!!fpLayout.chat)return;if(on)STAB='chat';fpLayout.chat=on;fpLayout()}).observe($('chatPanel'),{attributes:true,attributeFilter:['class']});
-addEventListener('resize',()=>{const was=document.body.classList.contains('fpbig');fpLayout();if(FPV&&was!==fpBig()&&G&&G.phase)renderAll()});try{LANDS0.addEventListener('change',fpLayout)}catch(e){}
+addEventListener('resize',()=>{if(isPC()!==!$('fpBtn').classList.contains('hidden')||(isPC()&&!FPV)){setFP(FPV);return}const was=document.body.classList.contains('fpbig');fpLayout();if(FPV&&was!==fpBig()&&G&&G.phase)renderAll()});try{LANDS0.addEventListener('change',fpLayout)}catch(e){}
 $('fsBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){}};
 document.addEventListener('fullscreenchange',()=>{const on=!!document.fullscreenElement;$('fsTxt').textContent=on?'Esci da schermo intero':'Schermo intero';$('fsBtn').classList.toggle('on',on)});
 $('fpBtn').onclick=()=>setFP(!FPV);setFP(FPV);
@@ -2971,7 +2988,7 @@ function renderAll0(){
   const field=p.board.filter(b=>!b.bench),bench=p.board.filter(b=>b.bench);
   $('boardCount').textContent=`${field.length}/${MAXB} · tocca un'unità per darle un ordine`;
   $('benchCount').textContent=`${bench.length}/${MAXBENCH} · non scende in campo, ma conta per le copie ★★`;
-  const card=b=>`<div class="bu tcgbtn${G.sel===b.uid?' sel':''}" tabindex="0" role="button" data-sel="${b.uid}" aria-label="${UNITS[b.type].n}${b.star>1?' '+'★'.repeat(b.star):''}">${tcgCard(b.type,b.star,{compact:true,foot:
+  const full=FPV&&fpBig(),card=b=>`<div class="bu tcgbtn${G.sel===b.uid?' sel':''}" tabindex="0" role="button" data-sel="${b.uid}" aria-label="${UNITS[b.type].n}${b.star>1?' '+'★'.repeat(b.star):''}">${tcgCard(b.type,b.star,{compact:!full,foot:
      `<span class="oc ${b.order?'':'none'}">${b.order?OIC(ORDERS[b.order])+' '+ORDERS[b.order].n:'nessun ordine'}</span>
       <span class="acts"><button class="sell" data-card="${b.type}:${b.star}">Scheda</button>${shop?`<button class="sell" data-swap="${b.uid}">${b.bench?'↑ In campo':'↓ Panchina'}</button><button class="sell" data-sell="${b.uid}">Vendi (+1)</button>`:''}</span>`})}</div>`;
   if(COMPACT.matches){// da telefono: tondini con stelle e ordine; sotto quello selezionato, i suoi comandi
@@ -2985,7 +3002,7 @@ function renderAll0(){
     $('bench').innerHTML=bench.map(ic).join('')+(bench.length<MAXBENCH?`<div class="slot slotc">${MAXBENCH-bench.length} posti liberi</div>`:'')+bar(bench);
   }else{
   let h=field.map(card).join('');
-  if(field.length<MAXB) h+=`<div class="slot" style="min-height:60px">${MAXB-field.length} posti liberi</div>`;
+  if(field.length<MAXB) h+=full?'<div class="slot">posto libero</div>'.repeat(MAXB-field.length):`<div class="slot" style="min-height:60px">${MAXB-field.length} posti liberi</div>`;
   $('board').innerHTML=h;
   let hb=bench.map(card).join('');
   if(bench.length<MAXBENCH) hb+=`<div class="slot" style="min-height:60px;text-align:center;padding:6px">${MAXBENCH-bench.length} posti liberi<br>trascina qui un'unità o usa ↓ Panchina</div>`;

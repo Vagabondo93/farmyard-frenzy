@@ -7,7 +7,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
 function serve(cfg){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   if(f==='/firebase-config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end(cfg)}
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__g=()=>G;');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const doBans=async(ps)=>{for(let i=0;i<200;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b)await b.click().catch(()=>{})}}if(all)return;await ps[0].waitForTimeout(150)}};

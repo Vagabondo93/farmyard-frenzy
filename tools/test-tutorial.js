@@ -14,6 +14,7 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   const srv=await serve(),b=await chromium.launch(),errs=[];
   const p=await (await b.newContext({locale:'it-IT',viewport:{width:1400,height:900}})).newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.goto(`http://127.0.0.1:${srv.address().port}/`);await p.click('#tutSkip');
+  ok(await p.evaluate(()=>document.body.classList.contains('fp')&&document.getElementById('fpBtn').classList.contains('hidden')),'da PC c\'è solo la vista compatta (niente pulsante per la vista normale)');
   const step=()=>p.textContent('#coachStep');
   const next=async()=>{await p.waitForSelector('#coachNext:not(.hidden)');await p.click('#coachNext')};
   await p.click('#tutBtn');await p.waitForSelector('#coach:not(.hidden)');ok(true,'il tutorial parte: '+(await p.textContent('#coachT')).slice(0,60)+'…');

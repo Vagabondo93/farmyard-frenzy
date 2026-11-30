@@ -8,7 +8,7 @@ const ROOT=path.join(__dirname,'..');
 const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1};
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__g=()=>G;');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const phase=p=>p.evaluate(()=>window.__g()?.phase);

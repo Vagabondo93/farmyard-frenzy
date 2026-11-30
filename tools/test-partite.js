@@ -8,7 +8,7 @@ const ROOT=path.join(__dirname,'..');
 const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png'};
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{
   let f=decodeURIComponent(q.url.split('?')[0]);if(f==='/')f='/index.html';
-  if(f==='/test.html'){r.writeHead(200,{'Content-Type':TYPES['.html']});return r.end(fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('let G;','let G;window.__g=()=>G;'))}
+  if(f==='/test.html'){r.writeHead(200,{'Content-Type':TYPES['.html']});return r.end(fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;'))}
   const p=path.join(ROOT,f);if(!p.startsWith(ROOT)||!fs.existsSync(p)){r.writeHead(404);return r.end()}
   r.writeHead(200,{'Content-Type':TYPES[path.extname(p)]||'application/octet-stream'});r.end(fs.readFileSync(p))});
   s.listen(0,'127.0.0.1',()=>res(s))})}
