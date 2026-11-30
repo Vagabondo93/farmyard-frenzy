@@ -2556,7 +2556,7 @@ function step(S,dt){
     if(u.def.milk){const M=u.def.milk;for(const a of live) if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')&&a.hp<a.maxHp&&dist(a,u)<M.r) a.hp=Math.min(a.maxHp,a.hp+M.heal*dt)}
     if(u.def.heal){const r=u.def.healR||90,amt=u.def.heal*(u.star===2?1.5:1)*dt;
       for(const a of live) if(a.alive&&a.side===u.side&&a!==u&&a.role!=='static'&&(u.def.healAll||a.def.tags.includes('Animale'))&&a.hp<a.maxHp&&dist(a,u)<r) a.hp=Math.min(a.maxHp,a.hp+amt)}
-    if(u.def.aura){for(const e of live) if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.underground&&dist(u,e)<u.def.aura.r) damage(e,u.def.aura.dps*dt,S,u)}
+    if(u.def.aura){for(const e of live) if(e.alive&&e.side!==u.side&&(e.role!=='static'||e.def.tags.includes('Animale'))&&!e.underground&&dist(u,e)<u.def.aura.r) damage(e,u.def.aura.dps*dt,S,u)}
     if(u.def.push){for(const e of live) if(e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.role!=='static'&&!e.def.unstoppable){const d=dist(u,e);
       // spinta a colpi: 0,6 s di spinta, poi 1,2 s in cui si può passare (così l'uovo resta raggiungibile)
       const PR=pushR(u)*(u.def.pushHuman?(e.def.tags.includes('Umano')?2:.6):1);if(d<PR)e.pushA=(e.pushA||0)+dt;if(e.pushA>1.8)e.pushA=0;
@@ -2581,7 +2581,7 @@ function step(S,dt){
     if(u.stT<=0){u.stT=k.every;const mine=S.clouds.filter(c=>c.owner===u.id);
       if(mine.length<k.max&&!mine.some(c=>Math.hypot(c.x-u.x,c.y-u.y)<k.r)){S.clouds.push({owner:u.id,side:u.side,x:u.x,y:u.y,r:k.r,dps:k.dps,t:k.t});fx(S,u.x,u.y-22,'che puzza!','#d8f0a0')}}}
   for(const c of S.clouds){c.t-=dt;if(c.t<=0)continue;const src=S.units.find(x=>x.id===c.owner)||{side:c.side,def:{n:'Puzzola'},star:1};
-    for(const e of live) if(e.alive&&e.side!==c.side&&!e.underground&&e.role!=='static'&&Math.hypot(e.x-c.x,e.y-c.y)<c.r) damage(e,c.dps*dt,S,src)}
+    for(const e of live) if(e.alive&&e.side!==c.side&&!e.underground&&(e.role!=='static'||e.def.tags.includes('Animale'))&&Math.hypot(e.x-c.x,e.y-c.y)<c.r) damage(e,c.dps*dt,S,src)}
   S.clouds=S.clouds.filter(c=>c.t>0);
   for(const u of live) if(u.alive) think(u,S,dt);
   for(const u of live) if(u.alive&&u.def.traps&&u.stun<=0){
