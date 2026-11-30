@@ -3488,7 +3488,7 @@ function startSite(db){if(SITESUB)return;SITESUB=1;startGlobal(db);
   try{db.collection('sitenews').orderBy('at','desc').limit(30).onSnapshot(s=>{SITENEWS=s.docs.map(d=>({id:d.id,...d.data(),manual:true})).filter(n=>n&&n.title&&n.date);renderNews();renderAdmin()},()=>{})}catch(e){}}
 // ---------- chat globale (home, stanze, ban e partita) e finestrella in basso a destra ----------
 let GCHAT=[],GUNREAD=0,RUNREAD=0,CDT='glob',GLAST=0,DOCKOPEN=(()=>{try{const v=localStorage.getItem('ff-dock');return v==null?innerWidth>900:v==='1'}catch(e){return false}})();
-const chatHtml=(ms,me)=>ms.map(m=>`<div class="m${(m.uid||m.by)===me?' me':''}" data-notr><b>${esc(m.nick)}</b>${esc(censor(m.text))}</div>`).join('');
+const chatHtml=(ms,me)=>ms.map(m=>`<div class="m${(m.uid||m.by)===me?' me':''}" data-notr><b>${esc(censor(m.nick))}</b>${esc(censor(m.text))}</div>`).join('');
 function fillLog(id,html,force){const el=$(id);if(!el)return;const bottom=el.scrollTop+el.clientHeight>=el.scrollHeight-20;el.innerHTML=html;if(bottom||force)el.scrollTop=el.scrollHeight}
 function globSeen(){if(document.hidden)return false;if(!G)return DOCKOPEN&&CDT==='glob';if(document.body.classList.contains('stabs'))return STAB==='glob';const p=$('gchatPanel');return p.offsetParent!==null&&(!LANDS.matches||p.classList.contains('open'))}
 // chat globale: in tempo reale, più una rilettura ogni 15 s nel caso l'aggiornamento automatico si perda
@@ -3560,6 +3560,10 @@ $('newsMore').onclick=()=>{NEWSALL=true;renderNews()};
 // filtro parolacce (it, en, es, fr): nelle chat le parole vengono sostituite da asterischi
 const BADRX=new RegExp(String.raw`(?<![\p{L}\p{N}])(?:cazz\p{L}*|minchi\p{L}*|stronz\p{L}*|vaffancul\p{L}*|fancul\p{L}*|vaffa|coglion\p{L}*|rompicoglion\p{L}*|puttan\p{L}*|troi[ae]|troiett\p{L}*|merd\p{L}*|bastard\p{L}*|fica|figa|fighe|zoccol\p{L}*|mignott\p{L}*|froci[oe]?|ricchion\p{L}*|negri|negracci\p{L}*|culo|culi|inculat\p{L}*|porc[oa] ?(?:dio|madonna|mado|zio)|dio ?(?:cane|porco|bestia|maiale)|madonna ?(?:puttana|troia|maiala)|pirla|sborr\p{L}*|segaiol\p{L}*|ritardat\p{L}*|mongoloid\p{L}*|cornut\p{L}*|bocchin\p{L}*|\p{L}*fuck\p{L}*|fck|fk|wtf|stfu|shit\p{L}*|bullshit|bitch\p{L}*|asshole\p{L}*|arsehole\p{L}*|dick(?:s|head|heads)?|cunt\p{L}*|puss(?:y|ies)|cocks?|cocksucker\p{L}*|whores?|sluts?|slutty|fags?|faggots?|retards?|retarded|nigg\p{L}*|wank\p{L}*|twats?|bollocks|dumbass|jackass|motherf\p{L}*|put[ao]s?|putada|hijo ?de ?puta|hijoputa|hdp|mierda\p{L}*|co[ñn]o|cabr[oó]n(?:es|a|as)?|gilipollas|pendej\p{L}*|jod(?:er|ido|ida|idos|an|e)|verga\p{L}*|ching\p{L}*|culer[oa]s?|maric[oó]n(?:es)?|maricas?|carajo|pollas?|zorras?|malparid\p{L}*|cojones|follar|mam[oó]n|merdes?|merdique|putain|putes?|connard\p{L}*|connasse\p{L}*|salope\p{L}*|salaud\p{L}*|encul\p{L}*|niqu\p{L}*|nique|bites?|couilles?|chier|bordel|p[ée]d[ée]s?|fdp|ntm|b[aâ]tard\p{L}*|enfoir[ée]\p{L}*|pouffiasse\p{L}*|branleu\p{L}*)(?![\p{L}\p{N}])`,'giu');
 const censor=t=>String(t??'').replace(BADRX,w=>w.replace(/[^\s]/g,'*'));
+// nickname: oltre alle parole intere, si cercano le radici anche dentro il nome (le parole spesso sono attaccate: "porcodio", "VolpeCazzo");
+// si ignorano maiuscole, spazi, _ e - e le cifre usate come lettere. Solo radici senza falsi positivi comuni.
+const BADNICK=['cazz','minchi','stronz','vaffancul','fancul','coglion','puttan','merd','zoccol','mignott','froci','ricchion','sborr','bocchin','porcodio','porcamadonna','porcozio','diocane','dioporco','diobestia','diomaiale','madonnaputtana','madonnatroia','fuck','fuk','shit','bitch','nigg','fagg','whore','slut','wank','motherf','asshole','dickhead','putan','hijoputa','hijodeputa','mierda','cabron','gilipoll','pendej','joder','maricon','malparid','cojon','putain','connard','connass','salope','salaud','encul','batard','pouffiasse','branleu','hitler','nazist'];
+const nickBad=n=>{const raw=String(n||'');if(censor(raw)!==raw)return true;const t=raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/0/g,'o').replace(/1/g,'i').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s').replace(/7/g,'t').replace(/[^a-z]/g,'');return BADNICK.some(w=>t.includes(w))};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 // Dentro claude.ai si usa il database della pagina; sul sito pubblico si usa Firebase (vedi firebase-config.js).
 let FBAUTH=null;
@@ -3620,6 +3624,7 @@ async function initOnline(){
 async function register(){
   const nick=$('nickIn').value.trim().replace(/\s+/g,' ');
   if(!/^[A-Za-z0-9_\- ]{3,16}$/.test(nick)){lobbyMsg('Il nickname deve avere da 3 a 16 caratteri: lettere, numeri, spazio, _ o -.');return}
+  if(nickBad(nick)){lobbyMsg('Questo nickname non è permesso: niente parolacce, bestemmie o insulti. Scegline un altro.');return}
   $('regBtn').disabled=true;lobbyMsg('');
   try{
     const key=nick.toLowerCase().replace(/ /g,'_'),ref=DB.doc('nicks/'+key);
@@ -3797,7 +3802,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(
 function lobbyChat(code){
   if(LOBBY&&LOBBY.chatUn)return;$('lobbyChatLog').innerHTML='<p class="empty">Scrivi qualcosa agli altri giocatori.</p>';
   const un=DB.collection(`rooms/${code}/chat`).onSnapshot(sn=>{const ms=sn.docs.map(d=>d.data()).filter(m=>m&&m.text).sort((a,b)=>a.at-b.at).slice(-60);if(!ms.length)return;
-    const el=$('lobbyChatLog');el.innerHTML=ms.map(m=>`<div class="m${m.by===UID?' me':''}" data-notr><b>${esc(m.nick)}</b>${esc(censor(m.text))}</div>`).join('');el.scrollTop=el.scrollHeight;
+    const el=$('lobbyChatLog');el.innerHTML=ms.map(m=>`<div class="m${m.by===UID?' me':''}" data-notr><b>${esc(censor(m.nick))}</b>${esc(censor(m.text))}</div>`).join('');el.scrollTop=el.scrollHeight;
     const last=ms[ms.length-1];if(lobbyChat.n&&last.by!==UID&&!(DOCKOPEN&&CDT==='room'))RUNREAD+=Math.max(0,ms.length-lobbyChat.n);lobbyChat.n=ms.length;
     fillLog('cdRLog',chatHtml(ms,UID),last.by===UID);showUnreadAll()},()=>{});lobbyChat.n=0;
   if(LOBBY)LOBBY.chatUn=un;
@@ -3913,7 +3918,7 @@ function startChat(code){
   const un=DB.collection(`rooms/${code}/chat`).onSnapshot(sn=>{
     const ms=sn.docs.map(d=>d.data()).filter(m=>m&&m.text).sort((a,b)=>a.at-b.at).slice(-60);if(!ms.length)return;
     const el=$('chatLog'),bottom=el.scrollTop+el.clientHeight>=el.scrollHeight-20;
-    el.innerHTML=ms.map(m=>`<div class="m${m.by===UID?' me':''}" data-notr><b>${esc(m.nick)}</b>${esc(censor(m.text))}</div>`).join('');
+    el.innerHTML=ms.map(m=>`<div class="m${m.by===UID?' me':''}" data-notr><b>${esc(censor(m.nick))}</b>${esc(censor(m.text))}</div>`).join('');
     const last=ms[ms.length-1];if(bottom||last.by===UID)el.scrollTop=el.scrollHeight;
     // messaggi non letti: si contano quelli degli altri arrivati mentre la chat non è in vista
     const seen=chatSeen();if(!seen){G.chatRead=ms.length}else if(last.by!==UID){G.chatUnread=(G.chatUnread||0)+Math.max(0,ms.length-(G.chatN||0))}G.chatN=ms.length;showUnread()},()=>{});
@@ -4127,6 +4132,7 @@ async function rename(){
   if(!PROFILE||!DB) return;
   const nick=$('renIn').value.trim().replace(/\s+/g,' ');
   if(!/^[A-Za-z0-9_\- ]{3,16}$/.test(nick)){lobbyMsg('Il nickname deve avere da 3 a 16 caratteri: lettere, numeri, spazio, _ o -.');return}
+  if(nickBad(nick)){lobbyMsg('Questo nickname non è permesso: niente parolacce, bestemmie o insulti. Scegline un altro.');return}
   const key=nick.toLowerCase().replace(/ /g,'_'),oldKey=(PROFILE.nickLower||PROFILE.nick.toLowerCase()).replace(/ /g,'_');
   if(nick===PROFILE.nick){$('renBox').classList.add('hidden');return}
   $('renSave').disabled=true;lobbyMsg('');
