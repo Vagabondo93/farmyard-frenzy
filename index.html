@@ -426,6 +426,18 @@ html body.stabs #sidePanel #logPanel>h3,html body.stabs #sidePanel #chatPanel>h3
 html body.stabs #sidePanel .log,html body.stabs #sidePanel .chatlog{flex:1 1 auto;max-height:none!important;overflow-y:auto;min-height:0}
 html body.stabs.st-chat #sidePanel #logPanel,html body.stabs.st-chat #sidePanel #gchatPanel,html body.stabs.st-log #sidePanel #chatPanel,html body.stabs.st-log #sidePanel #gchatPanel,html body.stabs.st-glob #sidePanel #chatPanel,html body.stabs.st-glob #sidePanel #logPanel{display:none!important}
 html body.stabs .sidetabs{display:flex;gap:6px;flex:none;order:0}
+/* telefono in orizzontale: linguette basse, scrivi e Invia sulla stessa riga, così resta spazio ai messaggi */
+@media (max-height:520px){
+html body.stabs .sidetabs{gap:4px!important}
+html body.stabs .sidetabs button{font-size:12px!important;padding:4px 6px!important;min-height:0!important;height:auto!important;line-height:1.15!important;flex:1 1 0!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:3px!important;white-space:nowrap!important}
+html body.stabs .sidetabs button img,html body.stabs .sidetabs button .qni{width:16px!important;height:16px!important;margin:0!important}
+html body.stabs #sidePanel #chatPanel,html body.stabs #sidePanel #gchatPanel,html body.stabs #sidePanel #logPanel{padding:6px 8px!important;gap:5px!important}
+html body.stabs #sidePanel .field-row{flex-wrap:nowrap!important;gap:4px!important;flex:none}
+html body.stabs #sidePanel .field-row input{min-width:0!important;width:auto!important;flex:1 1 auto!important;font-size:14px!important;padding:5px 10px!important;height:auto!important;min-height:0!important}
+html body.stabs #sidePanel .field-row .btn{flex:none!important;padding:5px 12px!important;font-size:13px!important;min-height:0!important;height:auto!important;width:auto!important}
+html body.stabs #sidePanel .chatlog{font-size:13px}
+html body.stabs:not(.fpbig) #sidePanel .popable{padding:5px 10px!important}html body.stabs:not(.fpbig) #sidePanel .popable>h3{font-size:14px!important;margin:0!important}
+}
 html body.fpbig #game .quicknav{left:200px!important;width:calc(var(--fieldw) - 184px)!important}
 .sidetabs button{flex:1;font:inherit;font-weight:800;font-size:15px;padding:8px;border-radius:12px;border:2px solid #3a240f;background:linear-gradient(180deg,#7a5230,#55381e);color:#fff3d6;cursor:pointer}
 .sidetabs button.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);border-color:#8a5d00;color:#3a2600}
@@ -531,6 +543,7 @@ body:has(#game:not(.hidden)) .sitebanner .sbx{width:22px;height:22px}
 .cochip .uimg{width:28px;height:28px}.cochip.ban{text-decoration:line-through;opacity:.75}.cochip.ban .uimg{filter:grayscale(1)}
 .qni{width:26px;height:26px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
 .rbox{width:100%;max-width:760px;max-height:100%;overflow:auto;background:var(--panel);border-radius:18px;padding:12px;display:grid;gap:10px}
+.rbox:has(>.rx){padding-top:50px}.rtitle{position:absolute;left:16px;top:12px;margin:0;font-family:var(--f-display);font-size:20px;font-weight:400}
 .rcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rcols section{background:var(--chip);border-radius:14px;padding:8px}
 .rcols h3{margin:0 0 6px;font-size:16px}.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
 .rgrid .shopic{border:0;background:none;font:inherit;color:inherit;--rs:64px}.rgrid .si-name{font-size:11.5px}
@@ -1020,7 +1033,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   </div>
   <div class="modal hidden" id="rosterModal" role="dialog" aria-modal="true" aria-label="Campo e panchina">
     <div class="rbox">
-      <button class="popx rx" data-ract="close" aria-label="Chiudi">✕</button>
+      <button class="popx rx" data-ract="close" aria-label="Chiudi">✕</button><h2 class="rtitle">Riserva</h2>
       <div class="rcols">
         <section><h3><img class="rhic" src="icons/nav/campo.webp" alt=""> In campo <small id="rFieldN"></small></h3><div class="rgrid" id="rField"></div></section>
         <section><h3><img class="rhic" src="icons/nav/panchina.webp" alt=""> Panchina <small id="rBenchN"></small></h3><div class="rgrid" id="rBench"></div></section>
