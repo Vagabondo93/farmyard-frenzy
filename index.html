@@ -3028,6 +3028,8 @@ function statMax(star,key){if(!STATMAX[star]){const m={};for(const k in UNITS){i
 function statVal(s,k){return k==='rng'&&s.atk&&!s.ranged?'mischia':(s[k]||'—')}
 function statChips(type,star){const s=statsOf(type,star);return `<span class="stats">${STATDEF.map(([k,i,l])=>`<span class="sc" title="${l}"><i aria-hidden="true">${i}</i><span class="sr">${l} </span>${statVal(s,k)}</span>`).join('')}</span>`}
 // Ruoli: Difensore = il tuo uovo, Controllo = una zona del campo, Supporto = i compagni (cure, velocità, esche e contro-esche)
+// rarità: quanto spesso un personaggio esce nel market (i Rari solo dal round 3); non dice quanto è forte
+const RARITY={1:'Comune',2:'Non comune',3:'Rara'};
 const ROLES={thief:{n:'Ladro',d:"Ruba l'uovo"},def:{n:'Difensore',d:"Resta vicino al tuo uovo e ferma chi lo vuole rubare"},atk:{n:'Attaccante',d:'Caccia le unità nemiche'},sup:{n:'Supporto',d:'Aiuta i compagni: cure, velocità ed esche'},ctl:{n:'Controllo',d:'Tiene una zona del campo: ostacoli, aree e trappole'}};
 const ROLEOF={capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
   cacciatore:'atk',assassino:'atk',spazzino:'sup',mais:'sup',spaventa:'sup',coltivatore:'sup',benefattore:'sup'};
@@ -3037,7 +3039,7 @@ function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
   return `<article class="tcg r-${r} s${star}${o.compact?' compact':''}${o.dense?' dense':''}">
     <header><span class="tname">${d.n}</span><span class="tcost${o.cost!=null&&o.cost!==(d.cost??COST[d.t])?' up':''}" title="Costo">${o.cost??d.cost??COST[d.t]}</span></header>
     <div class="tart"><span class="temo" aria-hidden="true">${IC(d)}</span><span class="tstars">${'★'.repeat(star)}</span>${abilRow(k)}</div>
-    <div class="ttags"><span class="trole">${ROLES[r].n}</span>${d.fogOnly?'<span class="trole fogb">🌫️ Solo Nebbia</span>':''}${d.classicOnly?'<span class="trole fogb">Solo Classica</span>':''} ${d.tags.filter(t=>t!=='Piccolo'&&t!==roleTag).join(' · ')} · Liv. ${d.t}${(d.minRound||1)>1?` · dal round ${d.minRound}`:''}</div>
+    <div class="ttags"><span class="trole">${ROLES[r].n}</span>${d.fogOnly?'<span class="trole fogb">🌫️ Solo Nebbia</span>':''}${d.classicOnly?'<span class="trole fogb">Solo Classica</span>':''} ${d.tags.filter(t=>t!=='Piccolo'&&t!==roleTag).join(' · ')} · ${RARITY[d.t]}${(d.minRound||1)>1?` · dal round ${d.minRound}`:''}</div>
     <div class="tstats">${STATDEF.map(([key,i,l])=>{const v=statVal(s,key),w=v==='mischia'?6:v==='—'?0:Math.max(4,Math.min(100,v/statMax(star,key)*100));
       return `<div class="trow" title="${l}: ${v}"><span><i aria-hidden="true">${i}</i><span class="tl"> ${l}</span></span><span class="tbar"><b style="width:${w}%"></b></span><span class="tv">${v}</span></div>`}).join('')}</div>
     ${o.compact?'':`<p class="ttext">${d.d}</p>
