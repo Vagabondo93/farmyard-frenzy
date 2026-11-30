@@ -913,6 +913,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Solo i personaggi Comuni (senza la Capretta), con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "Seulement les personnages Communs (sans le Chevreau), avec des conseils au marché sur chacun : comment l'utiliser, avec qui il va bien et qui le bat.",
 "Tutti i personaggi, senza consigli. La partita rapida usa sempre tutti i personaggi.": "Tous les personnages, sans conseils. La partie rapide utilise toujours tous les personnages.",
 "Personaggi Comuni e Non comuni, con i consigli nel market.": "Personnages Communs et Peu communs, avec les conseils au marché.",
 "I personaggi Comuni (senza la Capretta) più Lupo e Cacciatrice, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "Les personnages Communs (sans le Chevreau) plus le Loup et la Chasseuse, avec des conseils au marché sur chacun : comment l'utiliser, avec qui il va bien et qui le bat.",

@@ -913,6 +913,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Solo i personaggi Comuni (senza la Capretta), con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "Solo los personajes Comunes (sin la Cabrita), con consejos en el mercado sobre cada personaje: cómo se usa, con quién combina y quién lo vence.",
 "Tutti i personaggi, senza consigli. La partita rapida usa sempre tutti i personaggi.": "Todos los personajes, sin consejos. La partida rápida usa siempre todos los personajes.",
 "Personaggi Comuni e Non comuni, con i consigli nel market.": "Personajes Comunes y Poco comunes, con consejos en el mercado.",
 "I personaggi Comuni (senza la Capretta) più Lupo e Cacciatrice, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "Los personajes Comunes (sin la Cabrita) más el Lobo y la Cazadora, con consejos en el mercado sobre cada personaje: cómo se usa, con quién combina y quién lo vence.",
