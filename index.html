@@ -3486,16 +3486,22 @@ let GCHAT=[],GUNREAD=0,RUNREAD=0,CDT='glob',GLAST=0,DOCKOPEN=(()=>{try{const v=l
 const chatHtml=(ms,me)=>ms.map(m=>`<div class="m${(m.uid||m.by)===me?' me':''}" data-notr><b>${esc(m.nick)}</b>${esc(censor(m.text))}</div>`).join('');
 function fillLog(id,html,force){const el=$(id);if(!el)return;const bottom=el.scrollTop+el.clientHeight>=el.scrollHeight-20;el.innerHTML=html;if(bottom||force)el.scrollTop=el.scrollHeight}
 function globSeen(){if(document.hidden)return false;if(!G)return DOCKOPEN&&CDT==='glob';if(document.body.classList.contains('stabs'))return STAB==='glob';const p=$('gchatPanel');return p.offsetParent!==null&&(!LANDS.matches||p.classList.contains('open'))}
+// chat globale: in tempo reale, più una rilettura ogni 15 s nel caso l'aggiornamento automatico si perda
 function startGlobal(db){if(startGlobal.on)return;startGlobal.on=1;
-  try{db.collection('globalchat').orderBy('at','desc').limit(50).onSnapshot(sn=>{
+  const q=()=>db.collection('globalchat').orderBy('at','desc').limit(50);
+  const sig=sn=>sn.docs.map(d=>d.id).join(',');
+  const onSn=sn=>{if(sig(sn)===startGlobal.sig)return;startGlobal.sig=sig(sn);
     const ms=sn.docs.map(d=>d.data()).filter(m=>m&&m.text&&m.nick).sort((a,b)=>a.at-b.at),last=ms[ms.length-1];
     if(GCHAT.length&&!globSeen())GUNREAD+=ms.filter(m=>m.at>GLAST&&m.uid!==UID).length;
     GLAST=last?last.at:0;GCHAT=ms;const h=ms.length?chatHtml(ms,UID):'<p class="empty">Nessun messaggio: scrivi tu il primo!</p>',mine=last&&last.uid===UID;
-    fillLog('gLog',h,mine);fillLog('cdGLog',h,mine);showUnreadAll()},()=>{})}catch(e){}}
+    fillLog('gLog',h,mine);fillLog('cdGLog',h,mine);showUnreadAll()};
+  try{q().onSnapshot(onSn,()=>{})}catch(e){}
+  startGlobal.refresh=()=>{try{q().get().then(onSn,()=>{})}catch(e){}};
+  setInterval(()=>{if(!document.hidden)startGlobal.refresh()},15000)}
 async function sendGlobal(inp){const t=$(inp).value.trim().slice(0,200);if(!t)return;
   if(!DB||!UID||!PROFILE){toast('Per scrivere in chat serve un profilo: scegli un nickname.');return}
   if(Date.now()-(sendGlobal.t||0)<2000){toast('Aspetta un attimo prima del prossimo messaggio.');return}sendGlobal.t=Date.now();$(inp).value='';
-  try{await DB.doc(`globalchat/${Date.now()}_${UID}`).set({uid:UID,nick:PROFILE.nick,text:t,at:Date.now()})}catch(e){toast('Messaggio non inviato.')}}
+  try{await DB.doc(`globalchat/${Date.now()}_${UID}`).set({uid:UID,nick:PROFILE.nick,text:t,at:Date.now()});if(startGlobal.refresh)startGlobal.refresh()}catch(e){toast('Messaggio non inviato.')}}
 function showUnreadAll(){if(globSeen())GUNREAD=0;if(!G&&DOCKOPEN&&CDT==='room')RUNREAD=0;
   const g=GUNREAD?String(GUNREAD):'';$('stGlobN').textContent=g;$('cdN').textContent=(GUNREAD+RUNREAD)?String(GUNREAD+RUNREAD):'';$('cdRN').textContent=RUNREAD?String(RUNREAD):'';try{showUnread()}catch(e){}}
 function renderDock(){const room=!!(LOBBY&&LOBBY.chatUn);if(!room&&CDT==='room')CDT='glob';$('cdRoomTab').classList.toggle('hidden',!room);
