@@ -84,7 +84,8 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .dslots{display:flex;gap:10px;flex-wrap:wrap}.dgrp{display:flex;gap:4px}
 .dsl{width:42px;height:42px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;position:relative;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .dsl.ban.full{border:2px solid #c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}.dsl.ban.full .uimg{filter:grayscale(1);opacity:.6}
-.dsl.ban.full::after{content:'';position:absolute;inset:4px;background:linear-gradient(45deg,transparent 46%,#c0392b 46% 54%,transparent 54%)}
+.dsl.ban.full::after{content:'';position:absolute;inset:3px;background:url(icons/card/ban.webp) center/contain no-repeat;opacity:.85}
+.dsl.pick.full::after{content:'';position:absolute;right:-8px;top:-8px;width:22px;height:22px;background:url(icons/card/scelta.webp) center/contain no-repeat}
 .dsl.pick{border-color:#f2c230;border-radius:50%}.dsl.pick.full{border:3px solid #f2c230;background:color-mix(in srgb,#f2c230 18%,transparent)}
 .dsl .uimg,.dsl .bic{width:34px;height:34px;object-fit:contain;font-size:26px;line-height:34px}
 .dsl.next{border-style:solid;border-color:var(--gold);animation:dpulse 1s ease-in-out infinite}
@@ -116,7 +117,8 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .banpool .pchip.r-thief{border-bottom-color:var(--rthief)}.banpool .pchip.r-def{border-bottom-color:var(--rdef)}.banpool .pchip.r-atk{border-bottom-color:var(--ratk)}.banpool .pchip.r-ctl{border-bottom-color:var(--rctl,#8a6a1f)}
 .banpool .pchip .uimg,.banpool .pchip .bic{width:58px;height:58px;font-size:44px;line-height:58px;object-fit:contain}
 .banpool .pchip[aria-disabled="true"]{cursor:default}.banpool .pchip:not([aria-disabled="true"]):hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.18)}
-.banpool .pchip.banned{opacity:.4}.banpool .pchip.banned::after{content:'✕';position:absolute;top:2px;right:6px;font-size:22px;font-weight:900;color:#c0392b}
+.banpool .pchip.banned{opacity:.4}.banpool .pchip.banned::after{content:'';position:absolute;inset:6px 10px 22px;background:url(icons/card/ban.webp) center/contain no-repeat;opacity:.85}
+.banpool .pchip.picked::after{content:'';position:absolute;top:2px;right:4px;width:24px;height:24px;background:url(icons/card/scelta.webp) center/contain no-repeat}
 .banpool .pchip.banned .uimg{filter:grayscale(1)}
 #banTipBox{position:fixed;z-index:80;width:300px;pointer-events:none}
 .banpool .pchip.picked{outline:2px solid #f2c230}.banpool .banhd{grid-column:1/-1;margin:6px 0 0;font-weight:800;font-size:13px;color:var(--muted)}
@@ -195,6 +197,9 @@ canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:non
 .shopbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .shopbar .l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .goldbig{display:inline-flex;align-items:center;gap:6px}.goldbig b{font-size:1.15em}
+.bi{width:1.25em;height:1.25em;object-fit:contain;vertical-align:-.25em;flex:0 0 auto}
+#lockBtn,#rerollBtn{display:inline-flex;align-items:center;gap:6px}
+.corow h3 .bi,.dleg .bi{width:18px;height:18px}
 .gcoin{width:1.1em;height:1.1em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#f4c430 60%,#c99a12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 0 0 2px #8a6200}
 .gcost{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#f4c430 60%,#c99a12);color:#5a3d00;font-weight:900;font-size:.85em;margin-left:2px}
 #lockBtn.on{background:#f2c230;color:#3b2a00;border-color:#c99a12}
@@ -204,6 +209,7 @@ html body.fpbig #shopPanel .shopbar h3{font-size:28px}
 html body.fpbig #shopPanel .shopbar .l{gap:12px}
 html body.fpbig #shopPanel .shopbar .goldbig{font-size:22px;padding:8px 18px}
 html body.fpbig #shopPanel .shopbar .btn{font-size:19px;padding:10px 20px;border-radius:14px}
+html body.fpbig #shopPanel .shopbar .bi{width:1.6em;height:1.6em;margin:-6px 0}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
 .card{position:relative;text-align:left;border:1px solid var(--line);border-top:5px solid var(--t1);background:var(--panel);border-radius:14px;padding:10px 12px 12px;
   display:flex;flex-direction:column;gap:4px;min-width:0;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
@@ -753,7 +759,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <span class="goal" id="goalTxt">primo a 3 prese</span>
     </div>
     <div class="meta">
-      <span class="pill gold hidden" id="topGold">Oro 0</span>
+      <span class="pill gold goldbig hidden" id="topGold"><img class="bi" src="icons/card/oro.webp" alt=""><b id="topGoldN">0</b></span>
       <span class="pill hidden" id="roundPill">Round 1</span>
       <span class="pill hidden" id="phasePill">Market</span>
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
@@ -1072,9 +1078,9 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     <div class="shopbar">
       <h3 style="margin:0">Market</h3>
       <div class="l">
-        <span class="pill gold goldbig" id="goldPill" aria-label="Oro"><span class="gcoin" aria-hidden="true"></span><b id="goldN">4</b><span class="gl">oro</span></span>
-        <button class="btn" id="lockBtn" title="Tieni queste carte per il prossimo market: si riempiono solo gli spazi vuoti.">🔒 Blocca</button>
-        <button class="btn" id="rerollBtn" title="Cambia le 5 carte del market"><span aria-hidden="true">🔄</span> Rimescola <span class="gcost">1</span></button>
+        <span class="pill gold goldbig" id="goldPill" aria-label="Oro"><img class="bi" src="icons/card/oro.webp" alt=""><b id="goldN">4</b><span class="gl">oro</span></span>
+        <button class="btn" id="lockBtn" title="Tieni queste carte per il prossimo market: si riempiono solo gli spazi vuoti."><img class="bi" src="icons/card/blocca.webp" alt=""><span>Blocca</span></button>
+        <button class="btn" id="rerollBtn" title="Cambia le 5 carte del market"><img class="bi" src="icons/card/rimescola.webp" alt=""> Rimescola <span class="gcost">1</span></button>
       </div>
     </div>
     <div class="cards" id="shop"></div>
@@ -1819,8 +1825,8 @@ function newMatch(o={}){
 
 // conto alla rovescia di 5 s prima della partita; se ci sono stati ban e scelte, li riassume
 function startCountdown(){if(window.FF_NOCOUNT)return;const ov=$('countOv'),chip=(k,c)=>UNITS[k]?`<span class="cochip ${c}">${IC(UNITS[k])}${UNITS[k].n}</span>`:'';
-  let h='';if(G.bans&&G.bans.length)h+=`<div class="corow"><h3>🚫 Bannati</h3><div class="cochips">${G.bans.map(k=>chip(k,'ban')).join('')}</div></div>`;
-  if(G.picks&&G.picks.length)h+=`<div class="corow"><h3>📌 Scelti: di sicuro in partita</h3><div class="cochips">${G.picks.map(k=>chip(k,'pick')).join('')}</div></div>`;
+  let h='';if(G.bans&&G.bans.length)h+=`<div class="corow"><h3><img class="bi" src="icons/card/ban.webp" alt=""> Bannati</h3><div class="cochips">${G.bans.map(k=>chip(k,'ban')).join('')}</div></div>`;
+  if(G.picks&&G.picks.length)h+=`<div class="corow"><h3><img class="bi" src="icons/card/scelta.webp" alt=""> Scelti: di sicuro in partita</h3><div class="cochips">${G.picks.map(k=>chip(k,'pick')).join('')}</div></div>`;
   const pool=(G.pool||[]).filter(k=>UNITS[k]&&!UNITS[k].hidden);
   if(pool.length){const rc={thief:'var(--rthief)',def:'var(--rdef)',atk:'var(--ratk)',sup:'var(--rsup)',ctl:'var(--rctl)'},ord=['thief','def','atk','ctl','sup'];
     h+=`<div class="corow"><h3>🧺 Personaggi in questa partita</h3><div class="copool" style="--cols:${Math.ceil(pool.length/2)}">${[...pool].sort((a,b)=>ord.indexOf(roleOf(a))-ord.indexOf(roleOf(b))).map(k=>`<img class="uimg${(G.picks||[]).includes(k)?' pk':''}" src="${UNITS[k].img}" alt="${UNITS[k].n}" title="${UNITS[k].n}" style="--rc:${rc[roleOf(k)]||'transparent'}">`).join('')}</div></div>`}
@@ -3023,11 +3029,11 @@ function renderAll0(){
       (R.opp==='ghost'?`<li><span class="pos">·</span><span>${esc(R.ghost.name)} ⚔️</span><span class="wl">bot extra</span><b></b></li>`:'');}
   renderTop();
   const p=ME(),shop=G.phase==='shop';
-  $('goldN').textContent=p.gold;$('topGold').textContent=`Oro ${p.gold}`;
+  $('goldN').textContent=p.gold;$('topGoldN').textContent=p.gold;
   $('readyBtn').classList.toggle('hidden',!shop);document.body.classList.toggle('inbattle',!shop);if(!shop)setPop(null);
   $('speedBox').classList.toggle('hidden',shop||isMP());
   $('rerollBtn').disabled=!shop||p.gold<REROLL;
-  $('lockBtn').disabled=!shop;$('lockBtn').textContent=p.locked?'🔓 Sblocca':'🔒 Blocca';$('lockBtn').classList.toggle('on',!!p.locked);
+  $('lockBtn').disabled=!shop;$('lockBtn').innerHTML=p.locked?'<img class="bi" src="icons/card/sblocca.webp" alt=""><span>Sblocca</span>':'<img class="bi" src="icons/card/blocca.webp" alt=""><span>Blocca</span>';$('lockBtn').classList.toggle('on',!!p.locked);
   $('shopPanel').style.opacity=shop?1:.55;
   cv.classList.toggle('drag',shop);
   const selU=p.board.find(b=>b.uid===G.sel);
@@ -3645,7 +3651,7 @@ function draftHead(sides,order,nBan,bans,left){
   const total=order.length,step=Math.min(n+1,total),bstep=Math.min(n+1,nBan);
   const mid=`<div class="dmid"><span class="dphase">${done?'Fatto':picking?`Scelta ${step-nBan}/${total-nBan}`:`Ban ${bstep}/${nBan}`}</span><b class="dturn${tn&&tn.me?' me':''}">${done?'Si parte!':tn?(tn.me?(picking?'Tocca a te: scegli':'Tocca a te: banna'):`Tocca a ${esc(tn.name)}`):''}</b>
     <span class="dtime">${done?'':left}</span><span class="dbar"><i style="width:${done?0:Math.max(0,Math.min(100,left/(BAN_MS/1000)*100))}%"></i></span>
-    <span class="dleg"><i class="b"></i>bannato <i class="p"></i>scelto: di sicuro in partita</span></div>`;
+    <span class="dleg"><img class="bi" src="icons/card/ban.webp" alt="">bannato <img class="bi" src="icons/card/scelta.webp" alt="">scelto: di sicuro in partita</span></div>`;
   if(sides.length===2){const me=sides.find(x=>x.me)||sides[0],op=sides.find(x=>x!==me);return side(me,false)+mid+side(op,true)}
   return mid+`<div class="dmany">${sides.map(x=>side(x,false)).join('')}</div>`}
 // filtri della griglia: ruolo e ricerca, uguali per tutte le fasi di ban
