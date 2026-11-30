@@ -161,6 +161,8 @@ canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:non
 .umh{display:flex;align-items:center;gap:8px}.umh .uimg{width:34px;height:34px}.umh .st{color:#d4a017;font-size:13px}.umh .pill{margin-left:auto}
 .umx{border:0;background:var(--chip);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--ink)}
 .umsub{margin:0;font-size:12.5px;color:var(--muted)}.umsub .oimg{width:18px;height:18px}
+.ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
+.umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .umgrid button{display:grid;justify-items:center;align-content:start;gap:3px;padding:6px 2px;border-radius:10px;border:1.5px solid var(--line);background:var(--chip);color:var(--ink);font:inherit;font-size:10.5px;font-weight:700;line-height:1.1;cursor:pointer;min-height:62px}
 .umgrid button .oimg{width:30px;height:30px}.umgrid button.on{border-color:#e0a91c;background:color-mix(in srgb,#f2c230 22%,var(--chip))}.umgrid button.cur{outline:2px solid var(--good);outline-offset:-2px}
@@ -1771,6 +1773,10 @@ document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.c
   advTip.classList.remove('hidden');const r=c.getBoundingClientRect(),w=advTip.offsetWidth,h=advTip.offsetHeight;
   let x=r.right+10;if(x+w>innerWidth-8)x=r.left-w-10;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left));
   advTip.style.left=x+'px';advTip.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px'});
+// ordini divisi in gruppi: dove va (zona), chi attacca (bersaglio), il resto
+const ORDG=[['zona','📍 Zona',['guardia','centro','assalto','scorta','fianco','ritirata']],['bers','🎯 Bersaglio',['mirinoL','mirinoU','mirinoA','mirinoT','mirinoV','mirinoO','mirinoS','deboli']],['altro','✨ Altro',['attesa','scatto','corazza','mimetica']]];
+function ordGrouped(keys,item){const done=new Set();let h='';for(const [g,l,ks] of ORDG){const sel=ks.filter(k=>keys.includes(k)&&ORDERS[k]);if(!sel.length)continue;sel.forEach(k=>done.add(k));h+=`<p class="ogh og-${g}">${l}</p>`+sel.map(item).join('')}
+  const rest=keys.filter(k=>!done.has(k)&&ORDERS[k]);if(rest.length)h+=`<p class="ogh og-altro">✨ Altro</p>`+rest.map(item).join('');return h}
 const abilRow=k=>(ABIL[k]||[]).length?`<span class="tabil">${ABIL[k].map(a=>`<img src="icons/st/${a}.webp" alt="${STN[a]}" title="${STN[a]}">`).join('')}</span>`:'';
 // personaggi animati (cartella icons/anim/): striscia orizzontale di n fotogrammi, il personaggio guarda a destra.
 // stride = pixel percorsi per fotogramma; h = altezza in campo. Chi non è qui usa l'icona nel tondino.
@@ -1862,8 +1868,8 @@ function newMatch(o={}){
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
-  // statistiche anonime delle scelte (sezione Meta della home); il tutorial non conta
-  G.tel=G.tutorial?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{}};G.players[G.me].isMe=true;
+  // statistiche anonime delle scelte (sezione Meta della home); il tutorial e i livelli Principiante e Intermedio non contano
+  G.tel=G.tutorial||G.lvl<3?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{}};G.players[G.me].isMe=true;
   $('log').innerHTML='<div class="empty">Gli eventi della battaglia appariranno qui.</div>';
   showGame(true);startShop();
   if(!G.tutorial)startCountdown();
@@ -3094,9 +3100,9 @@ function renderAll0(){
       <span class="si-ring">${d.img?IC(d):`<span class="si-emo">${d.i}</span>`}</span><span class="si-cost${c!==(d.cost??COST[d.t])?' up':''}">${c}</span>
       ${two?'<span class="si-st">★★</span>':n?`<span class="si-have" title="Copie che hai già">${n}/3</span>`:''}<span class="si-name">${d.n}</span></div>`}).join('');
   $('ordHint').textContent=selU?`Ordine per ${UNITS[selU.type].n}${selU.order?` (ora: ${ORDERS[selU.order].n})`:''}: tocca un ordine per comprarlo.`:'Tocca prima una tua unità, poi l\'ordine che vuoi darle. Ogni unità tiene un ordine alla volta. Sul campo puoi anche cliccarla (o tenerla premuta da telefono) per il menu rapido.';
-  $('orders').innerHTML=Object.entries(ORDERS).filter(([k])=>!selU||ordOK(selU.type,k)).map(([k,d])=>`<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
+  $('orders').innerHTML=ordGrouped(Object.keys(ORDERS).filter(k=>!selU||ordOK(selU.type,k)),k=>{const d=ORDERS[k];return `<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
       <span class="cost">${ORDER_COST}</span><span class="ic">${OIC(d)}</span>
-      <span class="nm">${d.n}</span><span class="ds">${d.d}</span></button>`).join('');
+      <span class="nm">${d.n}</span><span class="ds">${d.d}</span></button>`});
   const field=p.board.filter(b=>!b.bench),bench=p.board.filter(b=>b.bench);
   $('boardCount').textContent=`${field.length}/${MAXB} · tocca un'unità per darle un ordine`;
   $('benchCount').textContent=`${bench.length}/${MAXBENCH} · non scende in campo, ma conta per le copie ★★`;
@@ -3193,7 +3199,7 @@ function renderLib(){for(const b of document.querySelectorAll('[data-lt]'))b.cla
   $('libBody').innerHTML=q+(LIBT==='pg'?`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
     <p class="empty" style="margin:8px 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
     <div class="tcggrid">${ks.map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
-   :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${Object.values(ORDERS).map(o=>`<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`).join('')}</div>`
+   :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${ordGrouped(Object.keys(ORDERS),k=>{const o=ORDERS[k];return `<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`})}</div>`
    :`<div class="libmod">${MODES.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>`);
   const inp=$('libQ');if(inp){inp.value=LIBQ;inp.oninput=()=>{LIBQ=inp.value;libFilter()};libFilter()}}
 // ricerca in libreria: tutte le parole devono comparire nella carta (testo a schermo, quindi anche tradotto, più i nomi delle icone)
@@ -3283,7 +3289,7 @@ function renderUnitMenu(){const el=$('unitMenu');
   const d=UNITS[b.type],o=UMO&&ORDERS[UMO];
   el.innerHTML=`<div class="umh">${IC(d)}<b>${d.n}</b><span class="st">${'★'.repeat(b.star)}</span><span class="pill gold">Oro ${p.gold}</span><button class="umx" data-umclose aria-label="Chiudi">✕</button></div>
     <p class="umsub">${b.order?`Ordine attuale: ${OIC(ORDERS[b.order])} ${ORDERS[b.order].n}`:'Nessun ordine'} · ogni ordine costa ${ORDER_COST} oro</p>
-    ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${Object.entries(ORDERS).filter(([k])=>ordOK(b.type,k)).map(([k,x])=>`<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`).join('')}</div>
+    ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${ordGrouped(Object.keys(ORDERS).filter(k=>ordOK(b.type,k)),k=>{const x=ORDERS[k];return `<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`})}</div>
     <p class="umdesc${d.noOrders?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
       <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}"><img class="rhic" style="width:22px;height:22px" src="icons/nav/panchina.webp" alt=""> In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
