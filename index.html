@@ -309,10 +309,14 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 @media (prefers-reduced-motion:reduce){.tcg.s3 .tart::before{animation:none}}
 .tstars{position:absolute;right:8px;bottom:6px;color:#ffd54a;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:1px}
 .tabil{position:absolute;left:6px;bottom:6px;display:flex;gap:3px;z-index:1}
-/* in alto sull'immagine: a sinistra la rarità, a destra modalità e round di uscita */
-.trar,.tmode>span{font-size:10.5px;font-weight:800;line-height:1.5;border-radius:999px;padding:0 7px;background:rgba(255,255,255,.88);color:#3b4230;box-shadow:0 1px 2px rgba(0,0,0,.25)}
-.trar{position:absolute;left:6px;top:6px;z-index:1}.trar.r2{background:#dff3d0;color:#2f6a12}.trar.r3{background:#ffe58a;color:#6a4a00}
-.tmode{position:absolute;right:6px;top:6px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;z-index:1}.tmode>.fogb{color:#fff}
+/* in alto sull'immagine: a sinistra la rarità, a destra modalità e round di uscita (icone: il nome compare al passaggio) */
+.trar{position:absolute;left:5px;top:5px;z-index:1}.tmode{position:absolute;right:5px;top:5px;display:flex;gap:3px;z-index:1}
+.trar img,.tmode img{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
+.libq{display:flex;align-items:center;gap:10px;margin:10px 0}.libq input{flex:1;font:inherit;font-size:16px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card,#fff);color:inherit}.libq span{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
+.tnew{align-self:center;font-size:10px;font-weight:800;background:#d23f2d;color:#fff;border-radius:99px;padding:1px 7px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.trar img[src$="rar3.webp"]{transform:scale(1.35)}
+.tround{position:relative;display:block}.tround b{position:absolute;right:-3px;bottom:-3px;min-width:15px;height:15px;border-radius:99px;background:#3b2a14;color:#fff;font-size:10px;line-height:15px;text-align:center;padding:0 3px}
+.cmbox .trar img,.cmbox .tmode img{width:32px;height:32px}.tcg.compact .trar img,.tcg.compact .tmode img{width:22px;height:22px}
 .tabil img{width:26px;height:26px;padding:2px;border-radius:50%;background:rgba(255,255,255,.82);box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .cmbox .tabil img{width:32px;height:32px}.tcg.compact .tabil img{width:22px;height:22px}
 .ttags{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
@@ -1496,97 +1500,97 @@ arnia:`${SH(32,61,20,2.5)}
 const IC=d=>d.img?`<img class="uimg" src="${d.img}" alt="">`:d.i;
 const UNITS={
  tacchino:{n:'Tacchino',i:'🦃',t:1,tags:['Animale','Guardiano'],hp:46,dmg:4,spd:42,rng:18,cd:1,role:'guard',guardR:80,taunt:70,block:true,blockMul:.55,
-   d:"Scudo vivente vicino all'uovo: attira gli attacchi entro 70 e rallenta molto i ladri che gli passano accanto (non la Faina).",beats:'Ladro, Talpa scoperta',loses:'Cacciatrice, Faina, Mais'},
+   d:"Provocazione 70: i nemici vicini attaccano lui. Ostacolo: i ladri che gli passano accanto rallentano molto (non la Faina).",beats:'Ladro, Talpa scoperta',loses:'Cacciatrice, Faina, Mais'},
  faina:{n:'Faina',i:'🦡',t:1,tags:['Animale','Ladro','Piccolo'],hp:32,dmg:0,spd:100,carry:.6,carry2:.7,role:'thief',dodge:.3,agile:true,
-   d:"Velocissima all'andata, ma con l'uovo in bocca rallenta. Schiva il 30% dei colpi corpo a corpo e scavalca il Tacchino.",beats:'Tacchino, Bracconiere',loses:'Cane, Cacciatrice'},
+   d:"Velocità molto alta. Schivata 30% (corpo a corpo). Salta il Tacchino. Con l'uovo: −40% velocità (−30% a ★★).",beats:'Tacchino, Bracconiere',loses:'Cane, Cacciatrice'},
  cane:{n:'Cane',i:'🐕',t:2,cost:4,tags:['Animale','Guardiano'],hp:38,dmg:6,spd:74,rng:18,cd:.9,role:'guard',guardR:140,prio:{Ladro:4},bonus:{Ladro:1.5},carry:.7,sniff:60,
-   d:"Difende un'area ampia e insegue i ladri facendo doppio danno. Non vede i ladri invisibili né la talpa sottoterra. Se restate senza ladri e hai una Cacciatrice, diventa cane da riporto e va a prendere l'uovo.",beats:'Faina, ladri visibili',loses:'Cacciatrice, Mais, Ladro invisibile'},
+   d:"Guardia 140: insegue i ladri con danno ×2. Non vede invisibili e scavatori. Riporto: se restate senza ladri e hai una Cacciatrice, va lui a prendere l'uovo.",beats:'Faina, ladri visibili',loses:'Cacciatrice, Mais, Ladro invisibile'},
  spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:230,dmg:0,spd:0,role:'static',lure:180,lureTag:'Umano',lureNoOrder:false,slowFly:150,
-   d:'Piazzalo dove vuoi, anche in campo nemico. Rallenta del 50% chi vola entro 180. Gli Umani nemici lo attaccano anche se hanno un ordine, e il Ladro si spaventa e perde 2,5 s, anche se è invisibile. Se viene distrutto perde una stella; senza stelle in più va perso.',beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
+   d:"Esca 180 (Umani), anche con un ordine. Rallenta del 50% i Volanti entro 180. Paura: il Ladro che passa vicino perde 2,5 s, anche invisibile. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
  mais:{n:'Mais',i:'🌽',t:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:200,lureTag:'Animale',
-   d:'Piazzalo dove vuoi, anche in campo nemico. Gli Animali nemici entro 180 lo attaccano, e Faina e Gazza si fermano 2,5 s a mangiarlo. Se viene distrutto perde una stella; senza stelle in più va perso.',beats:'Tacchino, Cane, Corvo',loses:'Umani'},
+   d:"Esca 200 (Animali). Faina e Gazza si fermano 2,5 s a mangiarlo. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Tacchino, Cane, Corvo',loses:'Umani'},
  gallico:{n:'Galli-co',i:'🐓',t:3,cost:5,tags:['Animale','Guardiano'],hp:84,dmg:5,spd:50,rng:18,cd:.9,role:'guard',guardR:100,taunt:78,block:true,blockAll:true,blockMul:.6,stunHit:.15,
-   d:"Un gallo con l'elmo da gallo: la difesa avanzata del Tacchino. Attira gli attacchi entro 78, rallenta tutti i ladri che gli passano accanto, Faina compresa, e ogni beccata stordisce per un attimo.",beats:'Faina, Ladro, Talpa, Assassino',loses:'Cacciatrice, Gazza, Mais'},
+   d:"Provocazione 78. Ostacolo: rallenta tutti i ladri che gli passano accanto, Faina compresa. Ogni colpo stordisce per un attimo.",beats:'Faina, Ladro, Talpa, Assassino',loses:'Cacciatrice, Gazza, Mais'},
  ladro:{n:'Ladro',i:'🦹',t:2,tags:['Umano','Ladro'],hp:80,dmg:0,spd:66,carry:1,role:'thief',invis:7,
-   d:"Invisibile per i primi 7 secondi. Porta l'uovo senza rallentare. Il Corvo lo scopre.",beats:'Cane, Cacciatrice',loses:'Poliziotto, Assassino, Corvo'},
+   d:"Invisibile per 7 s. Con l'uovo: velocità piena. Rivelato dal Corvo.",beats:'Cane, Cacciatrice',loses:'Poliziotto, Assassino, Corvo'},
  cacciatore:{n:'Cacciatrice',i:'🤠',t:2,cost:4,tags:['Umano','Tiratore'],hp:45,dmg:9,spd:40,rng:155,cd:1.55,ranged:true,role:'hunter',prio:{Animale:4},bonus:{Animale:1.25},
-   d:"Spara da lontano (155), +25% danno e priorità agli Animali. Colpisce anche chi vola.",beats:'Animali, Corvo',loses:'Assassino, Ladro'},
+   d:"Tiratrice, gittata 155. Colpisce i Volanti. Caccia gli Animali: priorità e +25% danno.",beats:'Animali, Corvo',loses:'Assassino, Ladro'},
  corvo:{n:'Corvo',i:'🐦',t:2,tags:['Animale','Volante'],hp:26,dmg:4,spd:85,rng:16,cd:.9,flying:true,role:'scout',guardR:200,reveal:115,prio:{Ladro:5},
-   d:"Vola sopra il tuo uovo: scopre ladri invisibili e fa riemergere le talpe entro 115. Solo i tiratori lo colpiscono.",beats:'Talpa, Ladro, Gazza',loses:'Cacciatrice, Poliziotto, Spaventapasseri, Mais'},
+   d:"Volante. Resta sopra il tuo uovo. Rivela 115: scopre gli invisibili e fa riemergere gli scavatori. Lo colpiscono solo tiratori e volanti.",beats:'Talpa, Ladro, Gazza',loses:'Cacciatrice, Poliziotto, Spaventapasseri, Mais'},
  gazza:{n:'Gazza ladra',i:'🪶',t:2,tags:['Animale','Volante','Ladro'],hp:30,dmg:0,spd:78,carry:.55,flying:true,role:'thief',
-   d:"Ladra volante: ignora trappole, Tacchino e attacchi corpo a corpo. Ma è fragile e con l'uovo vola lenta.",beats:'Cane, Tacchino, Bracconiere',loses:'Corvo, Cacciatrice, Poliziotto, Spaventapasseri'},
+   d:"Volante: ignora trappole, Tacchino e colpi corpo a corpo. Fragile. Con l'uovo: −45% velocità.",beats:'Cane, Tacchino, Bracconiere',loses:'Corvo, Cacciatrice, Poliziotto, Spaventapasseri'},
  coltivatore:{n:'Contadina',i:'👩‍🌾',t:3,tags:['Umano'],hp:90,dmg:7,spd:50,rng:18,cd:1,role:'guard',guardR:150,wander:[220,420],spawns:{type:'germoglio',every:2.5,max:5},
-   d:'Avanza a metà campo e pianta un germoglio ogni 2,5 s (fino a 5, ogni 2 s se ★★): mini esche che attirano gli Animali nemici e fermano Faina e Gazza per 0,75 s. Si mette sulla strada degli Animali nemici diretti al tuo uovo.',beats:'Cane, Faina, Gazza, Corvo',loses:'Assassino, Cacciatrice'},
+   d:"Genera: pianta un Germoglio ogni 2,5 s (fino a 5; ogni 2 s a ★★), esca per gli Animali che ferma Faina e Gazza per 0,75 s. Guardia a metà campo: si mette sulla strada degli Animali nemici.",beats:'Cane, Faina, Gazza, Corvo',loses:'Assassino, Cacciatrice'},
  benefattore:{n:'Benefattore',i:'🎩',t:3,cost:2,tags:['Umano'],hp:100,dmg:0,spd:55,role:'guard',guardR:150,wander:[220,420],spawns:{type:'monete',every:2,max:5},
-   d:'Avanza a metà campo e lascia monete ogni 2 s (fino a 5). Ogni Umano nemico, anche armato, si ferma a raccoglierle per 1,5 s (2,5 s se ★★) invece di combattere. Ogni Umano corrotto ti dà +1 oro nel market successivo (massimo 3).',beats:'Ladro, Assassino, Poliziotto, Cacciatrice',loses:'Animali'},
+   d:"Genera: lascia Monete ogni 2 s (fino a 5) a metà campo. Corruzione: ogni Umano nemico, anche armato, si ferma 1,5 s a raccoglierle (2,5 s a ★★). +1 oro al market per Umano corrotto (massimo 3).",beats:'Ladro, Assassino, Poliziotto, Cacciatrice',loses:'Animali'},
  spazzino:{n:'Spazzino',fogHp:.8,i:'🧹',t:2,tags:['Umano'],hp:70,dmg:7,spd:76,rng:18,cd:.7,role:'hunter',prio:{Oggetto:12},bonus:{Oggetto:4},noLure:true,sweeper:true,
-   d:"Ignora le esche nemiche e le distrugge (4× danno), anche germogli e monete. Smonta le trappole che trova sul percorso. Quando non restano esche o trappole nemiche, va lui a rubare l'uovo.",beats:'Mais, Spaventapasseri, Contadina, Benefattore, Bracconiere',loses:'Assassino, Cane, Poliziotto'},
+   d:"Immune alle esche. Pulizia: danno ×4 a esche nemiche, germogli e monete; smonta le trappole sul percorso. Furto di riserva: senza più esche o trappole nemiche, va a rubare l'uovo.",beats:'Mais, Spaventapasseri, Contadina, Benefattore, Bracconiere',loses:'Assassino, Cane, Poliziotto'},
  topi:{n:'Topi',i:'🐭',t:1,cost:1,tags:['Animale','Ladro','Piccolo'],hp:10,dmg:0,spd:85,carry:.7,role:'thief',pack:2,
-   d:"Tre topolini per una carta: fragilissimi, ma basta che uno arrivi all'uovo.",beats:'Tacchino, Mucca, Poliziotto',loses:'Gatto, Cane, Apicoltore'},
+   d:"Branco: 3 topi per carta, ognuno è un'unità. Fragilissimi: basta che uno arrivi all'uovo.",beats:'Tacchino, Mucca, Poliziotto',loses:'Gatto, Cane, Apicoltore'},
  volpe:{n:'Volpe',i:'🦊',t:2,fogOnly:true,tags:['Animale','Ladro'],hp:55,dmg:0,spd:78,carry:.8,role:'thief',disguise:true,
-   d:"Si traveste da unità nemica: nessuno la attacca finché non tocca l'uovo o viene ferita. Il travestimento non è invisibilità: la smascherano solo il Gufo e il Gatto da vicino.",beats:'Poliziotto, Galli-co, Tacchino, Corvo',loses:'Gufo, Gatto'},
+   d:"Travestimento: nessuno la attacca finché non tocca l'uovo o viene colpita. Non è invisibilità: la smascherano solo Gufo e Gatto da vicino.",beats:'Poliziotto, Galli-co, Tacchino, Corvo',loses:'Gufo, Gatto'},
  procione:{n:'Procione',i:'🦝',t:2,cost:4,fogOnly:true,minRound:3,tags:['Animale','Ladro'],hp:75,dmg:0,spd:78,carry:.9,role:'thief',pass:150,
-   d:"Quando ha l'uovo lo lancia a un ladro alleato più vicino al tuo nido, entro 150. Rende al meglio con altri ladri in campo.",beats:'Cane, Galli-co, Mucca',loses:'Poliziotto, Lupo, Falco'},
+   d:"Passaggio 150: con l'uovo lo lancia al ladro alleato più vicino al tuo nido. Rende di più con altri ladri in campo.",beats:'Cane, Galli-co, Mucca',loses:'Poliziotto, Lupo, Falco'},
  oca:{n:'Oca',i:'🪿',t:1,cost:3,tags:['Animale','Guardiano'],hp:60,dmg:4,spd:62,rng:18,cd:.9,role:'guard',guardR:150,alarm:170,hitAir:true,swim:true,
-   d:"Starnazza quando vede un ladro entro 170: i difensori alleati vicini corrono il 35% più veloci per 3 s. Becca anche i volanti (pur non volando) e in Nebbia attraversa il ruscello a nuoto (più lenta in acqua).",beats:'Ladro, Faina, Topi, Gazza',loses:'Assassino, Volpe, Lupo'},
+   d:"Allarme 170: quando vede un ladro, i difensori alleati vicini vanno +35% veloci per 3 s. Colpisce i Volanti. Nuota: in Nebbia attraversa il ruscello (più lenta in acqua).",beats:'Ladro, Faina, Topi, Gazza',loses:'Assassino, Volpe, Lupo'},
  gatto:{n:'Gatto',i:'🐈',t:2,tags:['Animale','Guardiano'],hp:48,dmg:6,spd:80,rng:18,cd:.75,role:'center',guardR:200,fullSlow:.1,prio:{Piccolo:6,Ladro:2},bonus:{Piccolo:1.4},hearUnder:75,
-   d:"Si apposta a metà campo e caccia gli animali piccoli (Topi, Faina, Talpa, Lepre, Puzzola) con danno +40%. Sente le talpe sottoterra entro 75 e le fa riemergere. Ogni animale piccolo che elimina lo rende più sazio e lento del 10%.",beats:'Topi, Faina, Talpa',loses:'Cane, Lupo, Cacciatrice'},
+   d:"Presidia il centro. Caccia gli animali piccoli (Topi, Faina, Talpa, Lepre, Puzzola): +40% danno. Udito 75: fa riemergere gli scavatori. Sazio: −10% velocità per ogni animale piccolo eliminato.",beats:'Topi, Faina, Talpa',loses:'Cane, Lupo, Cacciatrice'},
  mucca:{n:'Mucca',i:'🐄',t:2,cost:2,minRound:3,tags:['Animale','Guardiano'],hp:370,dmg:9,spd:38,rng:20,cd:1.1,role:'guard',guardR:120,push:62,block:true,
-   d:"Un muro lento e gigantesco vicino all'uovo: spinge via i nemici che le passano accanto e rallenta molto i ladri.",beats:'Ladro, Topi, Toro',loses:'Gazza, Cacciatrice, Mais'},
+   d:"Muro: tanta vita, molto lenta, resta vicino all'uovo. Spinta: allontana i nemici che le passano accanto. Ostacolo: rallenta molto i ladri.",beats:'Ladro, Topi, Toro',loses:'Gazza, Cacciatrice, Mais'},
  lupo:{n:'Lupo',i:'🐺',t:2,cost:4,minRound:2,tags:['Animale','Killer'],hp:55,dmg:8,spd:90,rng:18,cd:.8,role:'hunter',advance:true,prio:{Guardiano:5},bonus:{Guardiano:1.6},bonusType:{asino:1.6},
-   d:"Avanza nel campo nemico e caccia i difensori, con il 60% di danno in più su Cane, Gatto, Oca, Tacchino, Poliziotto e Asino.",beats:'Cane, Gatto, Oca, Tacchino, Asino',loses:'Cacciatrice, Galli-co, Mais'},
+   d:"Avanza nel campo nemico. Caccia i difensori: +60% danno su Cane, Gatto, Oca, Tacchino, Poliziotto e Asino.",beats:'Cane, Gatto, Oca, Tacchino, Asino',loses:'Cacciatrice, Galli-co, Mais'},
  falco:{n:'Falco',i:'🦅',t:2,tags:['Animale','Volante'],hp:21,dmg:3,spd:98,rng:16,cd:.7,flying:true,role:'hunter',prio:{Volante:8},bonus:{Volante:3.7},
-   d:"Vola e caccia chi vola, con danno triplo su Corvo, Gazza e altri falchi. Senza bersagli volanti attacca il resto con poco danno.",beats:'Corvo, Gazza, Falco',loses:'Cacciatrice, Spaventapasseri, Poliziotto'},
+   d:"Volante. Caccia i Volanti: danno ×3 su Corvo, Gazza e Falco. Senza volanti nemici attacca il resto con poco danno.",beats:'Corvo, Gazza, Falco',loses:'Cacciatrice, Spaventapasseri, Poliziotto'},
  toro:{n:'Toro',i:'🐂',t:3,minRound:4,tags:['Animale'],hp:98,dmg:6.5,spd:55,rng:20,cd:1,role:'hunter',advance:true,charge:true,
-   d:"Carica in linea retta il nemico più vicino e travolge chi incontra: 20 danni e stordimento. Ricarica in 5 s.",beats:'Poliziotto, Cacciatrice, Ladro',loses:'Mais, Mucca, trappole'},
+   d:"Carica (ricarica 5 s): corre in linea retta sul nemico più vicino e travolge chi incontra: 20 danni e stordimento.",beats:'Poliziotto, Cacciatrice, Ladro',loses:'Mais, Mucca, trappole'},
  chioccia:{n:'Chioccia',i:'🐔',t:2,cost:2,fogOnly:true,tags:['Animale','Esca'],hp:90,dmg:0,spd:0,role:'static',fakeEgg:true,
-   d:"Cova un uovo finto nella tua metà campo: i ladri nemici puntano all'uovo più vicino e scoprono l'inganno solo arrivati al nido, restando storditi 2 s.",beats:'Faina, Topi, Volpe',loses:'Spazzino, Lupo, Cacciatrice'},
+   d:"Uovo finto: cova nella tua metà campo. I ladri nemici puntano all'uovo più vicino; arrivati al nido scoprono l'inganno e restano storditi 2 s.",beats:'Faina, Topi, Volpe',loses:'Spazzino, Lupo, Cacciatrice'},
  veterinario:{n:'Veterinario',i:'🧑‍⚕️',t:2,cost:2,minRound:3,tags:['Umano'],hp:110,dmg:3,spd:75,rng:70,cd:1.5,ranged:true,stunHit:0.25,role:'medic',heal:20,healR:140,
-   d:"Scorta l'animale alleato più vicino e cura tutti gli animali alleati entro 140: 20 vita al secondo, di più se ★★. Con la siringa sedativa colpisce chi gli arriva a tiro, fino a 70, senza inseguirlo: pochi danni, ma stordisce per un attimo.",beats:'Assassino, Cacciatrice',loses:'Lupo, Assassino se resta solo'},
+   d:"Scorta l'animale alleato più vicino. Cura 140: +20 vita al secondo agli animali alleati (di più a ★★). Siringa, gittata 70: pochi danni e stordisce per un attimo, senza inseguire.",beats:'Assassino, Cacciatrice',loses:'Lupo, Assassino se resta solo'},
  avicoltore:{n:'Avicoltore',i:'🪺',t:2,cost:2,minRound:2,tags:['Umano'],hp:92,dmg:8,rng:18,cd:1,spd:70,role:'escort',guardR:130,followFly:true,lane:2.5,
-   d:"Corrente d'aria: i tuoi volanti che volano verso di lui vanno 2,5 volte più veloci (3 se ★★), da qualunque distanza, e fanno da soli il giro passando da lui quando così arrivano prima. Resta nella tua metà campo e si difende con il bastone solo da chi gli arriva vicino.",beats:'Squadre lente a difendere contro gazze e falchi',loses:'Chi lo raggiunge, squadre senza volanti'},
+   d:"Corrente d'aria: i tuoi Volanti che volano verso di lui vanno ×2,5 (×3 a ★★), da qualsiasi distanza, e passano da lui quando così arrivano prima. Resta nella tua metà campo; si difende solo da vicino.",beats:'Squadre lente a difendere contro gazze e falchi',loses:'Chi lo raggiunge, squadre senza volanti'},
  gufo:{n:'Gufo',i:'🦉',t:2,tags:['Animale','Volante'],hp:30,dmg:4,spd:70,rng:20,cd:.9,flying:true,role:'center',guardR:200,reveal:130,owlEye:true,invis:999,ambush:1.5,prio:{Piccolo:5},bonus:{Piccolo:1.3},
-   d:"Vola sopra il centro del campo, invisibile finché non attacca: il primo attacco fa una volta e mezzo il danno. Scopre gli invisibili entro 130 e caccia gli animali piccoli. In Nebbia vede attraverso il bosco per tutta la squadra.",beats:'Volpe, Ladro, Topi, Lepre',loses:'Falco, Cacciatrice, Poliziotto'},
+   d:"Volante. Presidia il centro. Invisibile finché non attacca: il primo colpo fa danno ×1,5. Rivela 130. Caccia gli animali piccoli. In Nebbia vede attraverso il bosco per tutta la squadra.",beats:'Volpe, Ladro, Topi, Lepre',loses:'Falco, Cacciatrice, Poliziotto'},
  puzzola:{n:'Puzzola',i:'🦨',t:2,tags:['Animale','Piccolo'],hp:76,dmg:0,spd:60,role:'guard',guardR:160,wander:[200,380],stink:{every:4,max:2,r:65,dps:10,t:6},
-   d:"Gira a metà campo e lascia una nube puzzolente ogni 4 s (fino a 2): i nemici dentro perdono 10 vita al secondo, per 6 s.",beats:'Topi, Faina, Ladro, Postina',loses:'Cacciatrice, Falco, Gatto'},
+   d:"Gira a metà campo. Nube: una ogni 4 s (fino a 2); i nemici dentro perdono 10 vita al secondo per 6 s.",beats:'Topi, Faina, Ladro, Postina',loses:'Cacciatrice, Falco, Gatto'},
  carpentiera:{n:'Carpentiera',i:'🪚',t:2,cost:2,minRound:3,classicOnly:true,tags:['Umano'],hp:60,dmg:4,spd:55,rng:18,cd:1,role:'guard',guardR:170,wander:[200,380],spawns:{type:'staccionata',every:3,max:3},
-   d:"Lavora attorno al punto in cui la piazzi e costruisce una staccionata ogni 3 s (fino a 3): i nemici a terra devono girarci intorno o abbatterla.",beats:'Ladro, Faina, Topi, Toro',loses:'Volanti, Talpa, Spazzino'},
+   d:"Costruisce: una Staccionata ogni 3 s (fino a 3) attorno al punto in cui la piazzi. I nemici a terra devono aggirarla o abbatterla.",beats:'Ladro, Faina, Topi, Toro',loses:'Volanti, Talpa, Spazzino'},
  castoro:{n:'Castoro',i:'🦫',t:1,cost:1,fogOnly:true,tags:['Animale'],hp:125,dmg:10,spd:62,rng:18,cd:1,role:'guard',guardR:120,bridge:2,
-   d:"Solo in Nebbia. All'inizio costruisce in 2 s un ponte in più sul ruscello, all'altezza a cui lo metti, poi lo difende. Il ponte resta per tutto il round e lo usano tutti.",beats:'Talpa, squadre lente',loses:'Falco, Cacciatrice, Lupo'},
+   d:"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti, poi lo difende. Il ponte dura tutto il round e lo usano tutti.",beats:'Talpa, squadre lente',loses:'Falco, Cacciatrice, Lupo'},
  lepre:{n:'Lepre',i:'🐇',t:2,tags:['Animale','Ladro','Piccolo'],hp:30,dmg:0,spd:103,carry:.85,role:'thief',nap:4,
-   d:"La ladra più veloce del campo, anche con l'uovo. Ma quando torna con l'uovo, appena rientra nella sua metà campo, si ferma a fare un pisolino di 4 s (3 s se ★★): se la colpiscono si sveglia.",beats:'Squadre lente, Tacchino, Mucca',loses:'Gatto, Gufo, Oca'},
+   d:"La ladra più veloce, anche con l'uovo. Pisolino: con l'uovo, appena rientra nella sua metà campo, dorme 4 s (3 s a ★★); se la colpiscono si sveglia.",beats:'Squadre lente, Tacchino, Mucca',loses:'Gatto, Gufo, Oca'},
  tartaruga:{n:'Tartaruga',i:'🐢',t:2,cost:2,tags:['Animale','Ladro'],hp:215,dmg:0,spd:40,carry:1,role:'thief',unstoppable:true,noLure:true,shell:true,
-   d:"Lenta ma inarrestabile: immune a trappole, stordimenti, arresti, esche e rallentamenti, e con l'uovo non rallenta. Se in 1 s perde più di un quarto della vita si chiude nel guscio per 2 s: ferma, ma subisce l'80% di danni in meno.",beats:'Poliziotto, Bracconiere, Apicoltore, Spaventapasseri',loses:'Lupo, Assassino, Cacciatrice'},
+   d:"Inarrestabile: immune a trappole, stordimenti, arresti, esche e rallentamenti. Con l'uovo: velocità piena. Guscio: se in 1 s perde più di un quarto della vita, si chiude 2 s: ferma, −80% danni subiti.",beats:'Poliziotto, Bracconiere, Apicoltore, Spaventapasseri',loses:'Lupo, Assassino, Cacciatrice'},
  postina:{n:'Postina',i:'📮',t:2,tags:['Umano','Ladro'],hp:46,dmg:0,spd:78,carry:1,role:'thief',dodge:.25,
-   d:"In bicicletta porta l'uovo a casa senza rallentare: le consegne sono il suo mestiere. Schiva il 25% dei colpi corpo a corpo.",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
+   d:"Con l'uovo: velocità piena. Schivata 25% (corpo a corpo).",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
  asino:{n:'Asino',i:'🫏',t:2,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:7,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
-   d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Contadina: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
+   d:"Autonomo: gira vicino al centro e non prende ordini. Corazza 30%. Calcio: allontana chi gli sta addosso (gli Umani il doppio). Raglio 160: dopo 4 s, quando un nemico si avvicina, tutti i nemici entro 160 vanno da lui per 2,5 s; ricarica 5 s. Lupo e Toro ignorano la corazza. Odia Apicoltore e Contadina: se ci sono, va ad aggredirli.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
  capretta:{n:'Capretta',fogHp:.7,goatSlow:{per:.025,max:.1,t:1.5},i:'🐐',t:1,tags:['Animale'],hp:36,dmg:0,spd:82,rng:18,cd:0.45,role:'guard',guardR:170,pushHit:22,stunHit:0.06,
-   d:"Difende l'uovo a testate velocissime: non fa danno, ma ogni colpo spinge indietro il nemico e lo rallenta un po' di più, fino al 10% (non in Nebbia). Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
+   d:"Testata: nessun danno, ma spinge indietro e rallenta di un altro 2,5%, fino al 10% (non in Nebbia). Forte nei primi round. Evoluzione: a ★★★ diventa Becco o Capra da latte, a tua scelta.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
  becco:{n:'Becco',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:70,dmg:5,spd:68,rng:20,cd:.9,role:'hunter',advance:true,pushHit:42,stunHit:.3,prio:{Guardiano:2},
-   d:"La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
+   d:"Evoluzione della Capretta. Avanza verso l'uovo nemico. Cornata: fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
  capralatte:{n:'Capra da latte',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
-   d:"La Capretta cresciuta al supporto: resta con i difensori e i difensori alleati entro 130 fanno il 30% di danno in più e recuperano 4 vita al secondo.",beats:'Squadre con tanti difensori',loses:'Lupo, Assassino'},
+   d:"Evoluzione della Capretta. Resta con i difensori. Aura 130: i difensori alleati fanno +30% danno e recuperano 4 vita al secondo.",beats:'Squadre con tanti difensori',loses:'Lupo, Assassino'},
  montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:165,dmg:11,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:4,len:450,mul:3.5},noFog:true,
-   d:"Carica in linea retta fino a 450: si ferma sul primo nemico che incontra, fa danno e lo spinge tanto più lontano quanto più strada ha fatto (fino a 4,5 volte il danno). Poi riprende fiato e si allontana per una nuova rincorsa: in quei secondi subisce il 20% di danni in più. Non gioca in Nebbia: il ruscello gli spezza la carica.",beats:'Tacchino, Mucca, staccionate',loses:'Cacciatrice, Poliziotto, Gazza'},
+   d:"Carica 450: si ferma sul primo nemico, fa danno e lo spinge; più strada fa, più colpisce (fino a ×4,5). Stanco: mentre prende la rincorsa subisce +20% danni. Non gioca in Nebbia.",beats:'Tacchino, Mucca, staccionate',loses:'Cacciatrice, Poliziotto, Gazza'},
  staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:120,dmg:0,spd:0,role:'static',wall:22},
  apicoltore:{n:'Apicoltore',i:'🐝',t:3,cost:5,minRound:3,tags:['Umano'],hp:55,dmg:2.5,spd:55,rng:38,cd:1,ranged:true,smoke:true,cone:.6,role:'guard',guardR:120,spawns:{type:'arnia',every:999,max:1},
-   d:"All'inizio piazza un'arnia: le api pungono (5 danni al secondo) e rallentano del 40% i nemici entro 85. Con l'affumicatore soffia un cono di fumo davanti a sé, fino a 38: fa 2,5 danni a tutti i nemici nel fumo, anche a chi vola.",beats:'Topi, Faina, Ladro',loses:'Spazzino, Gazza, Falco'},
+   d:"Costruisce: all'inizio piazza un'Arnia; le api fanno 5 danni al secondo e rallentano del 40% i nemici entro 85. Fumo, gittata 38: 2,5 danni a tutti i nemici nel cono, Volanti compresi.",beats:'Topi, Faina, Ladro',loses:'Spazzino, Gazza, Falco'},
  trombettiere:{n:'Trombettiere',i:'🎺',t:2,cost:2,tags:['Umano'],hp:36,dmg:0,spd:50,role:'escort',guardR:130,follow:true,bugle:6,
-   d:"Segue chi nella tua squadra ha il ruolo di ladro (Ladro, Faina, Gazza ladra, Topi…) restando qualche passo indietro, anche quando la Talpa è sottoterra. Dopo un secondo suona la carica: tutti gli alleati vanno il 35% più veloci per 6 s (8 s se ★★). Se la squadra resta senza ladri, va lui a rubare l'uovo.",beats:'Talpa, ladri lenti',loses:'Chi lo raggiunge'},
+   d:"Scorta i ladri alleati, anche la Talpa sottoterra. Carica: dopo 1 s tutti gli alleati vanno +35% veloci per 6 s (8 s a ★★). Furto di riserva: senza ladri in squadra, va a rubare l'uovo.",beats:'Talpa, ladri lenti',loses:'Chi lo raggiunge'},
  arnia:{n:'Arnia',i:'🍯',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:60,dmg:0,spd:0,role:'static',aura:{r:85,dps:5,slow:.6}},
  germoglio:{n:'Germoglio',i:'🌱',t:1,hidden:true,tags:['Oggetto','Esca'],hp:45,dmg:0,spd:0,role:'static',lure:140,lureTag:'Animale',eat:.75},
  monete:{n:'Monete',i:'🪙',t:1,hidden:true,tags:['Oggetto','Esca'],hp:40,dmg:0,spd:0,role:'static',lure:120,lureTag:'Umano',eat:1.5,bribe:220},
  poliziotto:{n:'Poliziotto',i:'👮',t:2,cost:4,tags:['Umano','Guardiano'],hp:50,dmg:5.5,spd:55,rng:85,cd:1,ranged:true,role:'guard',guardR:230,prio:{Ladro:4,Umano:1},bonus:{Ladro:1.35},bonusType:{ladro:1.4},arrest:true,missFly:.5,
-   d:"Spara a distanza media e dà la caccia ai ladri: +35% di danno su tutti i ladri e quasi il doppio sul Ladro. Contro chi vola sbaglia un colpo su due. Arresto: quando colpisce chi porta l'uovo, nel 33% dei casi (55% se ★★, 60% sul Ladro) lo stordisce per 1,5 s e gli fa cadere l'uovo.",beats:'Tutti i ladri visibili',loses:'Assassino, Ladro invisibile'},
+   d:"Tiratore, gittata media. Caccia i ladri: +35% danno (quasi ×2 sul Ladro). Contro i Volanti sbaglia un colpo su due. Arresto: colpendo chi ha l'uovo, 33% di probabilità (55% a ★★, 60% sul Ladro) di stordirlo 1,5 s e fargli cadere l'uovo.",beats:'Tutti i ladri visibili',loses:'Assassino, Ladro invisibile'},
  bracconiere:{n:'Bracconiere',i:'🧔',t:2,cost:2,tags:['Umano','Trappole'],hp:38,dmg:5,spd:50,rng:18,cd:1,role:'guard',guardR:200,traps:3,trapEvery:5,stunEvery:4,stunT:.5,
-   d:"Pattuglia attorno al punto in cui lo piazzi e si mette sulla strada dei ladri. Piazza una trappola ogni 5 s (4 s se ★★), fino a 3 attive (4 se ★★): bloccano 2,5 s e fanno 15 danni, ma non prendono chi vola o scava. Ogni 4 s il suo colpo stordisce per mezzo secondo. Se la tua squadra resta senza ladri, va lui a rubare l'uovo.",beats:'Ladro, Cane, Assassino',loses:'Corvo, Talpa'},
+   d:"Pattuglia il punto in cui lo piazzi. Trappole: una ogni 5 s, fino a 3 (ogni 4 s e fino a 4 a ★★); bloccano 2,5 s e fanno 15 danni, ma non Volanti e scavatori. Ogni 4 s il colpo stordisce 0,5 s. Furto di riserva: senza ladri in squadra, va a rubare l'uovo.",beats:'Ladro, Cane, Assassino',loses:'Corvo, Talpa'},
  assassino:{n:'Assassino',i:'🥷',t:2,cost:5,minRound:3,tags:['Umano','Killer'],hp:40,dmg:7.5,spd:88,rng:18,cd:.8,role:'hunter',advance:true,prio:{Umano:5},bonus:{Umano:3.5},
-   d:"Rapido, avanza verso il campo nemico e fa 4× danno agli Umani, che caccia per primi.",beats:'Cacciatrice, Poliziotto, Ladro',loses:'Cane, Tacchino'},
+   d:"Rapido. Avanza nel campo nemico. Caccia gli Umani: priorità e danno ×4.",beats:'Cacciatrice, Poliziotto, Ladro',loses:'Cane, Tacchino'},
  talpa:{n:'Talpa',i:'🦫',t:3,tags:['Animale','Ladro','Scavatore','Piccolo'],hp:112,dmg:0,spd:68,carry:.85,role:'thief',burrow:true,
-   d:"Viaggia sottoterra: non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo, ma torna lenta in superficie.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
+   d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
 };
 const P3={
  tacchino:{n:"Muraglia",d:"Attira gli attacchi entro 160 e rallenta anche la Faina.",m:{taunt:160,blockAll:true}},
@@ -1750,7 +1754,7 @@ function newMatch(o={}){
   const seed=(Date.now()&0xffffff)^0x5bd1;
   G={round:1,score:[0,0],phase:'shop',players:[mkPlayer(),mkPlayer()],lastComp:[null,null],rng:mulberry(seed),
      brng:mulberry(seed^0x9e37),sel:null,sim:null,speed:1,lost:[false,false],acc:0,revealT:0,logN:0,
-     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,o.bans||[],o.picks||[]),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
+     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[])],o.picks||[]),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
@@ -1786,6 +1790,8 @@ const COUNTERS=[{if:['asino'],need:['lupo','toro']},{if:['volpe'],need:['gatto',
   ];
 const POOLQ={thief:3,def:3,atk:3,sup:3,ctl:2},POOLQR={thief:4,def:4,atk:4,sup:3,ctl:3};
 // ex: personaggi bannati (mai nel pool); force: personaggi scelti nella fase di scelta (sempre nel pool)
+// personaggi appena usciti (nuovo:true in UNITS): si giocano in amichevole, contro i bot e nelle stanze, ma non in classificata finché non si toglie il segno
+const NEWUNITS=()=>Object.keys(UNITS).filter(k=>UNITS[k].nuovo);
 function makePool(variant,rng,big,ex=[],force=[]){
   const ok=k=>!UNITS[k].hidden&&!UNITS[k].fogOnly&&!(variant==='fog'&&UNITS[k].noFog)&&!(variant!=='classic'&&UNITS[k].classicOnly)&&!ex.includes(k),pool=[],Q=big?POOLQR:POOLQ;
   for(const r of Object.keys(Q)){
@@ -3042,7 +3048,7 @@ function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
   const roleTag={thief:'Ladro',def:'Guardiano'}[r];
   return `<article class="tcg r-${r} s${star}${o.compact?' compact':''}${o.dense?' dense':''}">
     <header><span class="tname">${d.n}</span><span class="tcost${o.cost!=null&&o.cost!==(d.cost??COST[d.t])?' up':''}" title="Costo">${o.cost??d.cost??COST[d.t]}</span></header>
-    <div class="tart"><span class="temo" aria-hidden="true">${IC(d)}</span><span class="trar r${d.t}">${RARITY[d.t]}</span><span class="tmode">${d.fogOnly?'<span class="fogb">🌫️ Solo Nebbia</span>':''}${d.classicOnly?'<span class="fogb">Solo Classica</span>':''}${(d.minRound||1)>1?`<span>dal round ${d.minRound}</span>`:''}</span><span class="tstars">${'★'.repeat(star)}</span>${abilRow(k)}</div>
+    <div class="tart"><span class="temo" aria-hidden="true">${IC(d)}</span><span class="trar"><img src="icons/card/rar${d.t}.webp" alt="${RARITY[d.t]}" title="${RARITY[d.t]}"></span><span class="tmode">${d.fogOnly?'<img src="icons/card/nebbia.webp" alt="Solo Nebbia" title="Solo Nebbia">':''}${d.classicOnly?'<img src="icons/card/classica.webp" alt="Solo Classica" title="Solo Classica">':''}${d.nuovo?'<span class="tnew" title="Nuovo: per ora solo in amichevole, non in classificata">Nuovo</span>':''}${(d.minRound||1)>1?`<span class="tround" title="dal round ${d.minRound}"><img src="icons/card/round.webp" alt="dal round ${d.minRound}"><b>${d.minRound}</b></span>`:''}</span><span class="tstars">${'★'.repeat(star)}</span>${abilRow(k)}</div>
     <div class="ttags"><span class="trole">${ROLES[r].n}</span> ${d.tags.filter(t=>t!=='Piccolo'&&t!==roleTag).join(' · ')}</div>
     <div class="tstats">${STATDEF.map(([key,i,l])=>{const v=statVal(s,key),w=v==='mischia'?6:v==='—'?0:Math.max(4,Math.min(100,v/statMax(star,key)*100));
       return `<div class="trow" title="${l}: ${v}"><span><i aria-hidden="true">${i}</i><span class="tl"> ${l}</span></span><span class="tbar"><b style="width:${w}%"></b></span><span class="tv">${v}</span></div>`}).join('')}</div>
@@ -3081,11 +3087,19 @@ function renderLib(){for(const b of document.querySelectorAll('[data-lt]'))b.cla
   if(LIBT==='stat'){$('libBody').innerHTML='';$('libBody').appendChild($('metaPanel'));try{loadMeta();renderMeta()}catch(e){}return}
   metaBack();
   const RO=['thief','def','ctl','atk','sup'],ks=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).sort((a,b)=>RO.indexOf(roleOf(a))-RO.indexOf(roleOf(b))||UNITS[a].t-UNITS[b].t);
-  $('libBody').innerHTML=LIBT==='pg'?`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
+  const q=LIBT==='pg'||LIBT==='ord'?`<div class="libq"><input id="libQ" type="search" placeholder="Cerca: nome, ruolo, parola chiave (es. volante, invisibile, Nebbia)…" aria-label="Cerca nella libreria" autocomplete="off"><span id="libN"></span></div>`:'';
+  $('libBody').innerHTML=q+(LIBT==='pg'?`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
     <p class="empty" style="margin:8px 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
     <div class="tcggrid">${ks.map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
    :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${Object.values(ORDERS).map(o=>`<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`).join('')}</div>`
-   :`<div class="libmod">${MODES.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>`}
+   :`<div class="libmod">${MODES.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>`);
+  const inp=$('libQ');if(inp){inp.value=LIBQ;inp.oninput=()=>{LIBQ=inp.value;libFilter()};libFilter()}}
+// ricerca in libreria: tutte le parole devono comparire nella carta (testo a schermo, quindi anche tradotto, più i nomi delle icone)
+let LIBQ='';
+const normQ=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function libFilter(){const ws=normQ(LIBQ).split(/\s+/).filter(Boolean),items=[...document.querySelectorAll('#libBody .tcggrid>.tcgbtn,#libBody .ords>.ord')];let n=0;
+  for(const el of items){const txt=normQ(el.textContent+' '+[...el.querySelectorAll('img[alt]')].map(i=>i.alt).join(' '));const ok=ws.every(w=>txt.includes(w));el.hidden=!ok;if(ok)n++}
+  const c=$('libN');if(c)c.textContent=ws.length?(n?`${n} risultati`:'Nessun risultato'):''}
 function openLib(){renderLib();$('libModal').classList.remove('hidden')}
 function closeLib(){$('libModal').classList.add('hidden');metaBack()}
 $('libBtn').onclick=openLib;
@@ -3570,7 +3584,7 @@ const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 const allChars=d=>{const fog=d.variant==='fog';return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
 function pickable(d){const used=(d.bans||[]).map(b=>b.k);return allChars(d).filter(k=>!used.includes(k))}
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
-function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn)}
+function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,d.ranked?NEWUNITS():[])}
 function nickOf(d,uid){if(d.type==='rumble'){const p=(d.players||[]).find(x=>x.uid===uid);return p?p.nick:'?'}return uid===d.host?d.hostNick:d.guestNick}
 function renderBan(d,code){
   if(!LOBBY)return;LOBBY.ban=d;$('banBox').classList.remove('hidden');$('pvpStart').classList.add('hidden');$('rumbleStart').classList.add('hidden');$('rumbleFillRow').classList.add('hidden');
