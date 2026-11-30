@@ -1843,7 +1843,7 @@ const ANIM={
   castoro:{h:34,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},spawn:{n:4,fw:175,fh:131,ax:.484},atk:{n:4,fw:205,fh:153,ax:.604}},
   tartaruga:{h:34,stride:8,walk:{n:4,fw:178,fh:132,ax:.5},carry:{n:4,fw:177,fh:189,ax:.5},shell:{n:4,fw:188,fh:151,ax:.519},shellc:{n:4,fw:171,fh:175,ax:.526},atk:{n:4,fw:211,fh:128,ax:.456}},
   falco:{h:36,fly:{n:4,fw:191,fh:216,ax:.542},atk:{n:4,fw:212,fh:207,ax:.515}},
-  gazza:{h:34,fly:{n:4,fw:186,fh:193,ax:.994,ox:78},carry:{n:4,fw:184,fh:192,ax:.994,ox:78},atk:{n:4,fw:207,fh:204,ax:.994,ox:87}},
+  gazza:{h:37,fly:{n:4,fw:157,fh:178,ax:.994,ox:66},carry:{n:4,fw:149,fh:166,ax:.994,ox:63},atk:{n:4,fw:186,fh:171,ax:.842,ox:66}},
 };
 // file: icons/anim/<personaggio>-walk|atk|fly.webp; ax = punto d'aggancio nel fotogramma (0 sinistra, 1 destra), ox = suo spostamento dal centro (px a scala 128)
 for(const k in ANIM)for(const m of ['walk','atk','fly','st','carry','hit','alarm','emerge','dig','burrow','disg','trap','spawn','idle','sleep','sleepc','idle1','idle2','hit1','shell','shellc','charge','tired'])if(ANIM[k][m]){const a=ANIM[k][m];a.im=new Image();a.im.src=`icons/anim/${k}-${m}.webp`}
