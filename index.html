@@ -758,8 +758,10 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   #coach #coachT{font-size:13px;line-height:1.35;margin:0}#coach .btn{padding:7px 10px;font-size:14px}
   body:has(#coach:not(.hidden)) #game>#shopPanel,body:has(#coach:not(.hidden)) #game>#teamPanel{right:calc(min(300px,35vw) + 16px)}
   body:has(#coach:not(.hidden)) #shopPanel #shop.compact{grid-template-columns:repeat(3,minmax(0,1fr))}body:has(#coach:not(.hidden)) #shopPanel .ords{grid-template-columns:repeat(4,minmax(0,1fr))}
-  body.inbattle #game .quicknav,body:has(.modal:not(.hidden)) #game .quicknav,body:has(.modal:not(.hidden)) #readyBtn{display:none!important}
-  #rosterModal,#cardModal{padding:8px!important}.rbox{max-height:calc(100dvh - 16px)!important}
+  body.inbattle #game .quicknav,body:has(.modal:not(.hidden):not(#rosterModal)) #game .quicknav,body:has(.modal:not(.hidden):not(#rosterModal)) #readyBtn{display:none!important}
+  #cardModal{padding:8px!important}
+  /* la Riserva lascia visibili sotto Pronto, Market, Squadra e Riserva, come i pannelli del market e della squadra */
+  #rosterModal{padding:64px 8px 66px!important}#rosterModal .rbox{max-height:calc(100dvh - 132px)!important}
   #speedBox{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px)) + 8px);bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:45}#speedBox .btn{padding:4px 10px!important;font-size:13px!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
   #game .quicknav [data-go="arenaSec"]{display:none!important}#game .quicknav .qn-roster{display:grid!important}
   #rosterModal,#cardModal{padding:8px}
@@ -4502,8 +4504,8 @@ $('coachNext').onclick=()=>{if(!COACH)return;COACH.i++;coachTick()};
 $('coachExit').onclick=()=>endGuided();
 // finestra Riserva (telefono in orizzontale): da un lato chi è in campo, dall'altro la panchina; si sposta, si scambia o si vende
 let RSEL=[];
-function openRoster(){RSEL=[];setPop(null);renderRoster();$('rosterModal').classList.remove('hidden')}
-function closeRoster(){$('rosterModal').classList.add('hidden')}
+function openRoster(){RSEL=[];setPop(null);renderRoster();$('rosterModal').classList.remove('hidden');document.querySelector('[data-roster]')?.classList.add('pop')}
+function closeRoster(){$('rosterModal').classList.add('hidden');document.querySelector('[data-roster]')?.classList.remove('pop')}
 function renderRoster(){if(!G)return;const p=ME(),shop=G.phase==='shop',field=p.board.filter(b=>!b.bench),bench=p.board.filter(b=>b.bench);
   RSEL=RSEL.filter(u=>p.board.some(b=>b.uid===u));
   const ic=b=>`<button class="shopic r-${roleOf(b.type)}${RSEL.includes(b.uid)?' sel':''}" data-rsel="${b.uid}" aria-pressed="${RSEL.includes(b.uid)}">
@@ -4520,7 +4522,7 @@ function renderRoster(){if(!G)return;const p=ME(),shop=G.phase==='shop',field=p.
   else h=`<span class="rhint">Tocca un'unità per spostarla o venderla. Toccane una in campo e una in panchina per scambiarle.</span>`;
   $('rBar').innerHTML=h}
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-roster]')){openRoster();return}
+  if(e.target.closest('[data-roster]')){if($('rosterModal').classList.contains('hidden'))openRoster();else closeRoster();return}
   if(e.target===$('rosterModal')){closeRoster();return}
   const s=e.target.closest('[data-rsel]');if(s){const u=+s.dataset.rsel,p=ME(),b=p.board.find(x=>x.uid===u);
     if(RSEL.includes(u))RSEL=RSEL.filter(x=>x!==u);else{RSEL=RSEL.filter(x=>{const o=p.board.find(y=>y.uid===x);return o&&o.bench!==b.bench});RSEL.push(u)}
@@ -4543,7 +4545,7 @@ function setPop(w){placeOrders();document.body.classList.toggle('pop-intel',w===
   for(const b of document.querySelectorAll('#quickNav [data-go]'))b.classList.toggle('pop',(w==='shop'&&b.dataset.go==='shopPanel')||(w==='team'&&b.dataset.go==='teamPanel'))}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-popclose]')){setPop(null);return}
-  const b=e.target.closest('[data-go]');if(!b)return;
+  const b=e.target.closest('[data-go]');if(!b)return;if(!$('rosterModal').classList.contains('hidden'))closeRoster();
   if(LANDS.matches&&!$('game').classList.contains('hidden')){const w=b.dataset.go==='shopPanel'?'shop':b.dataset.go==='teamPanel'?'team':null;
     setPop(document.body.classList.contains('pop-'+w)?null:w);return}
   $(b.dataset.go).scrollIntoView({behavior:'smooth',block:'start'})});
