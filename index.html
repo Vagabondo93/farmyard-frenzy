@@ -2260,6 +2260,8 @@ function thief(u,S,dt){
       if(a){const e=S.eggs[u.carrying];a.carrying=u.carrying;e.carrier=a.id;u.carrying=null;u.passes=(u.passes||0)+1;u.thrown=(u.thrown||0)+1;
         S.tracers.push({x1:u.x,y1:u.y-12,x2:a.x,y2:a.y-12,t:.45,T:.45,egg:true,col:'#ffe680'});fx(S,a.x,a.y-26,'PASSAGGIO!','#ffe680');log(S,`${nm(u)} lancia l'uovo a ${nm(a)}`);return}
     }
+    // con l'uovo già nella propria metà campo (per esempio raccolto da terra) va dritto a casa, senza tornare indietro per l'aggiramento
+    if(u.order==='fianco'&&!u.flankBack&&(u.side===0?u.x<W/2:u.x>W/2))u.flankBack=true;
     if(u.order==='fianco'&&!u.flankBack){const wp={x:W/2,y:H/2+(u.sy<H/2?-1:1)*Math.min(H/2-36,190)};if(dist(u,wp)<30)u.flankBack=true;else return moveTo(u,wp.x,wp.y,dt,S)}
     return moveTo(u,home.x,home.y,dt,S);
   }
