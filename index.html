@@ -163,6 +163,7 @@ canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:non
 .umx{border:0;background:var(--chip);width:32px;height:32px;border-radius:50%;font-size:16px;cursor:pointer;color:var(--ink)}
 .umsub{margin:0;font-size:12.5px;color:var(--muted)}.umsub .oimg{width:18px;height:18px}
 .sidetabs .sti{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:4px;flex:none}
+body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopPanel,body.spectating #teamPanel,body.spectating [data-roster]{display:none!important}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -1883,12 +1884,12 @@ function newMatch(o={}){
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
-  G.tutorial=!!o.tutorial;G.opts=o;G.lvl=o.ranked?3:(+o.lvl||3);
+  G.tutorial=!!o.tutorial;G.opts=o;if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
   // statistiche anonime delle scelte (sezione Meta della home); il tutorial e i livelli Principiante e Intermedio non contano
-  G.tel=G.tutorial||G.lvl<3?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{},s2:{},s3:{},al:{},cap:{},pw:{},pl:{},ba:{},pk:{}};
+  G.tel=G.tutorial||G.lvl<3||o.spec?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{},s2:{},s3:{},al:{},cap:{},pw:{},pl:{},ba:{},pk:{}};
   if(G.tel){for(const k of G.bans)G.tel.ba[k]=1;for(const k of G.picks)G.tel.pk[k]=1}G.players[G.me].isMe=true;
   $('log').innerHTML='<div class="empty">Gli eventi della battaglia appariranno qui.</div>';
   showGame(true);startShop();
@@ -2014,6 +2015,7 @@ const isMP=()=>!!(G&&(G.mode==='pvp'||(G.rmb&&G.rmb.online)||(G.duo&&G.duo.onlin
 const turnLimit=r=>Math.min(90,30+5*(Math.max(1,r)-1));
 function setDeadline(at){const T=turnLimit(G.round);if(T&&at&&(!G.deadline||at+T*1000<G.deadline))G.deadline=at+T*1000}
 function startShop(){
+  if(G.spec){specWait();return}
   G.phase='shop';G.deadline=null;G.oppDoc=null;G.myAt=null;G.afkSent=false;for(const p of G.players)p.ovr=null;
   if(G.mode==='rumble'){rumbleShop();return}
   if(G.mode==='duo'){duoShop();return}
@@ -3034,6 +3036,10 @@ function endRound(){
   const S=G.sim,o=S.over;G.phase='result';
   G.lost=[false,false];G.bribeGold=[0,1].map(s=>Math.min(3,S.bribes[s]||0));
   const me=G.me;let title,text;
+  if(G.spec){if(o.winner!==null){G.score[o.winner]++;title=`Presa di ${G.specNames[o.winner]}`;text=`${o.by.def.n} porta l'uovo nel nido.`}else{title=o.draw?'Round pari!':'Nessuna presa';text=o.reason}
+    flushLog();const last=Math.max(MAX_ROUNDS,G.win*5);
+    if(G.score[0]>=G.win||G.score[1]>=G.win||(G.round>=last&&G.score[0]!==G.score[1])||G.round>=last*2){const w=G.score[0]>G.score[1]?0:G.score[1]>G.score[0]?1:-1;specOver(`${w<0?'Pareggio':'Vince '+G.specNames[w]}: ${G.score[0]}–${G.score[1]}.`);return}
+    showBanner(title,text,'Smetti di guardare',()=>specLeave());setTimeout(()=>{if(G&&G.spec&&G.phase==='result'){G.round++;startShop()}},G.speed>1?600:3000);renderAll();return}
   if(o.winner!==null){G.score[o.winner]++;G.lost[1-o.winner]=true;
     title=o.winner===me?'Uovo rubato!':'Ti hanno rubato l\'uovo!';
     text=`${o.by.def.n} ${G.duo?(o.winner===me?'(della tua squadra)':'(squadra avversaria)'):o.winner===me?'(tuo)':`(di ${G.oppName})`} lo porta nel nido.`+(o.winner!==me?' Ricevi +1 oro nel prossimo market.':'');}
@@ -3071,6 +3077,7 @@ function baitLoss(S,players,me,skipOpp){
 }
 async function finishMatch(res,summary){
   if(!G||G.phase==='over'&&G.finished) return;
+  if(G.spec)return;
   telSend(res);clearResume();
   G.phase='over';G.finished=true;
   const head=res===1?'Hai vinto la partita!':res===0?`Ha vinto ${G.oppName}`:'Pareggio';
@@ -3103,9 +3110,10 @@ function toast(m){$('toast').textContent=m;clearTimeout(toastT);if(m)toastT=setT
 function renderAll(){renderAll0();renderUnitMenu()}
 function renderAll0(){
   $('sc0').textContent=`Tu ${G.score[G.me]}`;$('sc1').textContent=`${G.score[1-G.me]} ${G.oppName}`;
+  if(G.spec){$('sc0').textContent=`${G.specNames[0]} ${G.score[0]}`;$('sc1').textContent=`${G.score[1]} ${G.specNames[1]}`}
   $('roundPill').textContent=`Round ${G.round}`;$('goalTxt').textContent=`primo a ${G.win} ${G.win===1?'presa':'prese'}${G.variant==='fog'?' · 🌫️ Nebbia':''}`;
-  $('phasePill').textContent={shop:'Market',waiting:'In attesa',reveal:'Rivelazione',battle:'Battaglia',result:'Fine round',over:'Fine partita'}[G.phase];
-  $('menuBtn').textContent=isMP()&&G.phase!=='over'?'Abbandona':'Menu';
+  $('phasePill').textContent={shop:'Market',specwait:'👁 Spettatore',waiting:'In attesa',reveal:'Rivelazione',battle:'Battaglia',result:'Fine round',over:'Fine partita'}[G.phase];
+  $('menuBtn').textContent=G.spec?'Esci':isMP()&&G.phase!=='over'?'Abbandona':'Menu';
   $('rumblePanel').classList.toggle('hidden',!G.rmb);
   if(G.rmb){const R=G.rmb,me=R.P[R.me],op=pOf(R.opp),alive=R.P.filter(p=>!p.out).length;
     $('sc0').textContent=`Tu 🥚${me.lives}`;$('sc1').textContent=`${op.ghost?'':'🥚'+op.lives+' '}${G.oppName}`;
@@ -3649,7 +3657,7 @@ const isFriend=id=>myFriends().some(f=>f.id===id);
 const reqPending=id=>FREQ.some(r=>r.status==='pending'&&((r.from===UID&&r.to===id)||(r.to===UID&&r.from===id)));
 function startSocial(){
   if(!DB||!PROFILE)return;SOCIAL=true;
-  const beat=()=>{if(!PROFILE)return;DB.doc('presence/'+UID).set({nick:PROFILE.nick,elo:Math.round(PROFILE.elo),eloFog:Math.round(PROFILE.eloFog??1000),eloRumble:Math.round(PROFILE.eloRumble??1000),at:Date.now(),busy:!!(G&&G.mode!=='bot'&&!G.finished)}).catch(()=>{})};
+  const beat=()=>{if(!PROFILE)return;DB.doc('presence/'+UID).set({nick:PROFILE.nick,elo:Math.round(PROFILE.elo),eloFog:Math.round(PROFILE.eloFog??1000),eloRumble:Math.round(PROFILE.eloRumble??1000),at:Date.now(),busy:!!(G&&G.mode!=='bot'&&!G.finished&&!G.spec),room:G&&G.mode==='pvp'&&!G.finished&&!G.spec&&!G.duo?G.room:null}).catch(()=>{})};
   beat();const t1=setInterval(beat,25000),t2=setInterval(()=>{if(!G)renderSocial()},15000);
   SUBS.push(()=>{clearInterval(t1);clearInterval(t2);SOCIAL=false});
   SUBS.push(DB.collection('presence').onSnapshot(sn=>{PRES=sn.docs.map(d=>({id:d.id,...d.data()}));if(!G)renderSocial()},()=>{}));
@@ -3690,7 +3698,7 @@ function renderSocial(){
   $('tfN').textContent=fr.filter(f=>isOn(f.p)).length;
   const FP=8,np=Math.max(1,Math.ceil(fr.length/FP));FRPAGE=Math.min(FRPAGE,np-1);
   $('friendPager').innerHTML=np>1?`<button class="linkbtn" data-frp="-1" ${FRPAGE?'':'disabled'}>‹</button><span>${FRPAGE+1} / ${np}</span><button class="linkbtn" data-frp="1" ${FRPAGE<np-1?'':'disabled'}>›</button>`:'';
-  $('friendList').innerHTML=fr.length?fr.slice(FRPAGE*FP,FRPAGE*FP+FP).map(f=>`<li><span class="pos"><i class="dot${isOn(f.p)?' on':''}"></i></span><span>${esc(f.nick)}</span><span class="wl">${isOn(f.p)?(f.p.busy?'in partita':'online'):'offline'}</span><b>${isOn(f.p)&&!f.p.busy?inv(f.id):''}</b></li>`).join(''):'<li class="empty">Ancora nessun amico: aggiungili dalla lista online o dalla lobby.</li>';
+  $('friendList').innerHTML=fr.length?fr.slice(FRPAGE*FP,FRPAGE*FP+FP).map(f=>`<li><span class="pos"><i class="dot${isOn(f.p)?' on':''}"></i></span><span>${esc(f.nick)}</span><span class="wl">${isOn(f.p)?(f.p.busy?'in partita':'online'):'offline'}</span><b>${isOn(f.p)&&!f.p.busy?inv(f.id):''}${isOn(f.p)&&f.p.busy&&f.p.room&&!G?`<button class="linkbtn" data-spec="${esc(f.p.room)}">👁 Guarda</button>`:''}</b></li>`).join(''):'<li class="empty">Ancora nessun amico: aggiungili dalla lista online o dalla lobby.</li>';
   const req=FREQ.filter(r=>r.to===UID&&r.status==='pending');
   $('reqBox').classList.toggle('hidden',!req.length);
   $('reqBadge').classList.toggle('hidden',!req.length);$('reqBadge').textContent=req.length===1?'📨 1 richiesta di amicizia':`📨 ${req.length} richieste di amicizia`;
@@ -3984,7 +3992,7 @@ function handleRoom(d){
 }
 // Rientro in partita (1 contro 1 online): lo stato si salva sul dispositivo a ogni round
 const RESK='ff-resume';
-function saveResume(){if(!G||G.mode!=='pvp'||G.finished||!G.opts)return;
+function saveResume(){if(!G||G.mode!=='pvp'||G.finished||!G.opts||G.spec)return;
   try{localStorage.setItem(RESK,JSON.stringify({opts:G.opts,round:G.round,score:G.score,lost:G.lost,bribeGold:G.bribeGold||[0,0],lastComp:G.lastComp,
     players:G.players.map(p=>({board:p.board,gold:p.gold,shop:p.shop,shopStar:p.shopStar,orders:p.orders,locked:p.locked,uidc:p.uidc})),at:Date.now(),uid:UID}))}catch(e){}}
 function clearResume(){try{localStorage.removeItem(RESK)}catch(e){}renderResume()}
@@ -4007,6 +4015,28 @@ async function tryLandscape(){if(!COARSE)return;try{if(!document.fullscreenEleme
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 // a ogni tocco in verticale si riprova a girare in orizzontale (funziona solo dove il browser lo permette, di solito Android a schermo intero)
 addEventListener('pointerdown',()=>{if(!tryLandscape.t||Date.now()-tryLandscape.t>3000){tryLandscape.t=Date.now();if(innerHeight>innerWidth||!document.fullscreenElement)tryLandscape()}});
+// ---------- spettatore: si guarda la partita 1 contro 1 di un amico ----------
+// Le due squadre di ogni round sono salvate nella stanza (rooms/<codice>/turns) e la battaglia si ricalcola uguale,
+// quindi chi guarda vede esattamente quello che vedono i due giocatori, round dopo round. Non vede i loro market.
+async function spectate(code){
+  if(!DB||G)return;let d=null;try{d=(await DB.doc('rooms/'+code).get()).data()}catch(e){}
+  if(!d||d.type||!d.guest||d.status!=='playing'||d.forfeit){toast('Questa partita non si può guardare: è finita o non è ancora iniziata.');return}
+  newMatch({mode:'pvp',lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
+  G.tel=null;
+  document.body.classList.add('spectating');startChat(code);
+  G.unsub.push(DB.collection(`rooms/${code}/turns`).onSnapshot(sn=>{if(!G||!G.spec)return;for(const x of sn.docs)G.specT[x.id]=x.data();specCheck()},()=>{}));
+  G.unsub.push(DB.doc('rooms/'+code).onSnapshot(sn=>{const r=sn.exists&&sn.data();if(!G||!G.spec||!r)return;
+    if(r.forfeit&&G.phase!=='over'){const w=r.forfeit===r.host?1:0;specOver(`${G.specNames[1-w]} ha abbandonato: vince ${G.specNames[w]}.`)}},()=>{}));
+  specWait();toast(`Stai guardando ${G.specNames[0]} contro ${G.specNames[1]}. I loro market restano privati: vedi le squadre in battaglia.`)}
+function specWait(){G.phase='specwait';showBanner(`${G.specNames[0]} contro ${G.specNames[1]}`,`Round ${G.round}: i giocatori stanno facendo acquisti nel market…`,'Smetti di guardare',()=>specLeave());specCheck();renderAll()}
+function specCheck(){if(!G||!G.spec||G.phase!=='specwait')return;const a=G.specT[`r${G.round}s0`],b=G.specT[`r${G.round}s1`];if(!a||!b)return;
+  G.players[0].board=cleanBoard(a.board);G.players[1].board=cleanBoard(b.board);
+  // se si è entrati a partita avanzata, i round già giocati scorrono veloci fino a quello in corso
+  const behind=!!(G.specT[`r${G.round+1}s0`]||G.specT[`r${G.round+1}s1`]);G.speed=behind?8:1;
+  hideBanner();startBattle()}
+function specOver(txt){if(!G||!G.spec)return;G.phase='over';G.finished=true;G.unsub.forEach(f=>f());G.unsub=[];showBanner('Partita finita',txt,'Torna al menu',()=>specLeave());renderAll()}
+function specLeave(){if(G&&G.unsub){G.unsub.forEach(f=>f());G.unsub=[]}document.body.classList.remove('spectating');showLobby()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(b){b.disabled=true;spectate(b.dataset.spec)}});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
   newMatch({mode:'pvp',lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
@@ -4052,6 +4082,7 @@ let menuArm=0;
 // uscire da una partita in corso chiede sempre conferma, spiegando cosa succede
 $('menuBtn').onclick=()=>{
   if(!G) return;
+  if(G.spec){specLeave();return}
   if(G.phase==='over'||G.tutorial){showLobby();return}
   const t=!isMP()?"Stai giocando contro il bot: la partita va persa, ma l'Elo non cambia."
     :G.ranked?"L'avversario vince la partita e tu perdi punti Elo, come in una sconfitta."
@@ -4662,7 +4693,7 @@ function mpTick(){
     pill.classList.remove('hidden');pill.classList.toggle('urgent',left<=10);pill.textContent=`⏱ ${Math.max(0,left)} s per il Pronto`;
     if(left<=0){G.sel=null;toast('Tempo scaduto: la tua squadra parte così com\'è.');if(G.mode==='pvp')submitTurn();else if(G.duo)submitDuo();else submitRumble()}
   } else pill.classList.add('hidden');
-  if(G.phase==='waiting'&&G.deadline&&!G.afkSent&&now>G.deadline+15000){
+  if(G.phase==='waiting'&&G.deadline&&!G.afkSent&&!G.spec&&now>G.deadline+15000){
     G.afkSent=true;
     if(G.mode==='pvp'){if(!G.oppDoc)sendAfk(`rooms/${G.room}/turns/r${G.round}s${1-G.me}`,{})}
     else if(G.duo){const D=G.duo;D.P.forEach((p,i)=>{if(!p.bot&&!D.docs.some(d=>d.round===G.round&&d.idx===i))sendAfk(`rooms/${G.room}/dd/r${G.round}p${i}`,{round:G.round,idx:i})})}
@@ -4678,7 +4709,7 @@ function frame(now){
   if(isMP()) mpTick();
   if(G.phase==='reveal'){G.revealT-=dt;if(G.revealT<=0){G.phase='battle';hideBanner();renderAll()}}
   else if(G.phase==='battle'&&G.sim&&!G.sim.over){
-    G.acc+=dt*(isMP()?mpRate(G.sim):G.speed);
+    G.acc+=dt*(isMP()&&!G.spec?mpRate(G.sim):G.speed);
     while(G.acc>=STEP){step(G.sim,STEP);G.acc-=STEP;if(G.sim.over)break}
     flushLog();
     if(G.sim.over) endRound();

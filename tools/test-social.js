@@ -7,7 +7,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   if(f==='/firebase-config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end('window.FF_FIREBASE=null;')}
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__g=()=>G;');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b)await b.click().catch(()=>{})}}if(all)return;await ps[0].waitForTimeout(150)}};
@@ -44,6 +44,21 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   await P.anna.fill('#chatIn','Ciao Bruno!');await P.anna.press('#chatIn','Enter');
   await P.bruno.bringToFront();await P.bruno.waitForFunction(()=>document.getElementById('chatLog').textContent.includes('Ciao Bruno!'),null,{timeout:10000});
   ok(true,'Bruno legge il messaggio di Anna nella chat');
+  // Carla guarda la partita di Anna e Bruno
+  {const room=await P.anna.evaluate(()=>window.__g().room);await P.carla.bringToFront();await P.carla.evaluate(c=>window.__spec(c),room);
+   await P.carla.waitForFunction(()=>window.__g()&&window.__g().spec&&window.__g().phase==='specwait',null,{timeout:10000});
+   ok(/AnnaS/.test(await P.carla.textContent('#sc0'))&&/BrunoS/.test(await P.carla.textContent('#sc1'))&&await P.carla.isHidden('#readyBtn'),'Carla guarda la partita: '+(await P.carla.textContent('#sc0'))+' – '+(await P.carla.textContent('#sc1')));
+   for(const n of ['anna','bruno']){const p=P[n];await p.bringToFront();await p.waitForSelector('#countOv',{state:'hidden',timeout:15000}).catch(()=>{});
+     const c=await p.$('#shop [data-shopcard]:not(.off)');if(c){await c.click();const bb=await p.$('#cmBuy:not(.hidden) [data-buy]:not([disabled])');if(bb)await bb.click();if(await p.isVisible('#cardModal'))await p.click('#cmClose')}
+     await p.click('#readyBtn')}
+   await P.carla.bringToFront();await P.carla.waitForFunction(()=>['reveal','battle','result'].includes(window.__g().phase),null,{timeout:20000});
+   ok(true,'Carla vede la battaglia del round 1 appena i due sono pronti');
+   await P.carla.waitForFunction(()=>['result','specwait','over'].includes(window.__g().phase)&&window.__g().sim&&window.__g().sim.over,null,{timeout:60000});
+   for(const n of ['anna','bruno'])await P[n].waitForFunction(()=>window.__g().sim&&window.__g().sim.over,null,{timeout:60000});
+   const sc=async n=>JSON.stringify([...(await P[n].evaluate(()=>window.__g().score))]),ra=await sc('anna'),rc=await sc('carla');
+   ok(ra===rc,`Carla vede lo stesso risultato dei giocatori (Anna ${ra}, Carla ${rc})`);
+   await P.carla.click('#menuBtn');await P.carla.waitForFunction(()=>!document.getElementById('game')||document.getElementById('game').classList.contains('hidden'),null,{timeout:5000});
+   ok(true,'Carla smette di guardare e torna alla home')}
   // amicizia cercando il nickname, con avviso sul profilo
   await P.carla.bringToFront();await P.carla.fill('#friendIn','AnnaS');await P.carla.click('#friendAdd');
   await P.anna.bringToFront();await P.anna.waitForFunction(()=>window.__g()&&document.getElementById('toast').textContent.includes('CarlaS'),null,{timeout:10000});
