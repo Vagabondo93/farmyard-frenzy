@@ -296,6 +296,13 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 .playbox{max-width:620px;max-height:92vh;overflow-y:auto;display:grid;gap:12px}
 .ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ptabs button{display:grid;gap:2px;justify-items:center;text-align:center;padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:var(--chip);font:inherit;font-size:22px;color:var(--ink);cursor:pointer}
 .ptabs button b{font-size:14.5px}.ptabs button small{font-size:11.5px;color:var(--muted);font-weight:600}.ptabs button.on{border-color:#e0a91c;background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.adv{display:grid;gap:4px;font-size:13.5px;line-height:1.4;margin-top:10px;background:color-mix(in srgb,var(--gold) 10%,var(--panel));border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:14px;padding:10px 12px;text-align:left}
+.adv h4{margin:4px 0 0;font-size:13px}.adv p{margin:0}.advl{display:flex;flex-wrap:wrap;gap:4px}
+.advc{display:inline-flex;align-items:center;gap:4px;border:2px solid var(--line);border-radius:99px;padding:1px 8px 1px 2px;font-size:12.5px;font-weight:700;opacity:.55;background:var(--panel)}
+.advc .uimg{width:22px;height:22px;object-fit:contain}.advc.t{padding-left:8px;font-weight:600}
+.advc.inp{opacity:1}.advc.s.inp{border-color:var(--rsup)}.advc.g.inp{border-color:#2f7d1f}.advc.b.inp{border-color:#c0392b;background:color-mix(in srgb,#c0392b 10%,var(--panel))}
+.advn{font-size:11.5px;color:var(--muted)}
+#advTipBox{position:fixed;z-index:400;width:min(320px,calc(100vw - 16px));pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.3);border-radius:14px}#advTipBox .adv{margin:0}#advTipBox.hidden{display:none}
 .psec{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.plbl{font-weight:800}.pmodes button{font-size:13.5px;padding:6px 12px}
 .pchk{display:flex;gap:8px;align-items:center;font-weight:700}.pacts{display:grid;gap:8px}
 @media (max-width:520px){.ptabs button small{display:none}.ptabs button b{font-size:13px}}
@@ -828,6 +835,8 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <p class="empty hidden" id="modeHint" style="margin:0">Nebbia: si parte con 7 oro, servono 7 prese e al centro un bosco nasconde chi non è in linea di vista. Ha la sua classifica.</p>
         <p class="empty hidden" id="duoHint" style="margin:0">2 contro 2: un solo uovo per squadra, ognuno con il suo market. Campo più alto e round più lunghi, con campi arati che solo chi vola e la Talpa sottoterra attraversano, laghetti dove passa a nuoto l'Oca e banchi di nebbia dove si vede solo da vicino. Per ora solo amichevole.</p>
         <p class="empty hidden" id="rumbleHint" style="margin:0">Royal Rumble: fino a 8 giocatori, ognuno con 3 uova. A ogni round affronti un avversario diverso; vince l'ultimo che resta con almeno un uovo.</p>
+        <div class="psec" id="lvlRow"><span class="plbl">Livello</span><div class="seg plvl"><button data-lv="1">🌱 Principiante</button><button data-lv="2">🌿 Intermedio</button><button data-lv="3">🌳 Completo</button></div></div>
+        <p class="empty" id="lvlHint" style="margin:0"></p>
         <label class="winrow" id="winRow" for="winSel">Prese per vincere
           <select id="winSel"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="7">7</option></select>
         </label>
@@ -1725,6 +1734,31 @@ const ABIL={tacchino:['calamita','lumaca'],gallico:['calamita','lumaca','stordit
   gatto:['occhio'],talpa:['pala'],carpentiera:['staccionata'],castoro:['staccionata'],chioccia:['uovofinto'],veterinario:['croce'],puzzola:['nube'],
   apicoltore:['ape','lumaca'],lepre:['zzz'],tartaruga:['corazza'],
   capretta:['spinta','lumaca'],becco:['spinta','stordito'],capralatte:['croce','forza'],montone:['stivale','spinta','stordito']};
+// livelli per imparare (bot e amichevoli): 1 Principiante = solo Comuni, 2 Intermedio = anche Non comuni, 3 Completo = tutti
+const LVLN={1:'Principiante',2:'Intermedio',3:'Completo'};
+// Principiante: senza Capretta (evoluzioni e rallentamento sono troppo da imparare), con Lupo e Cacciatrice per chiudere il giro dei counter:
+// ladri < difensori < Lupo < Mais e Cacciatrice < Spaventapasseri
+const LVLADD={1:['lupo','cacciatore']},LVLDEL={1:['capretta']};
+const lvlEx=l=>(+l||3)>=3?[]:Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&((UNITS[k].t>+l&&!(LVLADD[+l]||[]).includes(k))||(LVLDEL[+l]||[]).includes(k)));
+// consigli mostrati nel market ai livelli Principiante e Intermedio: come si usa, con chi va d'accordo, chi batte e da chi guardarsi
+const ADV={tacchino:{s:["oca", "poliziotto", "cacciatore"],t:"Mettilo vicino al tuo uovo: attira gli attacchi e rallenta i ladri che passano."},faina:{s:["topi", "trombettiere", "lepre"],t:"Ladra veloce dei primi round: mandala dove la difesa è scoperta. Con l'uovo rallenta molto."},spaventa:{s:["mais", "cacciatore", "tacchino"],t:"Piazzalo davanti ai tiratori nemici o nel loro campo: tiene occupati gli Umani e ferma i Volanti."},mais:{s:["spaventa", "poliziotto", "cacciatore"],t:"Piazzalo sulla strada degli Animali nemici: Faina e Gazza si fermano a mangiare e i tuoi le colpiscono."},topi:{s:["faina", "trombettiere", "lepre"],t:"Costano poco e sono tre: affollano la difesa nemica, basta che uno arrivi all'uovo."},oca:{s:["cane", "tacchino", "mucca"],t:"Tienila vicino ai difensori: quando vede un ladro li fa correre più veloci."},castoro:{s:["faina", "lepre", "topi"],t:"Solo in Nebbia: mettilo dove vuoi un passaggio in più sul ruscello per i tuoi ladri."},capretta:{s:["tacchino", "oca", "mucca"],t:"Comprane tre presto: è forte nei primi round e a ★★★ scegli come evolve."},cane:{s:["cacciatore", "corvo", "oca"],t:"Il miglior guardiano contro i ladri visibili. Con il Corvo vede anche gli invisibili; con una Cacciatrice fa da ladro di riserva."},ladro:{s:["trombettiere", "topi", "assassino"],t:"Invisibile all'inizio: passa le difese prima che lo vedano. Occhio a Corvo e Poliziotto."},cacciatore:{s:["tacchino", "mucca", "spaventa"],t:"Tienila dietro e protetta: colpisce da lontano Animali e Volanti."},corvo:{s:["cane", "poliziotto", "oca"],t:"Tienilo sopra il tuo uovo: scopre Ladro, Talpa e tutti gli invisibili."},gazza:{s:["avicoltore", "falco", "faina"],t:"Ladra volante: ignora trappole e guardiani a terra. Evita Corvo, Falco e Cacciatrice."},spazzino:{s:["lupo", "faina", "ladro"],t:"Contro squadre piene di esche e trappole: le pulisce e poi va lui a rubare."},volpe:{s:["trombettiere", "procione", "faina"],t:"Solo in Nebbia: travestita passa tra i difensori. Occhio a Gufo e Gatto."},procione:{s:["faina", "lepre", "volpe"],t:"Solo in Nebbia: con altri ladri vicini si passano l'uovo e lo portano a casa più in fretta."},gatto:{s:["cane", "corvo", "oca"],t:"A metà campo caccia i ladri piccoli e fa riemergere le talpe."},mucca:{s:["cacciatore", "poliziotto", "oca"],t:"Un muro vicino all'uovo: tanta vita, spinge via i nemici e rallenta i ladri."},lupo:{s:["ladro", "faina", "trombettiere"],t:"Va a caccia dei difensori nemici e apre la strada ai tuoi ladri."},falco:{s:["gazza", "ladro", "avicoltore"],t:"Prendilo se l'avversario ha volanti: elimina Corvo, Gazza e Gufo."},chioccia:{s:["poliziotto", "cane", "bracconiere"],t:"Solo in Nebbia: l'uovo finto inganna i ladri nemici e li lascia storditi."},veterinario:{s:["mucca", "cane", "lupo"],t:"Cura gli Animali alleati: rende al meglio in una squadra di soli Animali."},avicoltore:{s:["gazza", "falco", "corvo"],t:"Con 2 o più volanti in squadra: li fa volare molto più veloci."},gufo:{s:["cane", "gatto", "poliziotto"],t:"Al centro scopre gli invisibili e la Volpe; il primo colpo fa male."},puzzola:{s:["gatto", "tacchino", "mucca"],t:"A metà campo: le nubi logorano chi passa, ottima contro i ladri fragili."},carpentiera:{s:["cacciatore", "poliziotto", "bracconiere"],t:"Piazzala sulla strada dei ladri: le staccionate li costringono a girare intorno."},lepre:{s:["trombettiere", "topi", "faina"],t:"La più veloce: perfetta per prese rapide, ma tornando con l'uovo si addormenta."},tartaruga:{s:["trombettiere", "faina", "lupo"],t:"Lenta ma non si ferma: niente trappole, esche o arresti. Teme solo chi fa tanto danno."},postina:{s:["trombettiere", "ladro", "assassino"],t:"Porta l'uovo a piena velocità e schiva i colpi corpo a corpo."},asino:{s:["cacciatore", "lupo", "ladro"],t:"Raglia e attira i nemici: un'esca che si difende mentre i tuoi ladri passano. Non prende ordini."},poliziotto:{s:["corvo", "tacchino", "mais"],t:"Il miglior contro dei ladri: tienilo vicino all'uovo."},bracconiere:{s:["poliziotto", "cacciatore", "carpentiera"],t:"Piazzalo sulla strada dei ladri: le trappole li bloccano e li feriscono."},trombettiere:{s:["faina", "topi", "lepre"],t:"Compralo se hai tanti ladri: la carica li fa correre tutti."},assassino:{s:["ladro", "postina", "gazza"],t:"Va a caccia degli Umani: ottimo contro Poliziotto, Cacciatrice e Apicoltore."}};
+let NAMEK=null;const keyOfName=n=>{if(!NAMEK){NAMEK={};for(const k in UNITS)NAMEK[UNITS[k].n.toLowerCase()]=k}return NAMEK[String(n).trim().toLowerCase()]};
+function advHtml(k){const a=ADV[k];if(!a||!G||!(G.lvl<3))return'';const pool=G.pool||[];
+  const ch=(kk,cls)=>{const u=UNITS[kk],inP=pool.includes(kk);return `<span class="advc ${cls}${inP?' inp':''}" title="${inP?'In questa partita':'Non in questa partita'}">${u.img?IC(u):''}<span>${u.n}</span></span>`};
+  const list=(txt,cls)=>String(txt||'').split(', ').map(x=>{const kk=keyOfName(x);return kk&&!UNITS[kk].hidden?ch(kk,cls):`<span class="advc t">${x}</span>`}).join('');
+  const d=UNITS[k];return `<div class="adv"><h4>💡 Consiglio</h4><p>${a.t}</p>
+    <h4>🤝 Va d'accordo con</h4><div class="advl">${a.s.filter(x=>UNITS[x]).map(x=>ch(x,'s')).join('')}</div>
+    <h4>⚔️ Forte contro</h4><div class="advl">${list(d.beats,'g')}</div>
+    <h4>🛡️ Attento a</h4><div class="advl">${list(d.loses,'b')}</div>
+    <p class="advn">Evidenziati: i personaggi che ci sono in questa partita.</p></div>`}
+const advTip=document.createElement('div');advTip.id='advTipBox';advTip.className='hidden';document.body.appendChild(advTip);
+document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-adv]');
+  if(!c||e.pointerType==='touch'||!G||!(G.lvl<3)){advTip.classList.add('hidden');return}
+  if(advTip.dataset.k!==c.dataset.adv){advTip.dataset.k=c.dataset.adv;advTip.innerHTML=advHtml(c.dataset.adv)}
+  if(!advTip.innerHTML){advTip.classList.add('hidden');return}
+  advTip.classList.remove('hidden');const r=c.getBoundingClientRect(),w=advTip.offsetWidth,h=advTip.offsetHeight;
+  let x=r.right+10;if(x+w>innerWidth-8)x=r.left-w-10;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left));
+  advTip.style.left=x+'px';advTip.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px'});
 const abilRow=k=>(ABIL[k]||[]).length?`<span class="tabil">${ABIL[k].map(a=>`<img src="icons/st/${a}.webp" alt="${STN[a]}" title="${STN[a]}">`).join('')}</span>`:'';
 // personaggi animati (cartella icons/anim/): striscia orizzontale di n fotogrammi, il personaggio guarda a destra.
 // stride = pixel percorsi per fotogramma; h = altezza in campo. Chi non è qui usa l'icona nel tondino.
@@ -1808,11 +1842,11 @@ function newMatch(o={}){
   const seed=(Date.now()&0xffffff)^0x5bd1;
   G={round:1,score:[0,0],phase:'shop',players:[mkPlayer(),mkPlayer()],lastComp:[null,null],rng:mulberry(seed),
      brng:mulberry(seed^0x9e37),sel:null,sim:null,speed:1,lost:[false,false],acc:0,revealT:0,logN:0,
-     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[])],o.picks||[]),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
+     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[]),...lvlEx(o.ranked?3:o.lvl)],o.picks||[]),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
-  G.tutorial=!!o.tutorial;G.opts=o;
+  G.tutorial=!!o.tutorial;G.opts=o;G.lvl=o.ranked?3:(+o.lvl||3);
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
@@ -1871,6 +1905,8 @@ function rollUnit(rng,round){
   const r=rng(); let tier=r<w[0]?1:r<w[0]+w[1]?2:3;
   let base=(G&&G.pool)||Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
   if(G&&G.rmb&&!G.rmb.noCount) base=base.filter(k=>(G.rmb.counts[k]||0)>0);
+  // Principiante: pochi personaggi, tutti con la stessa probabilità (altrimenti i 2 Non comuni uscirebbero troppo)
+  if(G&&G.lvl===1){const all=base.filter(k=>avail(k,round));if(all.length)return all[Math.floor(rng()*all.length)]}
   let pool=base.filter(k=>UNITS[k].t===tier&&avail(k,round));
   while(!pool.length&&tier>1){tier--;pool=base.filter(k=>UNITS[k].t===tier&&avail(k,round))}
   if(!pool.length) pool=base.filter(k=>avail(k,round));
@@ -3041,7 +3077,7 @@ function renderAll0(){
     if(!t) return `<div class="tcgbtn sold" aria-hidden="true"></div>`;
     const d=UNITS[t],two=(p.shopStar||[])[i]===2,c=shopCost(p,i),n=two?0:p.board.filter(b=>b.type===t&&b.star===1).length,off=!shop||p.gold<c;
     const hint=n===2?`<span class="merge">3ª copia → ★★${p.board.filter(b=>b.type===t&&b.star===2).length===2?'★ ⚡':''}</span>`:n===1?'<span class="merge" style="color:var(--muted)">ne hai 1</span>':'';
-    if(!COMPACT.matches) return `<div class="tcgbtn buy${off?' off':''}" role="button" tabindex="0" aria-label="Scheda di ${d.n}" data-shopcard="${i}">${tcgCard(t,two?2:1,{cost:c,foot:`${two?'<span class="merge">★★ già pronta</span>':hint}<button class="buylbl${off?' off':''}" data-buy="${i}" aria-label="Compra ${d.n} per ${c} oro" ${off?'aria-disabled="true"':''}>${off&&shop?'Oro insufficiente':'Compra · '+c+' oro'}</button>`})}</div>`;
+    if(!COMPACT.matches) return `<div class="tcgbtn buy${off?' off':''}" role="button" tabindex="0" aria-label="Scheda di ${d.n}" data-shopcard="${i}"${G.lvl<3?` data-adv="${t}"`:''}>${tcgCard(t,two?2:1,{cost:c,foot:`${two?'<span class="merge">★★ già pronta</span>':hint}<button class="buylbl${off?' off':''}" data-buy="${i}" aria-label="Compra ${d.n} per ${c} oro" ${off?'aria-disabled="true"':''}>${off&&shop?'Oro insufficiente':'Compra · '+c+' oro'}</button>`})}</div>`;
     return `<div class="shopic r-${roleOf(t)}${off?' off':''}" role="button" tabindex="0" aria-label="Scheda di ${d.n} · ${c} oro" data-shopcard="${i}">
       <span class="si-ring">${d.img?IC(d):`<span class="si-emo">${d.i}</span>`}</span><span class="si-cost${c!==(d.cost??COST[d.t])?' up':''}">${c}</span>
       ${two?'<span class="si-st">★★</span>':n?`<span class="si-have" title="Copie che hai già">${n}/3</span>`:''}<span class="si-name">${d.n}</span></div>`}).join('');
@@ -3115,7 +3151,7 @@ let CM={type:null,star:1};
 function openCard(type,star){if(typeof UM!=='undefined'&&UM!=null)closeUnitMenu();CM={type,star,buy:null};drawCard();$('cardModal').classList.remove('hidden');$('cmClose').focus()}
 function openShopCard(i){const p=ME(),t=p.shop[i];if(!t)return;CM={type:t,star:(p.shopStar||[])[i]===2?2:1,buy:i};drawCard();$('cardModal').classList.remove('hidden');$('cmClose').focus()}
 function drawCard(){const shopC=CM.buy!=null&&G&&ME().shop[CM.buy]===CM.type&&CM.star===(((ME().shopStar||[])[CM.buy]===2)?2:1)?shopCost(ME(),CM.buy):null;
-  $('cmCard').innerHTML=CM.type==='capretta'&&CM.star===3?`<div class="evo2"><p>A ★★★ la Capretta non resta Capretta: cresce in una di queste due, a tua scelta.</p><div class="evo2row"><div class="tcgbtn" data-card="becco:3">${tcgCard('becco',3)}</div><div class="tcgbtn" data-card="capralatte:3">${tcgCard('capralatte',3)}</div></div></div>`:tcgCard(CM.type,CM.star,shopC!=null?{cost:shopC}:{});
+  $('cmCard').innerHTML=CM.type==='capretta'&&CM.star===3?`<div class="evo2"><p>A ★★★ la Capretta non resta Capretta: cresce in una di queste due, a tua scelta.</p><div class="evo2row"><div class="tcgbtn" data-card="becco:3">${tcgCard('becco',3)}</div><div class="tcgbtn" data-card="capralatte:3">${tcgCard('capralatte',3)}</div></div></div>`:tcgCard(CM.type,CM.star,shopC!=null?{cost:shopC}:{})+advHtml(CM.type);
   {const el=$('cmBuy'),p=G&&ME(),i=CM.buy,ok=p&&i!=null&&G.phase==='shop'&&p.shop[i]===CM.type;el.classList.toggle('hidden',!ok);
    if(ok){const c=shopCost(p,i),poor=p.gold<c;el.innerHTML=`<span class="pill gold">Oro ${p.gold}</span><button class="btn primary" data-buy="${i}" ${poor?'disabled':''}>${poor?'Oro insufficiente':`Compra ${UNITS[CM.type].n} · ${c} oro`}</button>`}}document.querySelectorAll('[data-cs]').forEach(b=>b.classList.toggle('on',+b.dataset.cs===CM.star))}
 function closeCard(){$('cardModal').classList.add('hidden')}
@@ -3635,10 +3671,10 @@ function banStart(d){const rum=d.type==='rumble',sh=a=>{a=[...a];for(let i=a.len
 const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 // personaggi che si possono scegliere: tutti quelli della modalità, tranne i bannati e quelli già nella pool
 // ban e scelte si fanno tra tutti i personaggi della modalità; il pool si calcola solo dopo, senza i bannati e con gli scelti
-const allChars=d=>{const fog=d.variant==='fog';return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
+const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
 function pickable(d){const used=(d.bans||[]).map(b=>b.k);return allChars(d).filter(k=>!used.includes(k))}
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
-function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,d.ranked?NEWUNITS():[])}
+function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl)])}
 function nickOf(d,uid){if(d.type==='rumble'){const p=(d.players||[]).find(x=>x.uid===uid);return p?p.nick:'?'}return uid===d.host?d.hostNick:d.guestNick}
 // ---------- testata della fase di ban (stile draft): a sinistra tu, al centro fase/turno/timer, a destra l'avversario ----------
 // sides: [{id,name,me}], order: chi agisce a ogni passo, bans: [{by,k,pick}], nBan: quanti passi sono ban (gli altri sono scelte)
@@ -3829,11 +3865,11 @@ async function createRoom(ranked){
   let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked,variant:variant(),win:variant()==='fog'?7:winTarget(),
+    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked,lvl:ranked?3:LVL,variant:variant(),win:variant()==='fog'?7:winTarget(),
       seed:Math.floor(Math.random()*2e9),status:'waiting',forfeit:null,created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');
-  $('roomCode').textContent=code;$('roomKind').textContent=`${ranked?'classificata':$('banOpt').checked?'amichevole con ban':'amichevole'} ${variant()==='fog'?'in modalità Nebbia, a 7 prese':`a ${winTarget()} prese`}`;$('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');
+  $('roomCode').textContent=code;$('roomKind').textContent=`${ranked?'classificata':$('banOpt').checked?'amichevole con ban':'amichevole'}${!ranked&&LVL<3?' · '+LVLN[LVL]:''} ${variant()==='fog'?'in modalità Nebbia, a 7 prese':`a ${winTarget()} prese`}`;$('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');
   $('rumbleBox').classList.add('hidden');
   LOBBY={code,kind:'pvp',label:ranked?'partita classificata':'partita amichevole',host:true};watchPvpLobby(code,true);
 }
@@ -3850,7 +3886,7 @@ async function joinRoom(){
   if(d.status!=='waiting'||(d.guest&&d.guest!==UID)){lobbyMsg('Questa stanza è già in gioco o chiusa.');return}
   try{await ref.update({guest:UID,guestNick:PROFILE.nick,guestElo:eloOf(d.variant)})}catch(e){lobbyMsg('Non riesco a entrare nella stanza.');return}
   lobbyMsg('');
-  $('roomCode').textContent=code;$('roomKind').textContent=`${d.ranked?'classificata':'amichevole'} ${d.variant==='fog'?'in modalità Nebbia, a 7 prese':`a ${d.win} prese`}`;
+  $('roomCode').textContent=code;$('roomKind').textContent=`${d.ranked?'classificata':'amichevole'}${!d.ranked&&+d.lvl<3?' · '+LVLN[d.lvl]:''} ${d.variant==='fog'?'in modalità Nebbia, a 7 prese':`a ${d.win} prese`}`;
   $('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');$('rumbleBox').classList.add('hidden');
   LOBBY={code,kind:'pvp',label:d.ranked?'partita classificata':'partita amichevole',host:false};watchPvpLobby(code,false);
 }
@@ -3900,7 +3936,7 @@ async function tryLandscape(){if(!COARSE)return;try{if(!document.fullscreenEleme
 addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once);tryLandscape()});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
-  newMatch({mode:'pvp',bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
+  newMatch({mode:'pvp',lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
   startChat(code);rememberOpponents([{id:me?d.host:d.guest,nick:opp}]);
   toast(`Partita ${d.ranked?'classificata':'amichevole'} contro ${opp}, a ${[1,2,3,5,7].includes(+d.win)?+d.win:3} prese. Il tuo market è privato: l'avversario vede la tua squadra solo in battaglia.`);
 }
@@ -4194,7 +4230,7 @@ function duoTry(){
   duoBattle();
 }
 function startDuoOnline(code,d,meIdx){
-  newMatch({mode:'duo',online:true,room:code,seed:+d.seed||1,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
+  newMatch({mode:'duo',online:true,lvl:+d.lvl||3,room:code,seed:+d.seed||1,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
   const un=DB.collection(`rooms/${code}/dd`).onSnapshot(s=>{if(!G||!G.duo)return;G.duo.docs=s.docs.map(x=>x.data());
     for(const x of G.duo.docs) if(x.round===G.round&&!x.afk) setDeadline(x.at);
     duoTry()},()=>{});
@@ -4205,13 +4241,13 @@ async function createDuo(){
   if(!PROFILE||!DB) return;lobbyMsg('Creo la stanza…');let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({type:'duo',host:UID,players:[{uid:UID,nick:PROFILE.nick,elo:eloOf('classic')}],status:'waiting',win:winTarget(),seed:Math.floor(Math.random()*2e9),created:Date.now()});
+    await DB.doc('rooms/'+code).set({type:'duo',host:UID,players:[{uid:UID,nick:PROFILE.nick,elo:eloOf('classic')}],status:'waiting',win:winTarget(),lvl:LVL,seed:Math.floor(Math.random()*2e9),created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');watchRumbleRoom(code,true);
 }
 function startDuoBot(){
   const me=PROFILE?PROFILE.nick:'Tu',b=BOTN;
-  newMatch({mode:'duo',win:winTarget(),players:[{name:me},{name:b[0],bot:true},{name:b[1],bot:true},{name:b[2],bot:true}],meIdx:0});
+  newMatch({mode:'duo',win:winTarget(),lvl:LVL,players:[{name:me},{name:b[0],bot:true},{name:b[1],bot:true},{name:b[2],bot:true}],meIdx:0});
 }
 // --- online ---
 function cleanFull(list,uidBase){
@@ -4303,7 +4339,7 @@ function startRumbleOnline(code,d,meIdx){
   const nb=d.players.filter(p=>p.bot).length;
   toast(`Royal Rumble con ${d.players.length} giocatori${nb?` (di cui ${nb} bot)`:''}. Ogni round affronti un avversario a caso.`);
 }
-$('rumbleBot').onclick=()=>newMatch({mode:'rumble',players:[{name:PROFILE?PROFILE.nick:'Tu'},...BOTN.map(n=>({name:n,bot:true}))],meIdx:0});
+$('rumbleBot').onclick=()=>newMatch({mode:'rumble',lvl:LVL,players:[{name:PROFILE?PROFILE.nick:'Tu'},...BOTN.map(n=>({name:n,bot:true}))],meIdx:0});
 $('rumbleOnline').onclick=createRumble;
 $('duoBot').onclick=startDuoBot;
 $('duoOnline').onclick=createDuo;
@@ -4468,7 +4504,7 @@ addEventListener('scroll',()=>{if($('game').classList.contains('hidden'))return;
   for(const id of ['arenaSec','shopPanel','teamPanel']){const r=$(id).getBoundingClientRect();if(r.top<innerHeight*.4)cur=id}
   for(const b of document.querySelectorAll('[data-go]'))b.classList.toggle('on',b.dataset.go===cur)},{passive:true});
 // ---------- finestra Gioca: tipo di partita, modalità, opzioni; quando si apre una stanza diventa la lobby ----------
-let PT='bot',PM='classic';
+let PT='bot',PM='classic',LVL=(()=>{try{return +localStorage.getItem('ff-lvl')||3}catch(e){return 3}})();
 function renderPlay(){
   for(const b of document.querySelectorAll('[data-pt]'))b.classList.toggle('on',b.dataset.pt===PT);
   for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('on',b.dataset.pm===PM);
@@ -4477,6 +4513,8 @@ function renderPlay(){
   show('rumbleHint',R);show('duoHint',D);show('winRow',PM==='classic'||D);show('banRow',PT!=='ranked'&&!R&&!D);show('rankNote',PT==='ranked'&&!D);
   show('duoBot',PT==='bot'&&D);show('duoOnline',PT!=='bot'&&D);
   show('loginNote',online&&!(PROFILE&&ONLINE==='ok'));
+  const lv=PT==='bot'||(PT==='friendly'&&!R);show('lvlRow',lv);show('lvlHint',lv);for(const b of document.querySelectorAll('[data-lv]'))b.classList.toggle('on',+b.dataset.lv===LVL);
+  $('lvlHint').textContent=LVL===1?"I personaggi Comuni (senza la Capretta) più Lupo e Cacciatrice, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.":LVL===2?'Personaggi Comuni e Non comuni, con i consigli nel market.':'Tutti i personaggi, senza consigli. La partita rapida usa sempre tutti i personaggi.';
   show('botBtn',PT==='bot'&&!R&&!D);show('rumbleBot',PT==='bot'&&R);
   show('roomFriendly',PT==='friendly'&&!R&&!D);show('quickFriendly',PT==='friendly'&&!R&&!D);
   show('quickRanked',PT==='ranked'&&!R&&!D);show('roomRanked',PT==='ranked'&&!R&&!D);show('rumbleOnline',online&&R);
@@ -4485,10 +4523,10 @@ function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove
 window.openPlay=openPlay;
 $('playBtn').onclick=()=>openPlay();
 $('playClose').onclick=()=>$('playModal').classList.add('hidden');
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
+document.addEventListener('click',e=>{const v=e.target.closest('[data-lv]');if(v){LVL=+v.dataset.lv;try{localStorage.setItem('ff-lvl',LVL)}catch(x){}renderPlay();return}const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
 // la finestra lascia il posto alla lobby o alla partita
 
-$('botBtn').onclick=()=>$('banOpt').checked?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget()});
+$('botBtn').onclick=()=>$('banOpt').checked?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),lvl:LVL});
 // carta a comparsa sui personaggi della fase di ban (mouse sopra)
 const banTip=document.createElement('div');banTip.id='banTipBox';banTip.className='hidden';document.body.appendChild(banTip);
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-tipcard]');
@@ -4502,7 +4540,7 @@ function placeBanTip(e){const w=banTip.offsetWidth||280,h=banTip.offsetHeight||3
 // ---------- ban e scelte contro il bot: stesso schema dell'1 contro 1 (2 ban a testa, poi 1 scelta a testa) ----------
 let BB=null;
 function startBotBans(){
-  const seed=Math.floor(Math.random()*2e9),v=variant(),d={variant:v,seed,bansOn:true,bans:[]};
+  const seed=Math.floor(Math.random()*2e9),v=variant(),d={variant:v,seed,bansOn:true,bans:[],lvl:LVL};
   BB={d,order:Math.random()<.5?['me','bot','me','bot','me','bot']:['bot','me','bot','me','bot','me'],nBan:4,at:Date.now(),win:winTarget(),t:setInterval(botBanTick,400)};
   $('playModal').classList.add('hidden');$('botBanModal').classList.remove('hidden');renderBotBan();
 }
@@ -4525,7 +4563,7 @@ function botBanChoice(){const d=BB.d;if(d.bans.length>=BB.nBan){const c=pickable
 function botBanDo(k){
   if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan,by=BB.order[d.bans.length];d.bans.push(pick?{by,k,pick:true}:{by,k});BB.at=Date.now();
   if(d.bans.length>=BB.order.length){const b=BB;clearInterval(b.t);BB=null;$('botBanModal').classList.add('hidden');
-    newMatch({mode:'bot',variant:d.variant,win:b.win,poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d)});return}
+    newMatch({mode:'bot',variant:d.variant,win:b.win,poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d),lvl:d.lvl});return}
   renderBotBan();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB&&BB.order[BB.d.bans.length]==='me'&&b.getAttribute('aria-disabled')!=='true')botBanDo(b.dataset.bban)});
