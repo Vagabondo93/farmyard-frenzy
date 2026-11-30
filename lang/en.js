@@ -440,6 +440,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "{0} {1} · Liv. {2}{3}": "{0} {1} · Lv. {2}{3}",
 "🌫️ Solo Nebbia": "🌫️ Fog only",
 "· dal round {0}": "· from round {0}",
+"dal round {0}": "from round {0}",
 "Forte contro": "Strong against",
 "Debole contro": "Weak against",
 "Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.": "Tap a card to open it and see how the stats change at ★★ and ★★★.",

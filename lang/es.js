@@ -440,6 +440,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "{0} {1} · Liv. {2}{3}": "{0} {1} · Nv. {2}{3}",
 "🌫️ Solo Nebbia": "🌫️ Solo Niebla",
 "· dal round {0}": "· desde la ronda {0}",
+"dal round {0}": "desde la ronda {0}",
 "Forte contro": "Fuerte contra",
 "Debole contro": "Débil contra",
 "Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.": "Toca una carta para abrirla y ver cómo cambian las estadísticas con ★★ y ★★★.",
