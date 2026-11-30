@@ -690,7 +690,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Cacciatrice, Falco, Gatto": "Cazadora, Halcón, Gato",
 "Ladro, Faina, Topi, Toro": "Ladrón, Garduña, Ratones, Toro",
 "Volanti, Talpa, Spazzino": "Voladores, Topo, Barrendero",
-"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti, poi lo difende. Il ponte dura tutto il round e lo usano tutti.": "Puente: al principio construye en 2 s un puente sobre el arroyo, a la altura donde lo colocas, y luego lo defiende. El puente dura toda la ronda y lo usan todos.",
+"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti. Il ponte dura tutto il round e lo usano tutti. Guardiano del ponte: non lo lascia mai, nemmeno per chi ha l'uovo, e sul ponte fa danno ×3.": "Puente: al principio construye en 2 s un puente sobre el arroyo, a la altura donde lo colocas. El puente dura toda la ronda y lo usan todos. Guardián del puente: nunca lo abandona, ni siquiera por quien lleva el huevo, y sobre el puente hace daño ×3.",
 "Talpa, squadre lente": "Topo, equipos lentos",
 "Falco, Cacciatrice, Lupo": "Halcón, Cazadora, Lobo",
 "La ladra più veloce, anche con l'uovo. Pisolino: con l'uovo, appena rientra nella sua metà campo, dorme 4 s (3 s a ★★); se la colpiscono si sveglia.": "La ladrona más rápida, también con el huevo. Siesta: con el huevo, en cuanto vuelve a su mitad duerme 4 s (3 s a ★★); si la golpean se despierta.",

@@ -690,7 +690,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Cacciatrice, Falco, Gatto": "Hunter, Falcon, Cat",
 "Ladro, Faina, Topi, Toro": "Thief, Marten, Mice, Bull",
 "Volanti, Talpa, Spazzino": "Flyers, Mole, Sweeper",
-"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti, poi lo difende. Il ponte dura tutto il round e lo usano tutti.": "Bridge: at the start he builds a bridge over the stream in 2 s, at the height where you place him, then guards it. The bridge lasts the whole round and everyone uses it.",
+"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti. Il ponte dura tutto il round e lo usano tutti. Guardiano del ponte: non lo lascia mai, nemmeno per chi ha l'uovo, e sul ponte fa danno ×3.": "Bridge: at the start he builds a bridge over the stream in 2 s, at the height where you place him. The bridge lasts the whole round and everyone uses it. Bridge keeper: he never leaves it, not even for the egg carrier, and on the bridge he deals ×3 damage.",
 "Talpa, squadre lente": "Mole, slow teams",
 "Falco, Cacciatrice, Lupo": "Falcon, Hunter, Wolf",
 "La ladra più veloce, anche con l'uovo. Pisolino: con l'uovo, appena rientra nella sua metà campo, dorme 4 s (3 s a ★★); se la colpiscono si sveglia.": "The fastest thief, even with the egg. Nap: with the egg, as soon as she is back in her half she sleeps 4 s (3 s at ★★); a hit wakes her up.",

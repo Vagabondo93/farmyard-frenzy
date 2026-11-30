@@ -1652,7 +1652,7 @@ const UNITS={
  carpentiera:{n:'Carpentiera',i:'🪚',t:2,cost:2,minRound:3,classicOnly:true,tags:['Umano'],hp:60,dmg:4,spd:55,rng:18,cd:1,role:'guard',guardR:170,wander:[200,380],spawns:{type:'staccionata',every:3,max:3},
    d:"Costruisce: una Staccionata ogni 3 s (fino a 3) attorno al punto in cui la piazzi. I nemici a terra devono aggirarla o abbatterla.",beats:'Ladro, Faina, Topi, Toro',loses:'Volanti, Talpa, Spazzino'},
  castoro:{n:'Castoro',i:'🦫',t:1,cost:1,fogOnly:true,tags:['Animale'],hp:125,dmg:10,spd:62,rng:18,cd:1,role:'guard',guardR:120,bridge:2,
-   d:"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti, poi lo difende. Il ponte dura tutto il round e lo usano tutti.",beats:'Talpa, squadre lente',loses:'Falco, Cacciatrice, Lupo'},
+   d:"Ponte: all'inizio costruisce in 2 s un ponte sul ruscello, all'altezza a cui lo metti. Il ponte dura tutto il round e lo usano tutti. Guardiano del ponte: non lo lascia mai, nemmeno per chi ha l'uovo, e sul ponte fa danno ×3.",beats:'Talpa, squadre lente',loses:'Falco, Cacciatrice, Lupo'},
  lepre:{n:'Lepre',i:'🐇',t:2,tags:['Animale','Ladro','Piccolo'],hp:30,dmg:0,spd:103,carry:.85,role:'thief',nap:4,
    d:"La ladra più veloce, anche con l'uovo. Pisolino: con l'uovo, appena rientra nella sua metà campo, dorme 4 s (3 s a ★★); se la colpiscono si sveglia.",beats:'Squadre lente, Tacchino, Mucca',loses:'Gatto, Gufo, Oca'},
  tartaruga:{n:'Tartaruga',i:'🐢',t:3,cost:2,tags:['Animale','Ladro'],hp:215,dmg:0,spd:40,carry:1,role:'thief',unstoppable:true,noLure:true,shell:true,
@@ -2280,7 +2280,7 @@ function pickTarget(u,S){
   for(const e of en){
     if(!canTarget(u,e)) continue;
     const d=dist(u,e);
-    if(anc&&e.carrying!==u.side&&dist(anc,e)>u.leash&&d>50) continue;
+    if(anc&&(e.carrying!==u.side||u.role==='hold')&&dist(anc,e)>u.leash&&d>50) continue; // chi tiene un punto (Castoro sul ponte) non lo lascia nemmeno per chi ha l'uovo
     // chi scappa con il nostro uovo: i difensori lo inseguono prima di tutto, il controllo se è a tiro, gli attaccanti con una spinta
     const rl=u.order==='guardia'||u.order==='scorta'||u.order==='centro'?'def':u.order==='assalto'?'atk':roleOf(u.type),egg=e.carrying===u.side?(rl==='def'?10000:rl==='ctl'?(d<250?600:0):rl==='atk'?150:0):0;
     const s=prioOf(u,e)*120-d+egg+(u.order==='deboli'&&d<200?(1-e.hp/e.maxHp)*400-e.hp*2:0);
@@ -2361,6 +2361,8 @@ function attack(u,t,S){
   u.cd=u.def.cd;if(Math.abs(t.x-u.x)>1)u.face=u.aimFace=t.x>u.x?1:-1;
   let dmg=u.dmg; if(u.def.bonus) for(const tag of t.def.tags) if(u.def.bonus[tag]) dmg*=u.def.bonus[tag];
   if(u.def.bonusType&&u.def.bonusType[t.type]) dmg*=u.def.bonusType[t.type];
+  // Castoro: sul suo ponte fa danno triplo (chi passa di lì lo trova a difenderlo)
+  if(u.def.bridge&&u.hold&&Math.abs(t.y-u.hold.y)<BW+14&&Math.abs(t.x-RX)<RW+30){dmg*=3;if(!u.brFx||S.t-u.brFx>2){u.brFx=S.t;fx(S,t.x,t.y-26,'il mio ponte!','#ffe6a8')}}
   if(u.def.ambush&&!u.ambushed){u.ambushed=true;dmg*=u.def.ambush;u.invis=0;fx(S,t.x,t.y-26,'Agguato!','#fff6c4')}
   if(roleOf(u.type)==='def'||u.order==='guardia')for(const a of S.units)if(a.alive&&a!==u&&a.side===u.side&&a.def.milk&&dist(a,u)<a.def.milk.r){dmg*=a.def.milk.mul;break}// Capra da latte
   if(u.def.ranged) u.shots=(u.shots||0)+1;
@@ -2533,6 +2535,8 @@ function step(S,dt){
       else{u.invis=0;fx(S,u.x,u.y-20,'Scoperto!','#fff6c4');log(S,`${nm(e)} scopre ${nm(u)}`)}
       break}
   }
+  // Scorta senza più ladri da accompagnare: torna al comportamento normale del personaggio
+  for(const u of live) if(u.alive&&u.order==='scorta'&&!allyThief(u,S)){u.order=null;u.role=u.def.role;u.leash=u.def.guardR||0}
   for(const u of live) if(u.alive&&u.def.sweeper){
     const work=live.some(e=>e.alive&&e.side!==u.side&&e.def.tags.includes('Oggetto'))||S.traps.some(t=>t.armed&&t.side!==u.side);
     if(!work&&!u.turned&&!POSORD.includes(u.order)){u.turned=true;u.role='thief';fx(S,u.x,u.y-24,'va a rubare!','#ffe680');log(S,`${nm(u)} non ha più esche da pulire e va a rubare l'uovo`)}
