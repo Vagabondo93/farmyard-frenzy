@@ -3862,11 +3862,11 @@ async function createRoom(ranked){
   let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked,lvl:ranked?3:LVL,variant:variant(),win:variant()==='fog'?7:winTarget(),
+    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,variant:variant(),win:variant()==='fog'?7:winTarget(),
       seed:Math.floor(Math.random()*2e9),status:'waiting',forfeit:null,created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');
-  $('roomCode').textContent=code;$('roomKind').textContent=`${ranked?'classificata':$('banOpt').checked?'amichevole con ban':'amichevole'}${!ranked&&LVL<3?' · '+LVLN[LVL]:''} ${variant()==='fog'?'in modalità Nebbia, a 7 prese':`a ${winTarget()} prese`}`;$('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');
+  $('roomCode').textContent=code;$('roomKind').textContent=`${ranked?'classificata':$('banOpt').checked&&LVL===3?'amichevole con ban':'amichevole'}${!ranked&&LVL<3?' · '+LVLN[LVL]:''} ${variant()==='fog'?'in modalità Nebbia, a 7 prese':`a ${winTarget()} prese`}`;$('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');
   $('rumbleBox').classList.add('hidden');
   LOBBY={code,kind:'pvp',label:ranked?'partita classificata':'partita amichevole',host:true};watchPvpLobby(code,true);
 }
@@ -4507,7 +4507,7 @@ function renderPlay(){
   for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('on',b.dataset.pm===PM);
   $('modeSel').value=PM==='fog'?'fog':'classic';$('modeSel').onchange();
   const R=PM==='rumble',D=PM==='duo',show=(id,on)=>$(id).classList.toggle('hidden',!on),online=PT!=='bot';
-  show('rumbleHint',R);show('duoHint',D);show('winRow',PM==='classic'||D);show('banRow',PT!=='ranked'&&!R&&!D);show('rankNote',PT==='ranked'&&!D);
+  show('rumbleHint',R);show('duoHint',D);show('winRow',PM==='classic'||D);show('banRow',PT!=='ranked'&&!R&&!D&&LVL===3);show('rankNote',PT==='ranked'&&!D);
   show('duoBot',PT==='bot'&&D);show('duoOnline',PT!=='bot'&&D);
   show('loginNote',online&&!(PROFILE&&ONLINE==='ok'));
   const lv=PT==='bot'||(PT==='friendly'&&!R);show('lvlRow',lv);show('lvlHint',lv);for(const b of document.querySelectorAll('[data-lv]'))b.classList.toggle('on',+b.dataset.lv===LVL);
@@ -4523,7 +4523,7 @@ $('playClose').onclick=()=>$('playModal').classList.add('hidden');
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lv]');if(v){LVL=+v.dataset.lv;try{localStorage.setItem('ff-lvl',LVL)}catch(x){}renderPlay();return}const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
 // la finestra lascia il posto alla lobby o alla partita
 
-$('botBtn').onclick=()=>$('banOpt').checked?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),lvl:LVL});
+$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),lvl:LVL});
 // carta a comparsa sui personaggi della fase di ban (mouse sopra)
 const banTip=document.createElement('div');banTip.id='banTipBox';banTip.className='hidden';document.body.appendChild(banTip);
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-tipcard]');
