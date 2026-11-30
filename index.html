@@ -129,6 +129,7 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .metatab th[data-ms]{cursor:pointer;user-select:none;white-space:nowrap}.metatab th[data-ms]:hover{color:var(--ink)}.metatab th.on{color:var(--ink)}.metatab th.on::after{content:' ' attr(data-dir);font-size:10px}
 .metatab tr.mr td{background:color-mix(in srgb,var(--rc,transparent) 9%,transparent)}.metatab tr.mr td:first-child{border-left:4px solid var(--rc,transparent)}
 .metatab tr.r-thief{--rc:var(--rthief)}.metatab tr.r-def{--rc:var(--rdef)}.metatab tr.r-atk{--rc:var(--ratk)}.metatab tr.r-ctl{--rc:var(--rctl)}.metatab tr.r-sup{--rc:var(--rsup)}
+.mpairs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.mpair{display:flex;align-items:center;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px;font-size:13.5px}.mpair .uimg{width:34px;height:34px;object-fit:contain}.mpair .uimg+.uimg{margin-left:-10px}
 .metatab .bar{display:inline-block;height:7px;border-radius:4px;background:#e0a91c;vertical-align:middle;margin-left:6px}.metatab .na{color:var(--muted)}
 .mailbox{max-width:560px;max-height:90vh;overflow-y:auto}.mailbox textarea,.mailbox select,.mailbox input{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .maillist{list-style:none;margin:0;padding:0;display:grid;gap:8px}.maillist li{background:var(--chip);border-radius:12px;padding:10px 12px;display:grid;gap:4px}
@@ -922,7 +923,8 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <div class="seg"><button class="on" data-mm="all">Tutte</button><button data-mm="classic">Classica</button><button data-mm="fog">🌫️ Nebbia</button><button data-mm="rumble">👑 Rumble</button><button data-mm="duo">👥 2v2</button></div>
         <div class="seg"><button class="on" data-mk="all">Tutte</button><button data-mk="ranked">🏆 Classificate</button><button data-mk="friendly">🤝 Amichevoli</button><button data-mk="pve">🤖 Contro i bot</button></div></div>
       <p class="empty" id="metaNote" style="margin:6px 0">Dalle scelte dei giocatori in tutte le partite, anche contro i bot (il tutorial no): quanto viene preso ogni personaggio quando compare nel market, quanto vince quando scende in campo e quanto spesso riceve un ordine.</p>
-      <div class="scroll"><table class="metatab"><thead><tr><th data-ms="name">Personaggio</th><th data-ms="pick">Preso quando compare</th><th data-ms="wr">Round vinti in campo</th><th data-ms="n">Round giocati</th><th data-ms="ord">Con un ordine</th><th>Ordine preferito</th></tr></thead><tbody id="metaBody"></tbody></table></div>
+      <div class="scroll"><table class="metatab"><thead><tr><th data-ms="name">Personaggio</th><th data-ms="pick">Preso quando compare</th><th data-ms="wr">Round vinti in campo</th><th data-ms="n">Round giocati</th><th data-ms="ord">Con un ordine</th><th data-ms="ban" title="Nelle partite con la fase di ban">Bannato</th><th data-ms="pkr" title="Nelle partite con la fase di ban">Scelto</th><th data-ms="star" title="Round in campo a ★★ o più">★★ o più</th><th data-ms="surv" title="Round in cui è ancora in piedi alla fine">Sopravvive</th><th data-ms="capr" title="Round in campo in cui ha portato a casa l'uovo">Porta l'uovo</th><th>Ordine preferito</th></tr></thead><tbody id="metaBody"></tbody></table></div>
+      <h4 style="margin:14px 0 6px">🤝 Coppie vincenti</h4><div class="mpairs" id="metaPairs"></div>
       <button class="linkbtn hidden" id="metaMore">Mostra tutti i personaggi</button>
     </div>
     <div class="panel hidden" id="socialPanel">
@@ -1869,7 +1871,8 @@ function newMatch(o={}){
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
   // statistiche anonime delle scelte (sezione Meta della home); il tutorial e i livelli Principiante e Intermedio non contano
-  G.tel=G.tutorial||G.lvl<3?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{}};G.players[G.me].isMe=true;
+  G.tel=G.tutorial||G.lvl<3?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{},s2:{},s3:{},al:{},cap:{},pw:{},pl:{},ba:{},pk:{}};
+  if(G.tel){for(const k of G.bans)G.tel.ba[k]=1;for(const k of G.picks)G.tel.pk[k]=1}G.players[G.me].isMe=true;
   $('log').innerHTML='<div class="empty">Gli eventi della battaglia appariranno qui.</div>';
   showGame(true);startShop();
   if(!G.tutorial)startCountdown();
@@ -2975,9 +2978,17 @@ addEventListener('appinstalled',()=>{$('installBtn').classList.add('hidden');toa
 const telAdd=(m,k,n=1)=>{m[k]=(m[k]||0)+n};
 function telOffer(list){if(G&&G.tel)for(const t of list)telAdd(G.tel.of,t)}
 function telBuy(t){if(G&&G.tel)telAdd(G.tel.bo,t)}
+// per round: in campo, vinti/persi, ordini, stelle (★★/★★★), chi è vivo a fine round, chi ha portato l'uovo, coppie di personaggi
 function telRound(o){const T=G&&G.tel;if(!T||!o||!G.telField)return;const seen=new Set();
+  for(const k of ['s2','s3','al','cap','pw','pl'])T[k]=T[k]||{};
+  const mine=G.telField.map(u=>u.u),side=G.sim?G.sim.units.find(x=>x.buid!=null&&mine.includes(x.buid))?.side:null;
+  const alive=new Set((G.sim?G.sim.units:[]).filter(x=>x.alive&&x.side===side&&x.buid!=null).map(x=>x.buid));
   for(const u of G.telField){if(u.o){telAdd(T.oc,u.t);telAdd(T.ot,u.t+'|'+u.o)}
-    if(seen.has(u.t))continue;seen.add(u.t);telAdd(T.fi,u.t);if(o.winner!=null)telAdd(o.winner===G.me?T.dw:T.dl,u.t)}
+    if(seen.has(u.t))continue;seen.add(u.t);telAdd(T.fi,u.t);if(o.winner!=null)telAdd(o.winner===G.me?T.dw:T.dl,u.t);
+    const st=Math.max(...G.telField.filter(x=>x.t===u.t).map(x=>x.s||1));if(st>=2)telAdd(T.s2,u.t);if(st>=3)telAdd(T.s3,u.t);
+    if(G.telField.some(x=>x.t===u.t&&alive.has(x.u)))telAdd(T.al,u.t)}
+  if(o.winner!=null&&o.winner===G.me&&o.by&&o.by.type)telAdd(T.cap,o.by.type);
+  if(o.winner!=null){const ts=[...seen].sort();for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++)telAdd(o.winner===G.me?T.pw:T.pl,ts[i]+'|'+ts[j])}
   G.telField=null}
 // si salva a ogni fine round (sempre lo stesso documento della partita), così contano anche le partite chiuse a metà
 function telSave(res){const T=G&&G.tel;if(!T||!DB||!UID||!Object.keys(T.of).length)return;
@@ -2988,7 +2999,7 @@ function telSend(res){if(!G||G.telSent)return;G.telSent=true;telSave(res)}
 // ---------- flusso round ----------
 function startBattle(){
   wakeOn();
-  if(G.tel)G.telField=ME().board.filter(b=>!b.bench).map(b=>({t:b.type,o:b.order||null}));
+  if(G.tel)G.telField=ME().board.filter(b=>!b.bench).map(b=>({t:b.type,o:b.order||null,s:b.star||1,u:b.uid}));
   G.lastComp=[0,1].map(s=>G.players[s].board.filter(b=>!b.bench).map(b=>({...b})));
   G.sim=makeSim(G.mode==='pvp'||(G.duo&&G.duo.online)?((G.seedBase*31+G.round*7919)>>>0):G.mode==='rumble'?G.rmb.mySeed:Math.floor(G.rng()*1e9));G.phase='reveal';G.revealT=1.8;G.acc=0;G.logN=0;
   $('log').innerHTML='';
@@ -3422,23 +3433,29 @@ function renderMeta(){const body=$('metaBody');if(!body)return;
   // tipo di partita: online classificata, online amichevole, contro i bot (conta solo la squadra del giocatore)
   const pve=x=>x.mode==='bot'||x.online===false;
   const L=(META||[]).filter(x=>METAKIND==='all'||(METAKIND==='ranked'?x.ranked:METAKIND==='pve'?pve(x):!x.ranked&&!pve(x))).filter(x=>METAMODE==='all'||(METAMODE==='classic'?x.mode!=='rumble'&&x.mode!=='duo'&&x.variant!=='fog':METAMODE==='fog'?x.variant==='fog':x.mode===METAMODE));
-  const S={};const g=k=>S[k]||(S[k]={of:0,bo:0,fi:0,dw:0,dl:0,oc:0,ot:{}});
+  const S={};const g=k=>S[k]||(S[k]={of:0,bo:0,fi:0,dw:0,dl:0,oc:0,ot:{},s2:0,s3:0,al:0,cap:0,ba:0,pk:0});let NB=0;const PW={},PL={};
   for(const x of L){for(const k in x.of)g(k).of+=+x.of[k]||0;for(const k in x.bo||{})g(k).bo+=+x.bo[k]||0;for(const k in x.fi||{})g(k).fi+=+x.fi[k]||0;
     for(const k in x.dw||{})g(k).dw+=+x.dw[k]||0;for(const k in x.dl||{})g(k).dl+=+x.dl[k]||0;for(const k in x.oc||{})g(k).oc+=+x.oc[k]||0;
-    for(const k in x.ot||{}){const [t,o]=k.split('|');if(ORDERS[o])g(t).ot[o]=(g(t).ot[o]||0)+(+x.ot[k]||0)}}
-  const rows=Object.entries(S).filter(([k,v])=>UNITS[k]&&!UNITS[k].hidden&&v.of>0).map(([k,v])=>({k,...v,pick:v.bo/v.of,wr:v.dw+v.dl?v.dw/(v.dw+v.dl):null,ord:v.fi?v.oc/v.fi:null,
+    for(const k in x.ot||{}){const [t,o]=k.split('|');if(ORDERS[o])g(t).ot[o]=(g(t).ot[o]||0)+(+x.ot[k]||0)}
+    for(const f of ['s2','s3','al','cap','ba','pk'])for(const k in x[f]||{})g(k)[f]+=+x[f][k]||0;
+    if(Object.keys(x.ba||{}).length||Object.keys(x.pk||{}).length)NB++;
+    for(const k in x.pw||{})PW[k]=(PW[k]||0)+(+x.pw[k]||0);for(const k in x.pl||{})PL[k]=(PL[k]||0)+(+x.pl[k]||0)}
+  const rows=Object.entries(S).filter(([k,v])=>UNITS[k]&&!UNITS[k].hidden&&(v.of>0||v.ba>0)).map(([k,v])=>({k,...v,pick:v.of?v.bo/v.of:0,ban:NB?v.ba/NB:null,pkr:NB?v.pk/NB:null,star:v.fi?v.s2/v.fi:null,surv:v.fi?v.al/v.fi:null,capr:v.fi?v.cap/v.fi:null,wr:v.dw+v.dl?v.dw/(v.dw+v.dl):null,ord:v.fi?v.oc/v.fi:null,
     fav:Object.entries(v.ot).sort((a,b)=>b[1]-a[1])[0],n:v.dw+v.dl}));
   // ordinamento: si clicca l'intestazione (dal più grande al più piccolo, di nuovo per invertire); i valori mancanti vanno in fondo
-  const sv=r=>METASORT==='name'?UNITS[r.k].n:METASORT==='wr'?(r.n>=5?r.wr:null):METASORT==='ord'?(r.fi>=5?r.ord:null):r[METASORT];
+  const sv=r=>METASORT==='name'?UNITS[r.k].n:METASORT==='wr'?(r.n>=5?r.wr:null):['ord','star','surv','capr'].includes(METASORT)?(r.fi>=5?r[METASORT]:null):r[METASORT];
   rows.sort((a,b)=>{const x=sv(a),y=sv(b);if(x==null&&y==null)return b.pick-a.pick;if(x==null)return 1;if(y==null)return -1;return METASORT==='name'?METADIR*-1*String(x).localeCompare(String(y)):METADIR*(x-y)||b.pick-a.pick});
   for(const th of document.querySelectorAll('[data-ms]')){th.classList.toggle('on',th.dataset.ms===METASORT);th.dataset.dir=th.dataset.ms===METASORT?(METADIR<0?'▼':'▲'):''}
   $('metaNote').textContent=L.length<5?`Servono più partite per una statistica affidabile: per ora ${L.length}. Le statistiche si riempiono man mano che si gioca.`:
     `Ultime ${L.length} partite (tutte le modalità tranne il tutorial; contro i bot contano solo le scelte del giocatore): quanto viene preso ogni personaggio quando compare nel market, quanto vince quando scende in campo e quanto spesso riceve un ordine.`;
   const pc=v=>v==null?'<span class="na">—</span>':`${Math.round(v*100)}%<span class="bar" style="width:${Math.round(v*60)}px"></span>`;
   const show=METAALL?rows:rows.slice(0,12);
-  body.innerHTML=show.length?show.map(r=>`<tr class="mr r-${roleOf(r.k)}"><td>${IC(UNITS[r.k])}${UNITS[r.k].n}</td><td>${pc(Math.min(1,r.pick))} <small class="na">${r.bo}/${r.of}</small></td><td>${r.dw+r.dl>=5?pc(r.wr):'<span class="na">—</span>'}</td><td>${r.n||'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(Math.min(1,r.ord)):'<span class="na">—</span>'}</td><td>${r.fav?OIC(ORDERS[r.fav[0]])+' '+ORDERS[r.fav[0]].n:'<span class="na">—</span>'}</td></tr>`).join('')
-    :'<tr><td colspan="6" class="na">Ancora nessuna partita registrata.</td></tr>';
-  $('metaMore').classList.toggle('hidden',METAALL||rows.length<=12)}
+  body.innerHTML=show.length?show.map(r=>`<tr class="mr r-${roleOf(r.k)}"><td>${IC(UNITS[r.k])}${UNITS[r.k].n}</td><td>${pc(Math.min(1,r.pick))} <small class="na">${r.bo}/${r.of}</small></td><td>${r.dw+r.dl>=5?pc(r.wr):'<span class="na">—</span>'}</td><td>${r.n||'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(Math.min(1,r.ord)):'<span class="na">—</span>'}</td><td>${NB>=3?pc(r.ban):'<span class="na">—</span>'}</td><td>${NB>=3?pc(r.pkr):'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(r.star)+(r.s3?` <small class="na">★★★ ${r.s3}</small>`:''):'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(r.surv):'<span class="na">—</span>'}</td><td>${r.fi>=5&&r.capr!=null?pc(Math.min(1,r.capr)):'<span class="na">—</span>'}</td><td>${r.fav?OIC(ORDERS[r.fav[0]])+' '+ORDERS[r.fav[0]].n:'<span class="na">—</span>'}</td></tr>`).join('')
+    :'<tr><td colspan="11" class="na">Ancora nessuna partita registrata.</td></tr>';
+  $('metaMore').classList.toggle('hidden',METAALL||rows.length<=12);
+  // coppie vincenti: le coppie di personaggi in campo insieme con più round vinti (almeno 5 round decisi)
+  const pr=Object.keys({...PW,...PL}).map(k=>{const w=PW[k]||0,l=PL[k]||0;return{k,w,l,n:w+l,wr:w/(w+l||1)}}).filter(x=>x.n>=5&&x.k.split('|').every(t=>UNITS[t])).sort((a,b)=>b.wr-a.wr||b.n-a.n).slice(0,6);
+  $('metaPairs').innerHTML=pr.length?pr.map(x=>{const [a,b]=x.k.split('|');return `<div class="mpair">${IC(UNITS[a])}${IC(UNITS[b])}<span><b>${UNITS[a].n} + ${UNITS[b].n}</b><br>${Math.round(x.wr*100)}% <small class="na">${x.w}/${x.n} round</small></span></div>`}).join(''):'<p class="na" style="margin:0;grid-column:1/-1">Servono più round giocati: compaiono le coppie con almeno 5 round decisi.</p>'}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-mm]');if(t){METAMODE=t.dataset.mm;renderMeta()}const k=e.target.closest('[data-mk]');if(k){METAKIND=k.dataset.mk;renderMeta()}});
 $('metaMore').onclick=()=>{METAALL=true;renderMeta()};
 document.addEventListener('click',e=>{const th=e.target.closest('[data-ms]');if(!th)return;const k=th.dataset.ms;if(METASORT===k)METADIR=-METADIR;else{METASORT=k;METADIR=k==='name'?1:-1}renderMeta()});
