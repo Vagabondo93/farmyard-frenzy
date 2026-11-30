@@ -74,6 +74,44 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .lobbyinv,.lobbychat,.banbox{display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:10px}
 #lobbyFriends{display:flex;flex-wrap:wrap;gap:6px}
 .banpool{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+/* fase di ban stile draft: testata fissa in alto con i due giocatori ai lati e turno/timer al centro */
+.draft{position:sticky;top:-22px;z-index:3;margin:0 -24px;padding:10px 16px;background:var(--panel);border-bottom:2px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:10px;align-items:center;box-shadow:0 6px 10px -8px rgba(0,0,0,.35)}
+.dside{display:grid;gap:4px;justify-items:start;padding:6px 8px;border-radius:12px;border:2px solid transparent}
+.dside.mir{justify-items:end;text-align:right}.dside.mir .dslots{flex-direction:row-reverse}
+.dside.me .dname{color:var(--blue,#2f6fd6)}.dside:not(.me) .dname{color:var(--red,#d23f2d)}
+.dside.turn{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.dname{font-size:14px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dslots{display:flex;gap:10px;flex-wrap:wrap}.dgrp{display:flex;gap:4px}
+.dsl{width:42px;height:42px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;position:relative;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.dsl.ban.full{border:2px solid #c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}.dsl.ban.full .uimg{filter:grayscale(1);opacity:.6}
+.dsl.ban.full::after{content:'';position:absolute;inset:4px;background:linear-gradient(45deg,transparent 46%,#c0392b 46% 54%,transparent 54%)}
+.dsl.pick{border-color:#f2c230;border-radius:50%}.dsl.pick.full{border:3px solid #f2c230;background:color-mix(in srgb,#f2c230 18%,transparent)}
+.dsl .uimg,.dsl .bic{width:34px;height:34px;object-fit:contain;font-size:26px;line-height:34px}
+.dsl.next{border-style:solid;border-color:var(--gold);animation:dpulse 1s ease-in-out infinite}
+@keyframes dpulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 45%,transparent)}}
+@media (prefers-reduced-motion:reduce){.dsl.next{animation:none}}
+.dmid{display:grid;justify-items:center;gap:2px;min-width:150px;text-align:center}
+.dphase{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.dturn{font-size:15px}.dturn.me{color:var(--blue,#2f6fd6)}
+.dtime{font-family:var(--f-display);font-size:30px;line-height:1}
+.dbar{width:140px;height:6px;border-radius:99px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.dbar i{display:block;height:100%;background:var(--gold);transition:width .4s linear}
+.dleg{font-size:11px;color:var(--muted);display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:center}.dleg i{width:10px;height:10px;border-radius:3px;display:inline-block}.dleg i.b{background:#c0392b}.dleg i.p{background:#f2c230;border-radius:50%;margin-left:6px}
+.dmany{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.draft:has(.dmany){grid-template-columns:1fr}
+.dtools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px}.dtools .dfilt{flex-wrap:wrap}.dtools input{flex:1;min-width:160px;font:inherit;font-size:16px;padding:7px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card,#fff);color:inherit}
+.dfilt button.r-thief.on{background:var(--rthief);color:#fff}.dfilt button.r-def.on{background:var(--rdef);color:#fff}.dfilt button.r-atk.on{background:var(--ratk);color:#fff}.dfilt button.r-ctl.on{background:var(--rctl);color:#fff}.dfilt button.r-sup.on{background:var(--rsup);color:#fff}
+.mbox.drafting .rcode,.mbox.drafting #roomWait,.mbox.drafting #lobbyMembers,.mbox.drafting .lobbyinv{display:none}
+.mbox.drafting .banbox{border-top:0;padding-top:0}
+@media (min-width:900px){
+  .mbox.drafting{max-width:min(1500px,calc(100vw - 24px));width:100%;max-height:94vh;grid-template-columns:minmax(0,1fr) 320px;align-items:start;column-gap:20px}
+  .mbox.drafting>*{grid-column:1}
+  #botBanModal .mbox.drafting{grid-template-columns:minmax(0,1fr);max-width:min(1200px,calc(100vw - 24px))}
+  .mbox.drafting>.lobbychat{grid-column:2;grid-row:1/span 12;position:sticky;top:0;border-top:0;padding-top:0;max-height:calc(94vh - 60px)}
+  .mbox.drafting>.lobbychat .chatlog{max-height:none;height:calc(94vh - 170px)}
+  .mbox.drafting .draft{padding:12px 20px}.mbox.drafting .dsl{width:58px;height:58px}.mbox.drafting .dsl .uimg,.mbox.drafting .dsl .bic{width:48px;height:48px}
+  .mbox.drafting .dname{font-size:17px}.mbox.drafting .dtime{font-size:40px}.mbox.drafting .dbar{width:200px}
+  .mbox.drafting .banpool{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.mbox.drafting .banpool .pchip .uimg{width:72px;height:72px}
+}
+@media (max-width:560px){.draft{grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px}.draft>.dmid{grid-column:1/-1;grid-row:1}.dmid{min-width:0}.dtime{font-size:24px}.dsl{width:36px;height:36px}.dsl .uimg{width:28px;height:28px}.dleg{display:none}}
 .banpool .pchip{border:0;border-bottom:4px solid var(--rsup);font:inherit;display:grid;justify-items:center;gap:3px;padding:8px 4px 6px;border-radius:12px;font-size:12px;line-height:1.15;text-align:center;position:relative}
 .banpool .pchip.r-thief{border-bottom-color:var(--rthief)}.banpool .pchip.r-def{border-bottom-color:var(--rdef)}.banpool .pchip.r-atk{border-bottom-color:var(--ratk)}.banpool .pchip.r-ctl{border-bottom-color:var(--rctl,#8a6a1f)}
 .banpool .pchip .uimg,.banpool .pchip .bic{width:58px;height:58px;font-size:44px;line-height:58px;object-fit:contain}
@@ -793,22 +831,22 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
           <div id="mmBox" class="hidden mmbox"><span id="mmText">Cerco un avversario…</span><button class="btn" id="mmCancel">Annulla</button></div>
         </div>
       </div></div>
-      <div id="botBanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="botBanT"><div class="mbox lobbybox">
+      <div id="botBanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="botBanT"><div class="mbox lobbybox drafting">
         <div class="row" style="align-items:center"><h2 id="botBanT" style="margin:0">Ban e scelte contro il bot</h2><button class="linkbtn" id="botBanClose">Annulla</button></div>
-        <p id="botBanText" style="margin:0;font-weight:700"></p>
-        <div class="banpool" id="botBanPool"></div>
+        <p id="botBanText" class="sr" aria-live="polite"></p>
+        <div class="banbox"><div class="draft" id="botBanHead"></div><div class="dtools" data-bfbox></div><div class="banpool" id="botBanPool"></div></div>
       </div></div>
       <div id="roomBox" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="roomTitle"><div class="mbox lobbybox">
         <div class="row" style="align-items:center"><h2 id="roomTitle" style="margin:0">Lobby</h2><button class="linkbtn" id="lobbyLeave">Esci dalla lobby</button></div>
-        <span>Stanza <span id="roomKind"></span> creata. Manda questo codice al tuo avversario:</span>
-        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="code" id="roomCode"></span><button class="btn" id="copyBtn">Copia</button><button class="btn" id="linkBtn">🔗 Copia link d'invito</button></div>
+        <span class="rcode">Stanza <span id="roomKind"></span> creata. Manda questo codice al tuo avversario:</span>
+        <div class="rcode" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="code" id="roomCode"></span><button class="btn" id="copyBtn">Copia</button><button class="btn" id="linkBtn">🔗 Copia link d'invito</button></div>
         <span class="empty" id="roomWait">In attesa che entri l'avversario…</span>
         <ol class="rank hidden" id="lobbyMembers"></ol>
         <button class="btn primary hidden" id="pvpStart">Avvia la partita</button>
         <div id="rumbleBox" class="hidden" style="display:grid;gap:6px"><ol class="rank" id="rumbleList"></ol>
           <label class="hidden" id="rumbleFillRow" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rumbleFill"> Riempi i posti liberi con bot (fino a 8, bravura adattiva, l'Elo conta)</label>
           <button class="btn primary hidden" id="rumbleStart">Avvia la Royal Rumble</button></div>
-        <div id="banBox" class="hidden banbox"><b id="banText"></b><div class="banpool" id="banPool"></div></div>
+        <div id="banBox" class="hidden banbox"><b id="banText" class="sr" aria-live="polite"></b><div class="draft" id="banHead"></div><div class="dtools" data-bfbox></div><div class="banpool" id="banPool"></div></div>
         <div class="lobbyinv" id="lobbyInv"><b>Invita</b><div id="lobbyFriends"></div>
           <div class="field-row"><input id="lobbyInvIn" list="recentList" maxlength="16" placeholder="Nickname di un giocatore" autocomplete="off"><button class="btn" id="lobbyInvBtn">Invita</button></div></div>
         <div class="lobbychat"><b>💬 Chat</b><div class="chatlog" id="lobbyChatLog"></div>
@@ -3586,18 +3624,45 @@ function pickable(d){const used=(d.bans||[]).map(b=>b.k);return allChars(d).filt
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
 function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,d.ranked?NEWUNITS():[])}
 function nickOf(d,uid){if(d.type==='rumble'){const p=(d.players||[]).find(x=>x.uid===uid);return p?p.nick:'?'}return uid===d.host?d.hostNick:d.guestNick}
+// ---------- testata della fase di ban (stile draft): a sinistra tu, al centro fase/turno/timer, a destra l'avversario ----------
+// sides: [{id,name,me}], order: chi agisce a ogni passo, bans: [{by,k,pick}], nBan: quanti passi sono ban (gli altri sono scelte)
+function draftHead(sides,order,nBan,bans,left){
+  const n=bans.length,turn=order[n],picking=n>=nBan,done=n>=order.length,tn=sides.find(x=>x.id===turn);
+  const slot=(e,pk,next)=>{const u=e&&UNITS[e.k];return `<span class="dsl ${pk?'pick':'ban'}${e?' full r-'+roleOf(e.k):''}${next?' next':''}" ${u?`data-tipcard="${e.k}" title="${u.n}"`:''}>${u?(u.img?IC(u):`<span class="bic">${u.i}</span>`):''}</span>`};
+  const side=(sd,mirror)=>{const steps=order.map((id,i)=>i).filter(i=>order[i]===sd.id);
+    const bs=steps.filter(i=>i<nBan).map(i=>slot(bans[i],false,i===n)).join(''),ps=steps.filter(i=>i>=nBan).map(i=>slot(bans[i],true,i===n)).join('');
+    return `<div class="dside${sd.me?' me':''}${turn===sd.id&&!done?' turn':''}${mirror?' mir':''}"><b class="dname" data-notr>${esc(sd.name)}</b><div class="dslots"><span class="dgrp">${bs}</span>${ps?`<span class="dgrp">${ps}</span>`:''}</div></div>`};
+  const total=order.length,step=Math.min(n+1,total),bstep=Math.min(n+1,nBan);
+  const mid=`<div class="dmid"><span class="dphase">${done?'Fatto':picking?`Scelta ${step-nBan}/${total-nBan}`:`Ban ${bstep}/${nBan}`}</span><b class="dturn${tn&&tn.me?' me':''}">${done?'Si parte!':tn?(tn.me?(picking?'Tocca a te: scegli':'Tocca a te: banna'):`Tocca a ${esc(tn.name)}`):''}</b>
+    <span class="dtime">${done?'':left}</span><span class="dbar"><i style="width:${done?0:Math.max(0,Math.min(100,left/(BAN_MS/1000)*100))}%"></i></span>
+    <span class="dleg"><i class="b"></i>bannato <i class="p"></i>scelto: di sicuro in partita</span></div>`;
+  if(sides.length===2){const me=sides.find(x=>x.me)||sides[0],op=sides.find(x=>x!==me);return side(me,false)+mid+side(op,true)}
+  return mid+`<div class="dmany">${sides.map(x=>side(x,false)).join('')}</div>`}
+// filtri della griglia: ruolo e ricerca, uguali per tutte le fasi di ban
+let BANF={r:'all',q:''};
+function banTools(){const R=[['all','Tutti'],['thief','Ladri'],['def','Difensori'],['ctl','Controllo'],['atk','Attaccanti'],['sup','Supporto']];
+  for(const box of document.querySelectorAll('[data-bfbox]')){if(!box.firstChild)box.innerHTML=`<div class="seg dfilt">${R.map(([k,l])=>`<button type="button" data-bf="${k}" class="${k===BANF.r?'on':''}${k!=='all'?' r-'+k:''}">${l}</button>`).join('')}</div><input type="search" data-bq placeholder="Cerca un personaggio…" aria-label="Cerca un personaggio" autocomplete="off">`;
+    for(const b of box.querySelectorAll('[data-bf]'))b.classList.toggle('on',b.dataset.bf===BANF.r);const q=box.querySelector('[data-bq]');if(q&&document.activeElement!==q)q.value=BANF.q}
+  const ws=normQ(BANF.q).split(/\s+/).filter(Boolean);
+  for(const c of document.querySelectorAll('#banPool [data-ban],#botBanPool [data-bban]')){const k=c.dataset.ban||c.dataset.bban,t=normQ(c.textContent+' '+UNITS[k].tags.join(' ')+' '+ROLES[roleOf(k)].n);
+    c.hidden=!((BANF.r==='all'||roleOf(k)===BANF.r)&&ws.every(w=>t.includes(w)))}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bf]');if(b){BANF.r=b.dataset.bf;banTools()}});
+document.addEventListener('input',e=>{if(e.target.matches('[data-bq]')){BANF.q=e.target.value;banTools()}});
+const DRAFTRO=['thief','def','ctl','atk','sup'],draftSort=ks=>[...ks].sort((a,b)=>DRAFTRO.indexOf(roleOf(a))-DRAFTRO.indexOf(roleOf(b))||UNITS[a].t-UNITS[b].t);
+function banSides(d){return d.type==='rumble'?(d.players||[]).filter(p=>!p.bot).map(p=>({id:p.uid,name:p.nick+(p.uid===UID?' (tu)':''),me:p.uid===UID})):[{id:d.host,name:d.hostNick+(d.host===UID?' (tu)':''),me:d.host===UID},{id:d.guest,name:d.guestNick+(d.guest===UID?' (tu)':''),me:d.guest===UID}]}
 function renderBan(d,code){
   if(!LOBBY)return;LOBBY.ban=d;$('banBox').classList.remove('hidden');$('pvpStart').classList.add('hidden');$('rumbleStart').classList.add('hidden');$('rumbleFillRow').classList.add('hidden');
   const n=(d.bans||[]).length,picking=n>=nBanOf(d),banned=bansOf(d),picked=picksOf(d),turn=d.banOrder[n],mine=turn===UID;
   const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-ban="${k}" data-tipcard="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
-  $('banPool').innerHTML=`<p class="banhd">${picking?'Scegli un personaggio che sarà di sicuro nella partita':'Tutti i personaggi: banna quello che non vuoi in partita'}</p>`
-    +allChars(d).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
+  $('banPool').innerHTML=draftSort(allChars(d)).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
+  document.querySelector('#roomBox .mbox').classList.add('drafting');banTools();
   if(!LOBBY.banT)LOBBY.banT=setInterval(banTick,500);banTick();
 }
 function banTick(){
   const L=LOBBY,d=L&&L.ban;if(!d||d.status!=='banning'){if(L&&L.banT){clearInterval(L.banT);L.banT=null}return}
   const n=(d.bans||[]).length,turn=d.banOrder[n],left=Math.max(0,Math.ceil((d.banAt+BAN_MS-Date.now())/1000));
   const picking=n>=nBanOf(d);
+  $('banHead').innerHTML=draftHead(banSides(d),d.banOrder,nBanOf(d),d.bans||[],left);
   $('banText').textContent=picking?(turn===UID?`Fase di scelta: tocca a te, scegli un personaggio che sarà di sicuro nella partita (${left} s).`:`Fase di scelta: tocca a ${nickOf(d,turn)} (${left} s).`)
     :turn===UID?`Fase di ban: tocca a te, scegli un personaggio da escludere dalla partita (${left} s).`:`Fase di ban: tocca a ${nickOf(d,turn)} (${left} s).`;
   if(left<=0&&(L.host||turn===UID)&&!L.autoBan){L.autoBan=n;const pool=pickable(d);doBan(L.code,pool[Math.floor(Math.random()*pool.length)],true).finally(()=>{if(L.autoBan===n)L.autoBan=null})}
@@ -3623,7 +3688,7 @@ async function sendLobbyChat(){const t=$('lobbyChatIn').value.trim().slice(0,200
   try{await DB.doc(`rooms/${LOBBY.code}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now()})}catch(e){lobbyMsg('Messaggio non inviato.')}}
 $('lobbyChatSend').onclick=sendLobbyChat;$('lobbyChatIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendLobbyChat()});
 $('lobbyInvBtn').onclick=async()=>{const nick=$('lobbyInvIn').value.trim();if(!nick)return;const p=await findPlayer(nick);if(!p){lobbyMsg(`Nessun giocatore con il nickname ${nick}.`);return}if(p.id===UID){lobbyMsg('Quello sei tu!');return}await sendInvite(p.id,p.nick);$('lobbyInvIn').value=''};
-function closeLobbyUI(){const L=LOBBY;if(L){if(L.chatUn)L.chatUn();if(L.banT)clearInterval(L.banT)}LOBBY=null;$('roomBox').classList.add('hidden');$('banBox').classList.add('hidden');renderSocial()}
+function closeLobbyUI(){const L=LOBBY;if(L){if(L.chatUn)L.chatUn();if(L.banT)clearInterval(L.banT)}LOBBY=null;$('roomBox').classList.add('hidden');$('banBox').classList.add('hidden');document.querySelector('#roomBox .mbox').classList.remove('drafting');BANF={r:'all',q:''};renderSocial()}
 async function leaveLobby(){
   const L=LOBBY;if(roomUnsub){roomUnsub();roomUnsub=null}closeLobbyUI();if(!L)return;
   try{const ref=DB.doc('rooms/'+L.code),d=(await ref.get()).data();if(d&&d.status==='waiting'){
@@ -4428,12 +4493,12 @@ function startBotBans(){
 function renderBotBan(){
   const d=BB.d,n=d.bans.length,picking=n>=BB.nBan,mine=BB.order[n]==='me',banned=bansOf(d),picked=picksOf(d);
   const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-bban="${k}" data-tipcard="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
-  $('botBanPool').innerHTML=`<p class="banhd">${picking?'Scegli un personaggio che sarà di sicuro nella partita':'Tutti i personaggi: banna quello che non vuoi in partita'}</p>`
-    +allChars(d).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
-  botBanTick();
+  $('botBanPool').innerHTML=draftSort(allChars(d)).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
+  banTools();botBanTick();
 }
 function botBanTick(){
   if(!BB)return;const d=BB.d,n=d.bans.length,picking=n>=BB.nBan,left=Math.max(0,Math.ceil((BB.at+BAN_MS-Date.now())/1000));
+  $('botBanHead').innerHTML=draftHead([{id:'me',name:PROFILE?PROFILE.nick+' (tu)':'Tu',me:true},{id:'bot',name:'Bot'}],BB.order,BB.nBan,d.bans,left);
   $('botBanText').textContent=BB.order[n]==='me'?(picking?`Fase di scelta: tocca a te, scegli un personaggio che sarà di sicuro nella partita (${left} s).`:`Fase di ban: tocca a te, scegli un personaggio da escludere dalla partita (${left} s).`):'Il bot sta scegliendo…';
   if(BB.order[n]==='bot'&&Date.now()-BB.at>900) botBanDo(botBanChoice());
   else if(BB.order[n]==='me'&&left<=0){const c=pickable(d);botBanDo(c[Math.floor(Math.random()*c.length)])}
@@ -4442,7 +4507,7 @@ function botBanTick(){
 function botBanChoice(){const d=BB.d;if(d.bans.length>=BB.nBan){const c=pickable(d);return c[Math.floor(Math.random()*c.length)]}
   const c=pickable(d).sort((a,b)=>costOf(b)-costOf(a)||Math.random()-.5);return c[Math.floor(Math.random()*Math.min(4,c.length))]}
 function botBanDo(k){
-  if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan;d.bans.push(pick?{k,pick:true}:{k});BB.at=Date.now();
+  if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan,by=BB.order[d.bans.length];d.bans.push(pick?{by,k,pick:true}:{by,k});BB.at=Date.now();
   if(d.bans.length>=BB.order.length){const b=BB;clearInterval(b.t);BB=null;$('botBanModal').classList.add('hidden');
     newMatch({mode:'bot',variant:d.variant,win:b.win,poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d)});return}
   renderBotBan();
