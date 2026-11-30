@@ -643,6 +643,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Round in campo in cui ha portato a casa l'uovo": "Manches sur le terrain où il a rapporté l'œuf",
 "Servono più round giocati: compaiono le coppie con almeno 5 round decisi.": "Il faut plus de manches : les duos apparaissent après au moins 5 manches décidées.",
 "{0} round": "{0} manches",
+"Farmyard Frenzy si gioca solo in orizzontale: campo più grande e market a fianco. Se non gira, togli il blocco della rotazione del telefono.": "Farmyard Frenzy se joue uniquement en paysage : terrain plus grand et marché à côté. Si l'écran ne tourne pas, désactive le verrouillage de rotation du téléphone.",
 "Comune": "Commun",
 "Non comune": "Peu commun",
 "Rara": "Rare",

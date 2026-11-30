@@ -436,6 +436,8 @@ html body.stabs #sidePanel .field-row{flex-wrap:nowrap!important;gap:4px!importa
 html body.stabs #sidePanel .field-row input{min-width:0!important;width:auto!important;flex:1 1 auto!important;font-size:14px!important;padding:5px 10px!important;height:auto!important;min-height:0!important}
 html body.stabs #sidePanel .field-row .btn{flex:none!important;padding:5px 12px!important;font-size:13px!important;min-height:0!important;height:auto!important;width:auto!important}
 html body.stabs #sidePanel .chatlog{font-size:13px}
+html body.stabs .sidetabs button:not(.on){flex:0 0 auto!important;padding:4px 10px!important}html body.stabs .sidetabs button:not(.on) .stl{display:none}
+html body.stabs .sidetabs button.on{flex:1 1 auto!important}html body.stabs .sidetabs .sti{font-size:15px;line-height:1}
 html body.stabs:not(.fpbig) #sidePanel .popable{padding:5px 10px!important}html body.stabs:not(.fpbig) #sidePanel .popable>h3{font-size:14px!important;margin:0!important}
 }
 html body.fpbig #game .quicknav{left:200px!important;width:calc(var(--fieldw) - 184px)!important}
@@ -533,7 +535,7 @@ body:has(#game:not(.hidden)) .sitebanner .sbx{width:22px;height:22px}
 .coport.ban .uimg{border-color:#e0533f;filter:grayscale(.85) brightness(.85);background:rgba(224,83,63,.18)}.coport.ban>span{text-decoration:line-through;text-decoration-color:#e0533f;text-decoration-thickness:2px;opacity:.85}
 .coport.pick .uimg{box-shadow:0 0 14px rgba(255,215,94,.55)}
 .coport .bdg{position:absolute;right:-4px;top:-4px;width:clamp(20px,4vh,30px);height:clamp(20px,4vh,30px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-@media (max-height:520px){.conum{font-size:34px!important}.cot{font-size:14px!important}.copool .uimg{width:7.5vh!important;height:7.5vh!important;padding:1px!important}.cobox{gap:3px!important}.cobox .corow h3,.cogrp h3{font-size:11.5px!important}.cobig{gap:18px}.cogrp h3{font-size:12px}.coport{font-size:10.5px;gap:1px}.coport .uimg{width:32px;height:32px;padding:1px;border-width:2px}.coport .bdg{width:16px;height:16px;right:-3px;top:-3px}.coports{gap:5px}}
+@media (max-height:520px){.countov:not(:has(.cobig)) .copool .uimg{width:12vh!important;height:12vh!important;padding:2px!important}.countov:not(:has(.cobig)) .conum{font-size:60px!important}.countov:not(:has(.cobig)) .cot{font-size:18px!important}.conum{font-size:34px!important}.cot{font-size:14px!important}.copool .uimg{width:7.5vh!important;height:7.5vh!important;padding:1px!important}.cobox{gap:3px!important}.cobox .corow h3,.cogrp h3{font-size:11.5px!important}.cobig{gap:18px}.cogrp h3{font-size:12px}.coport{font-size:10.5px;gap:1px}.coport .uimg{width:32px;height:32px;padding:1px;border-width:2px}.coport .bdg{width:16px;height:16px;right:-3px;top:-3px}.coports{gap:5px}}
 
 @media (max-height:520px){.cobox .corow h3{font-size:13px}.cochip{font-size:12px;padding:1px 8px 1px 2px}.cochip .uimg{width:22px;height:22px}}
 .cot{margin:0;font-size:18px;font-weight:800;opacity:.9}.conum{font-family:var(--f-title,inherit);font-size:clamp(56px,14vh,110px);line-height:1;color:#ffd75e;text-shadow:0 4px 0 rgba(0,0,0,.35);animation:copop 1s ease-out infinite}
@@ -632,8 +634,8 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
 .hidden{display:none!important}
 .rotatehint{display:none}
 .rotateov{display:none}
-@media (orientation:portrait) and (max-width:600px){
-  body:has(#game:not(.hidden)):not(.keepport) .rotateov{display:grid;position:fixed;inset:0;z-index:200;place-items:center;padding:24px;background:rgba(12,18,8,.92);color:#fff;text-align:center}
+@media (orientation:portrait) and (max-width:600px) and (pointer:coarse){
+  body .rotateov{display:grid;position:fixed;inset:0;z-index:200;place-items:center;padding:24px;background:rgba(12,18,8,.92);color:#fff;text-align:center}
   .rotbox{display:grid;gap:14px;justify-items:center;max-width:320px}.rotbox h2{margin:0;font-size:30px;font-family:var(--f-title,inherit)}.rotbox p{margin:0;font-size:16px;line-height:1.4;opacity:.9}
   .rotph{font-size:86px;line-height:1;animation:rotph 2.2s ease-in-out infinite}
   .rotbox .btn{margin-top:8px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
@@ -1054,8 +1056,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   <p class="rotatehint">📱↻ Gira il telefono in orizzontale: campo più grande e market a fianco.</p>
   <div class="rotateov" id="rotateOv" role="dialog" aria-modal="true" aria-labelledby="rotT">
     <div class="rotbox"><div class="rotph" aria-hidden="true">📱</div><h2 id="rotT">Ruota il telefono</h2>
-      <p>Il gioco è pensato in orizzontale: campo più grande e market a fianco.</p>
-      <button class="btn" id="rotKeep">Continua in verticale</button></div>
+      <p>Farmyard Frenzy si gioca solo in orizzontale: campo più grande e market a fianco. Se non gira, togli il blocco della rotazione del telefono.</p></div>
   </div>
   <div class="main">
     <nav class="quicknav" id="quickNav" aria-label="Vai a">
@@ -1095,7 +1096,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <div class="intel" id="intel"></div>
         <p class="empty" style="margin:8px 0 0">L'avversario vede la tua del round precedente. Contrattacca!</p>
       </div>
-      <div class="sidetabs" id="sideTabs" role="tablist"><button data-st="chat" id="stChat" role="tab">💬 Partita<span class="unread" id="stChatN"></span></button><button data-st="log" role="tab">📜 Cronaca</button><button data-st="glob" role="tab">🌍 Globale<span class="unread" id="stGlobN"></span></button></div>
+      <div class="sidetabs" id="sideTabs" role="tablist"><button data-st="chat" id="stChat" role="tab" title="Partita"><span class="sti">💬</span><span class="stl">Partita</span><span class="unread" id="stChatN"></span></button><button data-st="log" role="tab" title="Cronaca"><span class="sti">📜</span><span class="stl">Cronaca</span></button><button data-st="glob" role="tab" title="Globale"><span class="sti">🌍</span><span class="stl">Globale</span><span class="unread" id="stGlobN"></span></button></div>
       <div class="panel acc" id="logPanel">
         <h3>Cronaca</h3>
         <div class="log" id="log"><div class="empty">Gli eventi della battaglia appariranno qui.</div></div>
@@ -3994,7 +3995,8 @@ async function resumePvp(){const r=getResume();if(!r||!DB)return;
 $('resumeBtn').onclick=resumePvp;
 async function tryLandscape(){if(!COARSE)return;try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'})}catch(e){}
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
-addEventListener('pointerdown',function once(){removeEventListener('pointerdown',once);tryLandscape()});
+// a ogni tocco in verticale si riprova a girare in orizzontale (funziona solo dove il browser lo permette, di solito Android a schermo intero)
+addEventListener('pointerdown',()=>{if(!tryLandscape.t||Date.now()-tryLandscape.t>3000){tryLandscape.t=Date.now();if(innerHeight>innerWidth||!document.fullscreenElement)tryLandscape()}});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
   newMatch({mode:'pvp',lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
@@ -4540,7 +4542,7 @@ document.addEventListener('click',e=>{
     else if(p.board.filter(x=>x.bench).length>=MAXBENCH)return;b.bench=!b.bench}
   if(act==='sell'){const b=sel[0];if(!b)return;sellUnit(p,b.uid);if(G.sel===b.uid)G.sel=null;toast('Venduta: +1 oro')}
   RSEL=[];renderAll();renderRoster()});
-$('rotKeep').onclick=()=>document.body.classList.add('keepport');
+
 // linguette rapide (telefono): portano alla sezione e si illumina quella che stai guardando
 function placeOrders(){let box=$('ordBox');if(!box){box=document.createElement('div');box.id='ordBox';box.className='ordbox'}
   const sp=$('shopPanel'),tp=$('teamPanel'),h=[...sp.querySelectorAll(':scope>h3')].find(x=>x.textContent.includes('Ordini'))||box.querySelector('h3');

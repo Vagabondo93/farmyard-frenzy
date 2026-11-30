@@ -643,6 +643,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Round in campo in cui ha portato a casa l'uovo": "Rounds on the field in which it brought the egg home",
 "Servono più round giocati: compaiono le coppie con almeno 5 round decisi.": "More rounds are needed: pairs appear after at least 5 decided rounds.",
 "{0} round": "{0} rounds",
+"Farmyard Frenzy si gioca solo in orizzontale: campo più grande e market a fianco. Se non gira, togli il blocco della rotazione del telefono.": "Farmyard Frenzy is played in landscape only: bigger field and the market beside it. If it doesn't rotate, turn off your phone's rotation lock.",
 "Comune": "Common",
 "Non comune": "Uncommon",
 "Rara": "Rare",
