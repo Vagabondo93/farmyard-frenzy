@@ -1544,8 +1544,8 @@ const UNITS={
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
    d:"Lento e corazzato, gira da solo vicino al centro e non prende ordini. Ha tanta vita, la corazza gli toglie il 30% dei danni e scalcia via chi gli sta addosso: gli Umani volano il doppio più lontano, gli Animali meno. Dopo i primi 4 s, quando un nemico gli arriva vicino raglia: per 2,5 s tutti i nemici entro 160 vanno da lui (chi è armato lo attacca, gli altri si distraggono), poi deve riprendere fiato per 5 s. Lupo e Toro sanno come trattarlo: con loro la corazza non conta. Non sopporta Apicoltore e Contadina: se l'avversario ne ha uno, lascia tutto e va ad aggredirlo.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
- capretta:{n:'Capretta',fogHp:.85,i:'🐐',t:1,tags:['Animale'],hp:41,dmg:0,spd:82,rng:18,cd:0.45,role:'guard',guardR:170,pushHit:22,stunHit:0.08,
-   d:"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
+ capretta:{n:'Capretta',fogHp:.7,goatSlow:{per:.025,max:.1,t:1.5},i:'🐐',t:1,tags:['Animale'],hp:36,dmg:0,spd:82,rng:18,cd:0.45,role:'guard',guardR:170,pushHit:22,stunHit:0.06,
+   d:"Difende l'uovo a testate velocissime: non fa danno, ma ogni colpo spinge indietro il nemico e lo rallenta un po' di più, fino al 10% (non in Nebbia). Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.",beats:'Faina, Topi, Lepre',loses:'Lupo, Cacciatrice, Toro'},
  becco:{n:'Becco',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:70,dmg:5,spd:68,rng:20,cd:.9,role:'hunter',advance:true,pushHit:42,stunHit:.3,prio:{Guardiano:2},
    d:"La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
  capralatte:{n:'Capra da latte',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
@@ -1647,7 +1647,7 @@ const ABIL={tacchino:['calamita','lumaca'],gallico:['calamita','lumaca','stordit
   cacciatore:['mirino'],poliziotto:['mirino','manette'],bracconiere:['trappola','stordito','sacco'],corvo:['ali','occhio'],gufo:['fantasma','ali','occhio'],gazza:['ali'],falco:['ali'],
   gatto:['occhio'],talpa:['pala'],carpentiera:['staccionata'],castoro:['staccionata'],chioccia:['uovofinto'],veterinario:['croce'],puzzola:['nube'],
   apicoltore:['ape','lumaca'],lepre:['zzz'],tartaruga:['corazza'],
-  capretta:['spinta','stordito'],becco:['spinta','stordito'],capralatte:['croce','forza'],montone:['stivale','spinta','stordito']};
+  capretta:['spinta','lumaca'],becco:['spinta','stordito'],capralatte:['croce','forza'],montone:['stivale','spinta','stordito']};
 const abilRow=k=>(ABIL[k]||[]).length?`<span class="tabil">${ABIL[k].map(a=>`<img src="icons/st/${a}.webp" alt="${STN[a]}" title="${STN[a]}">`).join('')}</span>`:'';
 // personaggi animati (cartella icons/anim/): striscia orizzontale di n fotogrammi, il personaggio guarda a destra.
 // stride = pixel percorsi per fotogramma; h = altezza in campo. Chi non è qui usa l'icona nel tondino.
@@ -1930,7 +1930,7 @@ function spawn(b,side,id){
   if(b.type==='capretta'&&b.star===3)b={...b,type:'becco'};
   if(UNITS[b.type]&&UNITS[b.type].noOrders&&b.order)b={...b,order:null}; // l'Asino fa di testa sua
   let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
-  if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:3,rng:18,cd:1});// un ladro di guardia si difende
+  if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:b.type==='topi'?2:3,rng:18,cd:1});// un ladro di guardia si difende
   let hp=d.hp*sm*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
   if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
@@ -2138,7 +2138,7 @@ function pickTarget(u,S){
 }
 function moveTo(u,tx,ty,dt,S){
   if(u.snare>0||u.spd<=0) return;
-  let sp=u.spd; if(u.order==='fianco')sp*=1.1;
+  let sp=u.spd; if(u.order==='fianco')sp*=1.1; if(u.gSlowT>0)sp*=1-(u.gSlow||0);
   if(u.order==='scorta'&&u.role==='escort'){const a=allyThief(u,S);if(a&&dist(u,a)<160)sp=Math.max(sp,a.spd*.95)}// la scorta tiene il passo del ladro
   if(u.carrying!==null||u.fake) sp*=(u.star===2&&u.def.carry2)||u.def.carry||1;
   if(u.boostT>0) sp*=u.boostMul||1.3; if(u.chargeT>0) sp*=2.6;
@@ -2220,6 +2220,8 @@ function attack(u,t,S){
   if(u.def.stunHit) t.stun=Math.max(t.stun,u.def.stunHit);
   if(u.def.stunEvery&&!(u.stunCd>0)&&!t.def.unstoppable){t.stun=Math.max(t.stun,u.def.stunT);u.stunCd=u.def.stunEvery;fx(S,t.x,t.y-22,'stordito!','#fff6c4')}
   damage(t,dmg,S,u);
+  // Capretta: ogni testata rallenta un po' di più (si somma fino al massimo, svanisce se smette di colpire)
+  if(u.def.goatSlow&&t.alive&&!t.def.unstoppable){const g=u.def.goatSlow,fk=S.fog?0:1;t.gSlow=Math.min(g.max*fk,(t.gSlowT>0?t.gSlow||0:0)+g.per*fk);t.gSlowT=g.t}
   // Capretta e Becco: ogni colpo spinge indietro il bersaglio
   if(u.def.pushHit&&t.alive&&!t.def.unstoppable&&t.role!=='static'&&!t.def.flying&&!t.underground){const k=u.def.pushHit*(u.star===2?1.2:1);
     // la Capretta respinge verso la metà campo nemica (via dal suo uovo); il Becco scaraventa via da sé
@@ -2367,7 +2369,7 @@ function step(S,dt){
   const live=S.units.filter(u=>u.alive);
   // nessuno resta dentro un campo arato (spinte, uscite dal tunnel, unità piazzate lì sopra); nemmeno l'uovo caduto
   if(S.plots&&S.plots.length){for(const u of live) if(!u.def.flying&&!u.underground) pushOut(u,S,!!u.def.swim);for(const e of S.eggs) if(e.state==='dropped') pushOut(e,S)}
-  for(const u of live){if(u.def.unstoppable){u.stun=0;u.snare=0}if(u.shellT>0)u.shellT-=dt;if(u.shellCd>0)u.shellCd-=dt;u.cd=Math.max(0,u.cd-dt);if(u.boostT>0)u.boostT-=dt;if(u.chargeT>0)u.chargeT-=dt;if(u.chargeCd>0)u.chargeCd-=dt;if(u.ramCd>0)u.ramCd-=dt;if(u.pst>0)u.pst-=dt;if(u.stunCd>0)u.stunCd-=dt;if(u.stun>0)u.stun-=dt;if(u.snare>0)u.snare-=dt;if(u.invis>0){u.invis-=dt;if(u.invis<=0)fx(S,u.x,u.y-20,'visibile','#fff6c4')}
+  for(const u of live){if(u.def.unstoppable){u.stun=0;u.snare=0}if(u.shellT>0)u.shellT-=dt;if(u.shellCd>0)u.shellCd-=dt;u.cd=Math.max(0,u.cd-dt);if(u.boostT>0)u.boostT-=dt;if(u.chargeT>0)u.chargeT-=dt;if(u.chargeCd>0)u.chargeCd-=dt;if(u.gSlowT>0){u.gSlowT-=dt;if(u.gSlowT<=0)u.gSlow=0}if(u.ramCd>0)u.ramCd-=dt;if(u.pst>0)u.pst-=dt;if(u.stunCd>0)u.stunCd-=dt;if(u.stun>0)u.stun-=dt;if(u.snare>0)u.snare-=dt;if(u.invis>0){u.invis-=dt;if(u.invis<=0)fx(S,u.x,u.y-20,'visibile','#fff6c4')}
     if(u.hit>0)u.hit-=dt;if(u.lunge>0)u.lunge-=dt;if(u.lb>0)u.lb-=dt}
   for(const u of live){ if(!(u.underground||u.invis>0||u.disguised)) continue;
     for(const e of live){ if(e.side===u.side) continue; const d=dist(u,e);
@@ -2675,7 +2677,7 @@ function drawToken1(x,y,side,type,star,order,o={}){
 // simboli sopra la testa, in ordine di importanza (se ne vedono al massimo due)
 function statusOf(u,S){const o=[],en=e=>e.alive&&e.side!==u.side,near=(e,r)=>Math.hypot(e.x-u.x,e.y-u.y)<r;
   if(u.stun>0)o.push(u.cuffT>S.t?'manette':'stordito');
-  if(u.snare>0)o.push('trappola');if(u.sleep>0)o.push('zzz');
+  if(u.snare>0)o.push('trappola');if(u.gSlowT>0&&u.gSlow>=.16)o.push('lumaca');if(u.sleep>0)o.push('zzz');
   if(u.tauntT>0)o.push('calamita');
   if(u.eatT>0)o.push(u.def.tags.includes('Umano')?'moneta':'pannocchia');
   if(!u.def.unstoppable&&!u.underground){

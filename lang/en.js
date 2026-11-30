@@ -934,7 +934,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.": "The Goat Kid grown up for attack: big and horned, he heads for the enemy egg and every horn strike deals damage and sends the target flying.",
 "Lupo, Cacciatrice, Toro": "Wolf, Hunter, Bull",
 "Faina, Topi, Lepre": "Marten, Mice, Hare",
-"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.": "Defends the egg with lightning-fast headbutts: no damage, but every hit pushes the enemy back and stops it for a moment. Very strong in the first rounds, then it fades. At ★★★ you choose how it grows: Billy Goat or Dairy Goat.",
+"Difende l'uovo a testate velocissime: non fa danno, ma ogni colpo spinge indietro il nemico e lo rallenta un po' di più, fino al 10% (non in Nebbia). Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.": "Defends the egg with lightning-fast headbutts: no damage, but every hit pushes the enemy back and slows it a little more, up to 10% (not in Fog). Very strong in the first rounds, then it fades. At ★★★ you choose how it grows: Billy Goat or Dairy Goat.",
 "Montone": "Ram",
 "Capra da latte": "Dairy Goat",
 "Becco": "Billy Goat",

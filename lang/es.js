@@ -934,7 +934,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.": "La Cabrita crecida para el ataque: grande y cornudo, va hacia el huevo enemigo y cada cornada hace daño y lanza lejos al objetivo.",
 "Lupo, Cacciatrice, Toro": "Lobo, Cazadora, Toro",
 "Faina, Topi, Lepre": "Garduña, Ratones, Liebre",
-"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.": "Defiende el huevo a cabezazos rapidísimos: no hace daño, pero cada golpe empuja al enemigo hacia atrás y lo frena un instante. Muy fuerte en las primeras rondas, luego decae. Con ★★★ eliges cómo evoluciona: Macho cabrío o Cabra lechera.",
+"Difende l'uovo a testate velocissime: non fa danno, ma ogni colpo spinge indietro il nemico e lo rallenta un po' di più, fino al 10% (non in Nebbia). Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.": "Defiende el huevo a cabezazos rapidísimos: no hace daño, pero cada golpe empuja al enemigo hacia atrás y lo frena un poco más, hasta un 10% (no en Niebla). Muy fuerte en las primeras rondas, luego decae. Con ★★★ eliges cómo evoluciona: Macho cabrío o Cabra lechera.",
 "Montone": "Carnero",
 "Capra da latte": "Cabra lechera",
 "Becco": "Macho cabrío",

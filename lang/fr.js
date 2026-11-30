@@ -934,7 +934,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "La Capretta cresciuta all'attacco: grande e cornuto, va verso l'uovo nemico e a ogni cornata fa danno e scaraventa via il bersaglio.": "Le Chevreau devenu attaquant : grand et cornu, il fonce vers l'œuf ennemi et chaque coup de cornes inflige des dégâts et projette la cible.",
 "Lupo, Cacciatrice, Toro": "Loup, Chasseuse, Taureau",
 "Faina, Topi, Lepre": "Fouine, Souris, Lièvre",
-"Difende l'uovo a testate velocissime: non fa danno, ma a ogni colpo spinge indietro il nemico e lo blocca un attimo. Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.": "Défend l'œuf à coups de tête ultra rapides : pas de dégâts, mais chaque coup repousse l'ennemi et le bloque un instant. Très forte dans les premiers rounds, puis elle faiblit. En ★★★ tu choisis son évolution : Bouc ou Chèvre laitière.",
+"Difende l'uovo a testate velocissime: non fa danno, ma ogni colpo spinge indietro il nemico e lo rallenta un po' di più, fino al 10% (non in Nebbia). Fortissima nei primi round, poi cala. A ★★★ scegli come evolve: Becco o Capra da latte.": "Défend l'œuf à coups de tête ultra rapides : pas de dégâts, mais chaque coup repousse l'ennemi et le ralentit un peu plus, jusqu'à 10 % (pas en Brouillard). Très forte dans les premiers rounds, puis elle faiblit. En ★★★ tu choisis son évolution : Bouc ou Chèvre laitière.",
 "Montone": "Bélier",
 "Capra da latte": "Chèvre laitière",
 "Becco": "Bouc",
