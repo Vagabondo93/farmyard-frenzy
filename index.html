@@ -83,8 +83,8 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .dname{font-size:14px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dslots{display:flex;gap:10px;flex-wrap:wrap}.dgrp{display:flex;gap:4px}
 .dsl{width:42px;height:42px;border-radius:10px;border:2px dashed var(--line);display:grid;place-items:center;position:relative;background:color-mix(in srgb,var(--ink) 4%,transparent)}
-.dsl.ban.full{border:2px solid #c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}.dsl.ban.full .uimg{filter:grayscale(1);opacity:.6}
-.dsl.ban.full::after{content:'';position:absolute;inset:3px;background:url(icons/card/ban.webp) center/contain no-repeat;opacity:.85}
+.dsl.ban.full{border:2px solid #c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}.dsl.ban.full .uimg{filter:grayscale(.85);opacity:.8}
+.dsl.ban.full::after{content:'';position:absolute;right:-8px;bottom:-8px;width:24px;height:24px;background:url(icons/card/ban.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
 .dsl.pick.full::after{content:'';position:absolute;right:-8px;top:-8px;width:22px;height:22px;background:url(icons/card/scelta.webp) center/contain no-repeat}
 .dsl.pick{border-color:#f2c230;border-radius:50%}.dsl.pick.full{border:3px solid #f2c230;background:color-mix(in srgb,#f2c230 18%,transparent)}
 .dsl .uimg,.dsl .bic{width:34px;height:34px;object-fit:contain;font-size:26px;line-height:34px}
@@ -117,7 +117,8 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .banpool .pchip.r-thief{border-bottom-color:var(--rthief)}.banpool .pchip.r-def{border-bottom-color:var(--rdef)}.banpool .pchip.r-atk{border-bottom-color:var(--ratk)}.banpool .pchip.r-ctl{border-bottom-color:var(--rctl,#8a6a1f)}
 .banpool .pchip .uimg,.banpool .pchip .bic{width:58px;height:58px;font-size:44px;line-height:58px;object-fit:contain}
 .banpool .pchip[aria-disabled="true"]{cursor:default}.banpool .pchip:not([aria-disabled="true"]):hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(0,0,0,.18)}
-.banpool .pchip.banned{opacity:.4}.banpool .pchip.banned::after{content:'';position:absolute;inset:6px 10px 22px;background:url(icons/card/ban.webp) center/contain no-repeat;opacity:.85}
+.banpool .pchip.banned{opacity:.6;border-bottom-color:#c0392b!important;background:color-mix(in srgb,#c0392b 10%,transparent)}
+.banpool .pchip.banned>span{text-decoration:line-through}.banpool .pchip.banned::after{content:'';position:absolute;top:3px;right:3px;width:28px;height:28px;background:url(icons/card/ban.webp) center/contain no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
 .banpool .pchip.picked::after{content:'';position:absolute;top:2px;right:4px;width:24px;height:24px;background:url(icons/card/scelta.webp) center/contain no-repeat}
 .banpool .pchip.banned .uimg{filter:grayscale(1)}
 #banTipBox{position:fixed;z-index:80;width:300px;pointer-events:none}
@@ -484,7 +485,7 @@ body:has(#game:not(.hidden)) .homebtn{display:none}body:has(#socialPanel.hidden)
 @keyframes cospr{to{background-position-x:133.333%}}@media (prefers-reduced-motion:reduce){.cospr{animation:none}}
 .cooi .oimg{width:clamp(36px,8vh,56px);height:clamp(36px,8vh,56px);background:#fff;border-radius:50%;padding:4px}
 .cotip b{color:#ffd75e}
-@media (max-height:520px){.cotip{font-size:12px;padding:6px 12px;min-height:0;gap:10px}.cospr{height:48px}.countov{padding-bottom:78px!important}}
+@media (max-height:520px){.cotip{font-size:12px;padding:6px 12px;min-height:0;gap:10px}.cospr{height:40px}.countov{padding-bottom:96px!important}.cot{font-size:15px}}
 html body.fpbig:has(.main.wide) #sideBtn{position:fixed;right:16px;bottom:14px;z-index:46;font-size:17px;padding:10px 16px}
 .fsbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
 html body.fp #game{--fieldw:min(calc(100vw - 380px),calc((100dvh - 130px)*var(--far,1.7778)))}
@@ -506,6 +507,15 @@ body:has(#game:not(.hidden)) .sitebanner .sbx{width:22px;height:22px}
 .cobox::-webkit-scrollbar{display:none}
 .copool{display:flex;flex-wrap:wrap;gap:clamp(3px,.8vh,6px);justify-content:center;max-width:100%}.copool .uimg{width:clamp(36px,12vh,84px);height:clamp(36px,12vh,84px);padding:2px;border-radius:50%;background:rgba(255,255,255,.12);border:2px solid var(--rc,transparent)}
 .copool .uimg.pk{box-shadow:0 0 0 2px #ffd75e}
+.cobig{display:flex;gap:clamp(14px,4vw,40px);justify-content:center;flex-wrap:wrap;align-items:flex-start}
+.cogrp{display:grid;gap:6px;justify-items:center}.cogrp h3{margin:0;font-size:15px;opacity:.9}.cogrp h3 .bi{width:20px;height:20px}
+.coports{display:flex;gap:clamp(6px,1.4vw,14px);flex-wrap:wrap;justify-content:center}
+.coport{position:relative;display:grid;justify-items:center;gap:3px;font-size:12.5px;font-weight:800;color:#fff}
+.coport .uimg{width:clamp(44px,10vh,76px);height:clamp(44px,10vh,76px);padding:3px;border-radius:50%;background:rgba(255,255,255,.14);border:3px solid #ffd75e;object-fit:contain}
+.coport.ban .uimg{border-color:#e0533f;filter:grayscale(.85) brightness(.85);background:rgba(224,83,63,.18)}.coport.ban>span{text-decoration:line-through;text-decoration-color:#e0533f;text-decoration-thickness:2px;opacity:.85}
+.coport.pick .uimg{box-shadow:0 0 14px rgba(255,215,94,.55)}
+.coport .bdg{position:absolute;right:-4px;top:-4px;width:clamp(20px,4vh,30px);height:clamp(20px,4vh,30px);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+@media (max-height:520px){.conum{font-size:34px!important}.cot{font-size:14px!important}.copool .uimg{width:7.5vh!important;height:7.5vh!important;padding:1px!important}.cobox{gap:3px!important}.cobox .corow h3,.cogrp h3{font-size:11.5px!important}.cobig{gap:18px}.cogrp h3{font-size:12px}.coport{font-size:10.5px;gap:1px}.coport .uimg{width:32px;height:32px;padding:1px;border-width:2px}.coport .bdg{width:16px;height:16px;right:-3px;top:-3px}.coports{gap:5px}}
 
 @media (max-height:520px){.cobox .corow h3{font-size:13px}.cochip{font-size:12px;padding:1px 8px 1px 2px}.cochip .uimg{width:22px;height:22px}}
 .cot{margin:0;font-size:18px;font-weight:800;opacity:.9}.conum{font-family:var(--f-title,inherit);font-size:clamp(56px,14vh,110px);line-height:1;color:#ffd75e;text-shadow:0 4px 0 rgba(0,0,0,.35);animation:copop 1s ease-out infinite}
@@ -1572,7 +1582,7 @@ const UNITS={
    d:"Esca 180 (Umani), anche con un ordine. Rallenta del 50% i Volanti entro 180. Paura: il Ladro che passa vicino perde 2,5 s, anche invisibile. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
  mais:{n:'Mais',i:'🌽',t:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:200,lureTag:'Animale',
    d:"Esca 200 (Animali). Faina e Gazza si fermano 2,5 s a mangiarlo. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Tacchino, Cane, Corvo',loses:'Umani'},
- gallico:{n:'Galli-co',i:'🐓',t:3,cost:5,tags:['Animale','Guardiano'],hp:84,dmg:5,spd:50,rng:18,cd:.9,role:'guard',guardR:100,taunt:78,block:true,blockAll:true,blockMul:.6,stunHit:.15,
+ gallico:{n:'Galli-co',i:'🐓',t:3,cost:4,tags:['Animale','Guardiano'],hp:84,dmg:5,spd:50,rng:18,cd:.9,role:'guard',guardR:100,taunt:78,block:true,blockAll:true,blockMul:.6,stunHit:.15,
    d:"Provocazione 78. Ostacolo: rallenta tutti i ladri che gli passano accanto, Faina compresa. Ogni colpo stordisce per un attimo.",beats:'Faina, Ladro, Talpa, Assassino',loses:'Cacciatrice, Gazza, Mais'},
  ladro:{n:'Ladro',i:'🦹',t:2,tags:['Umano','Ladro'],hp:80,dmg:0,spd:66,carry:1,role:'thief',invis:7,
    d:"Invisibile per 7 s. Con l'uovo: velocità piena. Rivelato dal Corvo.",beats:'Cane, Cacciatrice',loses:'Poliziotto, Assassino, Corvo'},
@@ -1626,7 +1636,7 @@ const UNITS={
    d:"Inarrestabile: immune a trappole, stordimenti, arresti, esche e rallentamenti. Con l'uovo: velocità piena. Guscio: se in 1 s perde più di un quarto della vita, si chiude 2 s: ferma, −80% danni subiti.",beats:'Poliziotto, Bracconiere, Apicoltore, Spaventapasseri',loses:'Lupo, Assassino, Cacciatrice'},
  postina:{n:'Postina',i:'📮',t:1,cost:3,tags:['Umano','Ladro'],hp:46,dmg:0,spd:78,carry:1,role:'thief',dodge:.25,
    d:"Con l'uovo: velocità piena. Schivata 25% (corpo a corpo).",beats:'Cane, Gatto, Tacchino',loses:'Poliziotto, Cacciatrice, Spaventapasseri, Benefattore'},
- asino:{n:'Asino',i:'🫏',t:3,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:7,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
+ asino:{n:'Asino',i:'🫏',t:3,cost:3,minRound:2,classicOnly:true,tags:['Animale'],hp:250,dmg:9,spd:28,rng:20,cd:1.2,role:'donkey',push:46,pushHuman:true,armor:.3,
    alarm:160,alarmAny:true,bray:'IH-OH!',brayR:160,brayT:2.5,brayCd:5,brayDelay:4,stubborn:true,noOrders:true,
    d:"Autonomo: gira vicino al centro e non prende ordini. Corazza 30%. Calcio: allontana chi gli sta addosso (gli Umani il doppio). Raglio 160: dopo 4 s, quando un nemico si avvicina, tutti i nemici entro 160 vanno da lui per 2,5 s; ricarica 5 s. Lupo e Toro ignorano la corazza. Odia Apicoltore e Contadina: se ci sono, va ad aggredirli.",
    beats:'Cacciatrice, Poliziotto, Assassino, Apicoltore, Contadina',loses:'Lupo, Toro, Gazza'},
@@ -1636,7 +1646,7 @@ const UNITS={
    d:"Evoluzione della Capretta. Avanza verso l'uovo nemico. Cornata: fa danno e scaraventa via il bersaglio.",beats:'Tacchino, Galli-co, Cane',loses:'Cacciatrice, Poliziotto, Lupo'},
  capralatte:{n:'Capra da latte',i:'🐐',t:3,cost:2,hidden:true,evo:true,tags:['Animale'],hp:60,dmg:2,spd:60,rng:18,cd:1,role:'guard',guardR:140,milk:{r:130,mul:1.3,heal:4},
    d:"Evoluzione della Capretta. Resta con i difensori. Aura 130: i difensori alleati fanno +30% danno e recuperano 4 vita al secondo.",beats:'Squadre con tanti difensori',loses:'Lupo, Assassino'},
- montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:165,dmg:11,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:4,len:450,mul:3.5},noFog:true,
+ montone:{n:'Montone',i:'🐏',t:3,cost:4,minRound:3,tags:['Animale'],hp:165,dmg:11,spd:58,rng:20,cd:1,role:'hunter',advance:true,ram:{cd:4,len:450,mul:4},noFog:true,
    d:"Carica 450: si ferma sul primo nemico, fa danno e lo spinge; più strada fa, più colpisce (fino a ×4,5). Stanco: mentre prende la rincorsa subisce +20% danni. Non gioca in Nebbia.",beats:'Tacchino, Mucca, staccionate',loses:'Cacciatrice, Poliziotto, Gazza'},
  staccionata:{n:'Staccionata',i:'🪵',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:120,dmg:0,spd:0,role:'static',wall:22},
  apicoltore:{n:'Apicoltore',i:'🐝',t:3,cost:5,minRound:3,tags:['Umano'],hp:55,dmg:2.5,spd:55,rng:38,cd:1,ranged:true,smoke:true,cone:.6,role:'guard',guardR:120,spawns:{type:'arnia',every:999,max:1},
@@ -1858,8 +1868,10 @@ function newMatch(o={}){
 
 // conto alla rovescia di 5 s prima della partita; se ci sono stati ban e scelte, li riassume
 function startCountdown(){if(window.FF_NOCOUNT)return;const ov=$('countOv'),chip=(k,c)=>UNITS[k]?`<span class="cochip ${c}">${IC(UNITS[k])}${UNITS[k].n}</span>`:'';
-  let h='';if(G.bans&&G.bans.length)h+=`<div class="corow"><h3><img class="bi" src="icons/card/ban.webp" alt=""> Bannati</h3><div class="cochips">${G.bans.map(k=>chip(k,'ban')).join('')}</div></div>`;
-  if(G.picks&&G.picks.length)h+=`<div class="corow"><h3><img class="bi" src="icons/card/scelta.webp" alt=""> Scelti: di sicuro in partita</h3><div class="cochips">${G.picks.map(k=>chip(k,'pick')).join('')}</div></div>`;
+  // ban e scelte: ritratti tondi come quelli del pool, con il nome sotto; il simbolo è un badge nell'angolo, così si riconosce il personaggio
+  const port=(k,c)=>UNITS[k]?`<span class="coport ${c}" title="${UNITS[k].n}">${IC(UNITS[k])}<img class="bdg" src="icons/card/${c==='ban'?'ban':'scelta'}.webp" alt=""><span>${UNITS[k].n}</span></span>`:'';
+  let h='';const grp=(arr,c,t)=>arr&&arr.length?`<div class="cogrp ${c}"><h3><img class="bi" src="icons/card/${c==='ban'?'ban':'scelta'}.webp" alt=""> ${t}</h3><div class="coports">${arr.map(k=>port(k,c)).join('')}</div></div>`:'';
+  if((G.bans&&G.bans.length)||(G.picks&&G.picks.length))h+=`<div class="cobig">${grp(G.bans,'ban','Bannati')}${grp(G.picks,'pick','Scelti: di sicuro in partita')}</div>`;
   const pool=(G.pool||[]).filter(k=>UNITS[k]&&!UNITS[k].hidden);
   if(pool.length){const rc={thief:'var(--rthief)',def:'var(--rdef)',atk:'var(--ratk)',sup:'var(--rsup)',ctl:'var(--rctl)'},ord=['thief','def','atk','ctl','sup'];
     h+=`<div class="corow"><h3>🧺 Personaggi in questa partita</h3><div class="copool" style="--cols:${Math.ceil(pool.length/2)}">${[...pool].sort((a,b)=>ord.indexOf(roleOf(a))-ord.indexOf(roleOf(b))).map(k=>`<img class="uimg${(G.picks||[]).includes(k)?' pk':''}" src="${UNITS[k].img}" alt="${UNITS[k].n}" title="${UNITS[k].n}" style="--rc:${rc[roleOf(k)]||'transparent'}">`).join('')}</div></div>`}
