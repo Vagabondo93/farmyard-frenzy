@@ -58,7 +58,14 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
    const sc=async n=>JSON.stringify([...(await P[n].evaluate(()=>window.__g().score))]),ra=await sc('anna'),rc=await sc('carla');
    ok(ra===rc,`Carla vede lo stesso risultato dei giocatori (Anna ${ra}, Carla ${rc})`);
    await P.carla.click('#menuBtn');await P.carla.waitForFunction(()=>!document.getElementById('game')||document.getElementById('game').classList.contains('hidden'),null,{timeout:5000});
-   ok(true,'Carla smette di guardare e torna alla home')}
+   ok(true,'Carla smette di guardare e torna alla home');
+   await P.carla.waitForSelector('#cdRoomTab:not(.hidden)',{timeout:5000});
+   ok((await P.carla.textContent('#cdRoomTab')).includes('Ultima partita')&&(await P.carla.textContent('#cdRLog')).includes('Ciao Bruno!'),'nella finestrella chat resta l\'ultima partita, con i messaggi');
+   await P.anna.bringToFront();await P.anna.fill('#chatIn','Ciao Carla!');await P.anna.press('#chatIn','Enter');
+   await P.carla.bringToFront();await P.carla.waitForFunction(()=>document.getElementById('cdRLog').textContent.includes('Ciao Carla!'),null,{timeout:10000});
+   ok(true,'i messaggi nuovi della partita arrivano anche dopo');
+   await P.carla.evaluate(()=>document.querySelector('#cdRX').click());await P.carla.waitForSelector('#cdRoomTab',{state:'hidden',timeout:5000});
+   ok((await P.carla.textContent('#cdN')).trim()==='','con la ✕ la chat dell\'ultima partita si chiude e il contatore si azzera')}
   // amicizia cercando il nickname, con avviso sul profilo
   await P.carla.bringToFront();await P.carla.fill('#friendIn','AnnaS');await P.carla.click('#friendAdd');
   await P.anna.bringToFront();await P.anna.waitForFunction(()=>window.__g()&&document.getElementById('toast').textContent.includes('CarlaS'),null,{timeout:10000});
