@@ -194,6 +194,16 @@ canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:non
 .c0{color:var(--blue);font-weight:800}.c1{color:var(--red);font-weight:800}
 .shopbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .shopbar .l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.goldbig{display:inline-flex;align-items:center;gap:6px}.goldbig b{font-size:1.15em}
+.gcoin{width:1.1em;height:1.1em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#f4c430 60%,#c99a12);box-shadow:inset 0 -2px 0 rgba(0,0,0,.2),0 0 0 2px #8a6200}
+.gcost{display:inline-grid;place-items:center;min-width:1.4em;height:1.4em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#f4c430 60%,#c99a12);color:#5a3d00;font-weight:900;font-size:.85em;margin-left:2px}
+#lockBtn.on{background:#f2c230;color:#3b2a00;border-color:#c99a12}
+/* su PC (vista compatta) oro, blocca e rimescola grandi */
+html body.fpbig #shopPanel>.shopbar{margin-bottom:12px}
+html body.fpbig #shopPanel .shopbar h3{font-size:28px}
+html body.fpbig #shopPanel .shopbar .l{gap:12px}
+html body.fpbig #shopPanel .shopbar .goldbig{font-size:22px;padding:8px 18px}
+html body.fpbig #shopPanel .shopbar .btn{font-size:19px;padding:10px 20px;border-radius:14px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
 .card{position:relative;text-align:left;border:1px solid var(--line);border-top:5px solid var(--t1);background:var(--panel);border-radius:14px;padding:10px 12px 12px;
   display:flex;flex-direction:column;gap:4px;min-width:0;box-shadow:var(--shadow);transition:transform .12s,box-shadow .12s}
@@ -1062,9 +1072,9 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     <div class="shopbar">
       <h3 style="margin:0">Market</h3>
       <div class="l">
-        <span class="pill gold" id="goldPill">Oro 4</span>
+        <span class="pill gold goldbig" id="goldPill" aria-label="Oro"><span class="gcoin" aria-hidden="true"></span><b id="goldN">4</b><span class="gl">oro</span></span>
         <button class="btn" id="lockBtn" title="Tieni queste carte per il prossimo market: si riempiono solo gli spazi vuoti.">🔒 Blocca</button>
-        <button class="btn" id="rerollBtn">Rimescola (1)</button>
+        <button class="btn" id="rerollBtn" title="Cambia le 5 carte del market"><span aria-hidden="true">🔄</span> Rimescola <span class="gcost">1</span></button>
       </div>
     </div>
     <div class="cards" id="shop"></div>
@@ -1734,7 +1744,7 @@ const ANIM={
   oca:{h:38,stride:5,walk:{n:4,fw:125,fh:130,ax:.5},atk:{n:4,fw:185,fh:132,ax:.501},alarm:{n:4,fw:135,fh:142,ax:.491}},
   poliziotto:{h:49,stride:6,walk:{n:4,fw:95,fh:129,ax:.5},atk:{n:4,fw:99,fh:128,ax:.469}},
   ladro:{h:43,stride:6,walk:{n:4,fw:120,fh:130,ax:.5},carry:{n:4,fw:120,fh:134,ax:.5},atk:{n:4,fw:179,fh:131,ax:.489}},
-  lepre:{h:30,stride:9,walk:{n:4,fw:173,fh:139,ax:.5},carry:{n:4,fw:178,fh:164,ax:.5},sleep:{n:4,fw:160,fh:138,ax:.5},sleepc:{n:4,fw:160,fh:138,ax:.5},atk:{n:4,fw:199,fh:169,ax:.546}},
+  lepre:{h:26,stride:9,walk:{n:4,fw:173,fh:139,ax:.5},carry:{n:4,fw:178,fh:164,ax:.5},sleep:{n:4,fw:160,fh:138,ax:.5},sleepc:{n:4,fw:160,fh:138,ax:.5},atk:{n:4,fw:199,fh:169,ax:.546}},
   spazzino:{h:45,stride:7,walk:{n:4,fw:92,fh:132,ax:.5},carry:{n:4,fw:97,fh:131,ax:.5},atk:{n:4,fw:145,fh:134,ax:.453}},
   germoglio:{h:20,idle:{n:1,fw:126,fh:129,ax:.5}},
   mais:{h:42,st:{n:4,fw:96,fh:130,ax:.504}},
@@ -3013,7 +3023,7 @@ function renderAll0(){
       (R.opp==='ghost'?`<li><span class="pos">·</span><span>${esc(R.ghost.name)} ⚔️</span><span class="wl">bot extra</span><b></b></li>`:'');}
   renderTop();
   const p=ME(),shop=G.phase==='shop';
-  $('goldPill').textContent=`Oro ${p.gold}`;$('topGold').textContent=`Oro ${p.gold}`;
+  $('goldN').textContent=p.gold;$('topGold').textContent=`Oro ${p.gold}`;
   $('readyBtn').classList.toggle('hidden',!shop);document.body.classList.toggle('inbattle',!shop);if(!shop)setPop(null);
   $('speedBox').classList.toggle('hidden',shop||isMP());
   $('rerollBtn').disabled=!shop||p.gold<REROLL;
