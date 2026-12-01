@@ -314,6 +314,13 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 .advc.inp{opacity:1}.advc.s.inp{border-color:var(--rsup)}.advc.g.inp{border-color:#2f7d1f}.advc.b.inp{border-color:#c0392b;background:color-mix(in srgb,#c0392b 10%,var(--panel))}
 .advn{font-size:11.5px;color:var(--muted)}
 #advTipBox{position:fixed;z-index:400;width:min(320px,calc(100vw - 16px));pointer-events:none;box-shadow:0 12px 30px rgba(0,0,0,.3);border-radius:14px}#advTipBox .adv{margin:0}#advTipBox.hidden{display:none}
+.lockbox{background:var(--chip);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.45}
+.pbar{display:inline-block;width:90px;height:8px;border-radius:99px;background:color-mix(in srgb,var(--ink) 14%,transparent);vertical-align:middle;margin:0 6px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--gold,#e0a91c)}
+.plvl button.locked{opacity:.45;cursor:not-allowed}.plvl button.locked::after{content:' 🔒'}
+.playbox.pretut .ptabs,.playbox.pretut .psec,.playbox.pretut #modeHint{display:none}
+.unlockbox{text-align:center;justify-items:center}.unlockbox .ulk{font-size:64px;line-height:1;animation:ulk 1.2s ease-out}
+@keyframes ulk{0%{transform:scale(.3) rotate(-20deg);opacity:0}60%{transform:scale(1.15) rotate(6deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.unlockbox .ulk{animation:none}}
 .psec{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.plbl{font-weight:800}.pmodes button{font-size:13.5px;padding:6px 12px}
 .pchk{display:flex;gap:8px;align-items:center;font-weight:700}.pacts{display:grid;gap:8px}
 @media (max-width:520px){.ptabs button small{display:none}.ptabs button b{font-size:13px}}
@@ -874,6 +881,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <p class="empty hidden" id="rumbleHint" style="margin:0">Royal Rumble: fino a 8 giocatori, ognuno con 3 uova. A ogni round affronti un avversario diverso; vince l'ultimo che resta con almeno un uovo.</p>
         <div class="psec" id="lvlRow"><span class="plbl">Livello</span><div class="seg plvl"><button data-lv="1">🌱 Principiante</button><button data-lv="2">🌿 Intermedio</button><button data-lv="3">🌳 Completo</button></div></div>
         <p class="empty" id="lvlHint" style="margin:0"></p>
+        <div class="lockbox hidden" id="progBox"></div>
         <label class="winrow" id="winRow" for="winSel">Prese per vincere
           <select id="winSel"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="7">7</option></select>
         </label>
@@ -881,6 +889,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <p class="empty hidden" id="rankNote" style="margin:0">Nelle classificate c'è sempre la fase di ban a turni: 2 ban e 1 scelta a testa in 1 contro 1, 1 ban a testa nella Royal Rumble.</p>
         <p class="empty hidden" id="loginNote" style="margin:0">Per giocare online serve il profilo: iscriviti nel riquadro "Il tuo profilo".</p>
         <div class="pacts">
+          <button class="btn primary hidden" id="tutGo">📖 Inizia il tutorial</button>
           <button class="btn primary" id="botBtn">▶ Inizia contro il bot</button>
           <button class="btn primary" id="rumbleBot">👑 Inizia contro 7 bot</button>
           <button class="btn primary" id="roomFriendly" disabled>🤝 Crea la stanza e invita</button>
@@ -890,9 +899,19 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
           <button class="btn primary" id="rumbleOnline" disabled>👑 Crea Royal Rumble online (fino a 8)</button>
           <button class="btn primary" id="duoBot">👥 Inizia: tu e un bot contro 2 bot</button>
           <button class="btn primary" id="duoOnline" disabled>👥 Crea stanza 2 contro 2 e invita</button>
+          <button class="linkbtn" id="unlockAll">🔓 Sblocca tutto</button>
           <div id="mmBox" class="hidden mmbox"><span id="mmText">Cerco un avversario…</span><button class="btn" id="mmCancel">Annulla</button></div>
         </div>
       </div></div>
+      <div id="unlockModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="unlockT"><div class="mbox unlockbox">
+        <div class="ulk" aria-hidden="true">🔓</div><h2 id="unlockT" style="margin:0"></h2><p id="unlockP" style="margin:0"></p>
+        <button class="btn primary" id="unlockOk">Fantastico!</button></div></div>
+      <div id="uaModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="uaT"><div class="mbox">
+        <h2 id="uaT" style="margin:0">🔓 Sbloccare tutto?</h2>
+        <p style="margin:0">Gli sblocchi a step servono ad aiutare chi è nuovo a prendere dimestichezza con il gioco, senza essere travolto da troppi personaggi e modalità tutti insieme: prima il tutorial, poi i personaggi Comuni, poi i Non comuni, infine Rari, Nebbia, Royal Rumble, 2 contro 2 e classificate.</p>
+        <p style="margin:0">Se conosci già il gioco puoi sbloccare tutto subito, oppure restare così e scoprire le novità una alla volta.</p>
+        <p class="empty hidden" id="uaP2" style="margin:0;font-weight:700">Sicuro? Lo sblocco non si può annullare.</p><span id="uaStep" class="hidden">1</span>
+        <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap"><button class="btn" id="uaNo">Resto così</button><button class="btn primary" id="uaYes">Sì, voglio sbloccare tutto</button></div></div></div>
       <div id="botBanModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="botBanT"><div class="mbox lobbybox drafting">
         <div class="row" style="align-items:center"><h2 id="botBanT" style="margin:0">Ban e scelte contro il bot</h2><button class="linkbtn" id="botBanClose">Annulla</button></div>
         <p id="botBanText" class="sr" aria-live="polite"></p>
@@ -3082,6 +3101,7 @@ function baitLoss(S,players,me,skipOpp){
 async function finishMatch(res,summary){
   if(!G||G.phase==='over'&&G.finished) return;
   if(G.spec)return;
+  progCount();
   telSend(res);clearResume();
   G.phase='over';G.finished=true;
   const head=res===1?'Hai vinto la partita!':res===0?`Ha vinto ${G.oppName}`:'Pareggio';
@@ -3617,7 +3637,7 @@ function startProfile(db,onFail){
   SUBS.forEach(f=>f());SUBS=[];SOCIAL=false;let first=true;
   SUBS.push(db.doc('players/'+UID).onSnapshot(s=>{
     ONLINE='ok';const had=!!RAW;
-    RAW=s.exists?{id:s.id,...s.data()}:null;PROFILE=GUEST?null:RAW;
+    RAW=s.exists?{id:s.id,...s.data()}:null;PROFILE=GUEST?null:RAW;if(PROFILE)progMerge(PROFILE);
     if(!G) renderLobby(); else renderTop();
     if(PROFILE&&!SOCIAL) startSocial();
     if(RAW&&!had&&!first&&!tutSeen()) openTut();
@@ -4543,13 +4563,13 @@ function endGuided(silent){
   if(COACH){clearInterval(COACH.t);COACH=null}
   document.querySelectorAll('.coach-hl').forEach(e=>e.classList.remove('coach-hl'));$('coach').classList.add('hidden');
   try{localStorage.setItem('uovo-tut','1')}catch(e){}
-  if(!silent){showLobby();lobbyMsg('Tutorial completato: ora prova una partita contro il bot o online.')}
+  if(!silent){const first=!PROG.tut;PROG.tut=true;progSave();showLobby();lobbyMsg('Tutorial completato: ora prova una partita contro il bot o online.');if(first&&!PROG.all)progPopTut()}
 }
 function coachTick(){
   if(!COACH)return;if(!G||!G.tutorial){endGuided(true);return}
   let st=COACH_STEPS[COACH.i];
   if(st&&st.wait&&COACH.shown===COACH.i&&st.wait()){COACH.i++;st=COACH_STEPS[COACH.i]}
-  if(!st){endGuided(true);return}
+  if(!st){PROG.tut=true;progSave();endGuided(true);return}
   const box=$('coach');
   if(st.when&&!st.when()){box.classList.add('hidden');return}
   if(COACH.shown!==COACH.i){
@@ -4635,8 +4655,51 @@ addEventListener('scroll',()=>{if($('game').classList.contains('hidden'))return;
   for(const id of ['arenaSec','shopPanel','teamPanel']){const r=$(id).getBoundingClientRect();if(r.top<innerHeight*.4)cur=id}
   for(const b of document.querySelectorAll('[data-go]'))b.classList.toggle('on',b.dataset.go===cur)},{passive:true});
 // ---------- finestra Gioca: tipo di partita, modalità, opzioni; quando si apre una stanza diventa la lobby ----------
+// ---------- sblocchi a step: tutorial -> Principiante -> Intermedio -> tutto il resto; classificata dopo 10 amichevoli complete in quella modalità ----------
+// Il progresso sta nel profilo (prog) e sul dispositivo. Chi giocava già prima di questa novità parte con tutto sbloccato.
+const PROGK='ff-prog',PB=5,PI=5,PR=10;
+let PROG=(()=>{try{const v=JSON.parse(localStorage.getItem(PROGK)||'null');if(v)return v}catch(e){}
+  const old=(()=>{try{return localStorage.getItem('uovo-tut')==='1'}catch(e){return false}})();
+  // nei test automatici tutto è già sbloccato (tranne quando si prova proprio questo, con ?prog=1)
+  const auto=navigator.webdriver&&!/[?&]prog=1/.test(location.search);
+  const v={tut:false,b:0,i:0,f:{},all:old||auto,seen:{}};if(!auto)try{localStorage.setItem(PROGK,JSON.stringify(v))}catch(e){}return v})();
+function progSave(){try{localStorage.setItem(PROGK,JSON.stringify(PROG))}catch(e){}if(DB&&UID&&PROFILE&&CANWRITE)DB.doc('players/'+UID).update({prog:PROG}).catch(()=>{})}
+// unisce il progresso del profilo con quello del dispositivo (vale il più avanti)
+function progMerge(r){if(!r)return;const o=r.prog;
+  if(!o){if((r.games||0)>0||(r.wins||0)>0||(r.winsFog||0)>0){PROG.all=true;progSave()}else if(PROFILE)progSave();return}
+  PROG.tut=PROG.tut||!!o.tut;PROG.all=PROG.all||!!o.all;PROG.b=Math.max(PROG.b,+o.b||0);PROG.i=Math.max(PROG.i,+o.i||0);
+  for(const k in o.f||{})PROG.f[k]=Math.max(PROG.f[k]||0,+o.f[k]||0);PROG.seen={...(o.seen||{}),...PROG.seen};try{localStorage.setItem(PROGK,JSON.stringify(PROG))}catch(e){}}
+const progTut=()=>PROG.all||PROG.tut,progInt=()=>PROG.all||PROG.b>=PB,progFull=()=>PROG.all||PROG.i>=PI;
+const progRanked=m=>PROG.all||(PROG.f[m]||0)>=PR;
+// finita una partita: conta per gli sblocchi e annuncia quello che si è appena aperto
+function progCount(){if(!G||G.tutorial||G.spec)return;const was={int:progInt(),full:progFull(),rk:{}};for(const m of ['classic','fog','rumble','duo'])was.rk[m]=progRanked(m);
+  if(G.lvl===1)PROG.b++;else if(G.lvl===2)PROG.i++;else if(!G.ranked){const m=G.mode==='rumble'?'rumble':G.mode==='duo'?'duo':G.variant==='fog'?'fog':'classic';PROG.f[m]=(PROG.f[m]||0)+1}
+  progSave();
+  if(!was.int&&progInt())progPop('int');else if(!was.full&&progFull())progPop('full');
+  else for(const m of ['classic','fog','rumble','duo'])if(!was.rk[m]&&progRanked(m)){progPop('rk_'+m);break}}
+const MODEN={classic:'Classica',fog:'Nebbia',rumble:'Royal Rumble',duo:'2 contro 2'};
+function progPopTut(){$('unlockT').textContent='🌱 Livello Principiante sbloccato!';$('unlockP').textContent=`Ora puoi giocare contro il bot o con un amico in Classica con i personaggi Comuni, con i consigli nel market. Dopo ${PB} partite si sblocca il livello Intermedio.`;$('unlockModal').classList.remove('hidden')}
+function progPop(k){if(PROG.seen[k])return;PROG.seen[k]=1;progSave();
+  const T={int:['🌿 Livello Intermedio sbloccato!','Ora in Classica puoi giocare anche con tutti i personaggi Non comuni: Cane, Poliziotto, Corvo, Gatto, Ladro, Gazza, Falco, Assassino e altri. Nel market restano i consigli su ogni personaggio.'],
+    full:['🌳 Il gioco completo è sbloccato!',"Ora hai tutti i personaggi, anche i Rari, e tutte le modalità: Nebbia (un bosco al centro nasconde chi non è in vista), Royal Rumble (fino a 8 giocatori) e 2 contro 2. Anche la partita rapida online è aperta. Gioca 10 amichevoli complete in una modalità per sbloccarne la classificata."]};
+  const m=k.startsWith('rk_')&&k.slice(3),t=m?[`🏆 Classificata ${MODEN[m]} sbloccata!`,`Hai giocato ${PR} amichevoli complete in ${MODEN[m]}: ora puoi sfidare giocatori di Elo simile e salire in classifica.`]:T[k];if(!t)return;
+  $('unlockT').textContent=t[0];$('unlockP').textContent=t[1];$('unlockModal').classList.remove('hidden')}
 let PT='bot',PM='classic',LVL=(()=>{try{return +localStorage.getItem('ff-lvl')||3}catch(e){return 3}})();
 function renderPlay(){
+  // sblocchi: prima del tutorial solo il tutorial; poi i livelli uno alla volta; Nebbia, Rumble, 2v2, partita rapida e classificate dopo l'Intermedio
+  const full=progFull(),tut=progTut();
+  if(!full){PM='classic';if(PT==='ranked')PT='bot'}
+  const maxL=full?3:progInt()?2:1;if(LVL>maxL)LVL=maxL;if(PM!=='classic')LVL=3;
+  for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('hidden',!full&&b.dataset.pm!=='classic');
+  for(const b of document.querySelectorAll('[data-pt="ranked"]'))b.classList.toggle('hidden',!full);
+  for(const b of document.querySelectorAll('[data-lv]')){const l=+b.dataset.lv,ok=l<=maxL;b.disabled=!ok;b.classList.toggle('locked',!ok);b.title=ok?'':l===2?`Si sblocca dopo ${PB} partite Principiante (${Math.min(PROG.b,PB)}/${PB})`:`Si sblocca dopo ${PI} partite Intermedio (${Math.min(PROG.i,PI)}/${PI})`}
+  document.querySelector('#playModal .playbox').classList.toggle('pretut',!tut);
+  $('tutGo').classList.toggle('hidden',tut);$('unlockAll').classList.toggle('hidden',PROG.all);
+  {const box=$('progBox'),rkm=PM==='rumble'?'rumble':PM==='duo'?'duo':PM;let h='';
+    if(!tut)h=`<b>👋 Benvenuto!</b> Per iniziare fai il tutorial: in pochi minuti impari market, squadra, ordini e battaglia. Poi si sblocca il livello Principiante.`;
+    else if(!full)h=`<b>🔒 Prossimo sblocco:</b> ${!progInt()?`livello Intermedio dopo ${PB} partite Principiante <span class="pbar"><i style="width:${PROG.b/PB*100}%"></i></span> ${PROG.b}/${PB}`:`tutti i personaggi e le modalità (Nebbia, Royal Rumble, 2 contro 2, partita rapida e classificate) dopo ${PI} partite Intermedio <span class="pbar"><i style="width:${PROG.i/PI*100}%"></i></span> ${PROG.i}/${PI}`}`;
+    else if(PT==='ranked'&&!progRanked(rkm))h=`<b>🔒 Classificata ${MODEN[rkm]}:</b> si sblocca dopo ${PR} amichevoli complete in ${MODEN[rkm]}, contro il bot o online <span class="pbar"><i style="width:${(PROG.f[rkm]||0)/PR*100}%"></i></span> ${PROG.f[rkm]||0}/${PR}`;
+    box.innerHTML=h;box.classList.toggle('hidden',!h)}
   for(const b of document.querySelectorAll('[data-pt]'))b.classList.toggle('on',b.dataset.pt===PT);
   for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('on',b.dataset.pm===PM);
   $('modeSel').value=PM==='fog'?'fog':'classic';$('modeSel').onchange();
@@ -4649,10 +4712,24 @@ function renderPlay(){
   show('botBtn',PT==='bot'&&!R&&!D);show('rumbleBot',PT==='bot'&&R);
   show('roomFriendly',PT==='friendly'&&!R&&!D);show('quickFriendly',PT==='friendly'&&!R&&!D);
   show('quickRanked',PT==='ranked'&&!R&&!D);show('roomRanked',PT==='ranked'&&!R&&!D);show('rumbleOnline',online&&R);
+  // pulsanti nascosti finché non sono sbloccati
+  const rkm=R?'rumble':D?'duo':PM;
+  if(!tut)for(const id of ['botBtn','rumbleBot','roomFriendly','quickFriendly','quickRanked','roomRanked','rumbleOnline','duoBot','duoOnline'])show(id,false);
+  if(!full)show('quickFriendly',false);
+  if(PT==='ranked'&&!progRanked(rkm))for(const id of ['quickRanked','roomRanked','rumbleOnline'])show(id,false);
+  show('lvlRow',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));show('lvlHint',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));
+  if(!tut){show('winRow',false);show('banRow',false)}
 }
 function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove('hidden');renderPlay()}
 window.openPlay=openPlay;
 $('playBtn').onclick=()=>openPlay();
+$('tutGo').onclick=()=>{$('playModal').classList.add('hidden');startGuided()};
+// sblocca tutto: spiega perché ci sono gli step e chiede una seconda conferma
+$('unlockAll').onclick=()=>{$('uaStep').textContent='1';$('uaYes').textContent='Sì, voglio sbloccare tutto';$('uaModal').classList.remove('hidden')};
+$('uaNo').onclick=()=>$('uaModal').classList.add('hidden');
+$('uaYes').onclick=()=>{if($('uaStep').textContent==='1'){$('uaStep').textContent='2';$('uaYes').textContent='Confermo: sblocca tutto';$('uaP2').classList.remove('hidden');return}
+  PROG.all=true;PROG.tut=true;progSave();$('uaModal').classList.add('hidden');$('uaP2').classList.add('hidden');renderPlay();toast('Tutto sbloccato: personaggi, livelli, modalità e classificate.')};
+$('unlockOk').onclick=()=>$('unlockModal').classList.add('hidden');
 $('playClose').onclick=()=>$('playModal').classList.add('hidden');
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lv]');if(v){LVL=+v.dataset.lv;try{localStorage.setItem('ff-lvl',LVL)}catch(x){}renderPlay();return}const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
 // la finestra lascia il posto alla lobby o alla partita
