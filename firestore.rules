@@ -61,6 +61,8 @@ service cloud.firestore {
       allow read: if true;
       allow create: if request.auth != null && request.resource.data.uid == request.auth.uid
         && request.resource.data.text is string && request.resource.data.text.size() <= 200 && request.resource.size() <= 6;
+      // i messaggi durano 24 ore: dopo chiunque sia connesso può cancellarli (lo fa il gioco da solo)
+      allow delete: if request.auth != null && resource.data.at < request.time.toMillis() - 86400000;
     }
     match /rooms/{code} {
       allow read: if true;

@@ -34,7 +34,13 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
    await P.bruno.bringToFront();await op(P.bruno);await P.bruno.fill('#cdIn','Ciao a tutti dalla globale');await P.bruno.click('#cdSend');
    await P.anna.bringToFront();await op(P.anna);await P.anna.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
    await P.anna.waitForFunction(()=>document.getElementById('cdGLog').textContent.includes('Ciao a tutti dalla globale'),null,{timeout:10000});
-   const tm=await P.anna.$eval('#cdGLog .m:last-child .mtime',e=>e.textContent);ok(/\d{1,2}[:.]\d{2}/.test(tm),'chat globale: il messaggio di Bruno arriva ad Anna, con l\'orario ('+tm+')')}
+   const tm=await P.anna.$eval('#cdGLog .m:last-child .mtime',e=>e.textContent);ok(/\d{1,2}[:.]\d{2}/.test(tm),'chat globale: il messaggio di Bruno arriva ad Anna, con l\'orario ('+tm+')')
+   // un messaggio di due giorni fa non si vede e chi apre il gioco lo cancella dal database
+   await P.anna.evaluate(()=>localStorage.setItem('mockdb:globalchat/1_vecchio',JSON.stringify({uid:'zz',nick:'Vecchio',text:'messaggio di due giorni fa',at:Date.now()-2*864e5})));
+   await P.anna.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await P.anna.waitForTimeout(1500);
+   ok(!(await P.anna.textContent('#cdGLog')).includes('due giorni fa')&&(await P.anna.textContent('#cdGLog')).includes('Ciao a tutti'),'i messaggi più vecchi di 24 ore non si vedono più');
+   await P.bruno.reload();await P.bruno.waitForTimeout(7000);
+   ok(await P.bruno.evaluate(()=>localStorage.getItem('mockdb:globalchat/1_vecchio')===null),'chi apre il gioco cancella dal database i messaggi più vecchi di 24 ore')}
   // lobby e invito
   await P.anna.evaluate(()=>openPlay('friendly','classic')).then(()=>P.anna.click('#roomFriendly'));await P.anna.waitForSelector('#roomBox:not(.hidden)');
   await P.anna.waitForSelector('#lobbyFriends [data-invite]',{timeout:10000});await P.anna.click('#lobbyFriends [data-invite]');

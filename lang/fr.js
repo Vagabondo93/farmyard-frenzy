@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Nessun messaggio nelle ultime 24 ore: scrivi tu il primo!": "Aucun message ces dernières 24 heures : écris le premier !",
 "Nessun messaggio in questa partita.": "Aucun message dans cette partie.",
 "Chiudi la chat dell'ultima partita": "Fermer le chat de la dernière partie",
 "💬 Ultima partita": "💬 Dernière partie",
