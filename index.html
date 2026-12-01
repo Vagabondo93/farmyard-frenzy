@@ -286,11 +286,10 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 @media (max-width:640px){.heroimg{aspect-ratio:16/9;object-position:58% 50%}.herobar{justify-content:center;text-align:center;padding:0 16px 18px}.herologo{width:72%;margin-top:-16%}.herotxt{padding-top:4px}.hero p{margin-inline:auto}}
 .lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
 /* home da app: si vede una sezione alla volta */
-.homenav,.viewbar{display:none}
+.homenav,.viewbar{display:none}body[data-view="all"] .hero .homenav{display:none!important}
 body[data-view] .lobby>*{display:none}
 body[data-view] .lobby>.modal:not(.hidden){display:grid}
-body[data-view="home"] .lobby>.hero,body[data-view="home"] .lobby>#homeNav,body[data-view="home"] .lobby>#profilePanel,body[data-view="home"] .lobby>#newsPanel{display:block}
-body[data-view="home"] .lobby>#homeNav{display:grid}
+body[data-view="home"] .lobby>#profilePanel,body[data-view="home"] .lobby>#newsPanel{display:block}
 body[data-view]:not([data-view="home"]):not([data-view="all"]) .lobby>#viewBar{display:flex}
 body[data-view="play"] .lobby>#playPanel,body[data-view="community"] .lobby>#profilePanel,body[data-view="community"] .lobby>#socialPanel:not(.hidden),body[data-view="rank"] .lobby>#rankPanel,body[data-view="rank"] .lobby>#metaPanel,body[data-view="news"] .lobby>#newsPanel,body[data-view="admin"] .lobby>#adminPanel{display:block}
 body[data-view="all"] .lobby>*{display:revert}body[data-view="all"] .lobby>.homenav,body[data-view="all"] .lobby>.viewbar{display:none}body[data-view="all"] .lobby>.hidden{display:none}
@@ -317,17 +316,26 @@ body[data-view="play"] #playModal>.playbox{max-width:none;box-shadow:none;border
   body[data-view="community"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
   body[data-view="community"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
   body[data-view="rank"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)!important}body[data-view="rank"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
-  body[data-view="home"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}body[data-view="home"]:not([data-view="all"]) .lobby>.hero,body[data-view="home"]:not([data-view="all"]) .lobby>#homeNav{grid-column:1/-1!important}}
-/* nella home il banner è più basso, così i grandi pulsanti si vedono subito */
-body[data-view="home"] .hero .heroimg{max-height:34vh;object-fit:cover;object-position:50% 40%;width:100%}
-/* telefono in orizzontale: banner ridotto a una striscia con il logo, i pulsanti subito sotto */
-@media (max-height:520px){body[data-view="home"] .hero .heroimg,body[data-view="home"] .herotxt,body[data-view="home"] .tipbox{display:none!important}
-  body[data-view="home"] .hero .herobar{padding:6px 12px!important;min-height:0!important;display:flex!important;justify-content:center}body[data-view="home"] .herologo{height:64px!important;width:auto!important;margin:0!important}
-  body[data-view="home"] .homenav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+  body[data-view="home"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}body[data-view="home"]:not([data-view="all"]) .lobby>.hero{grid-column:1/-1!important}}
+/* ---------- home = landing page: il banner riempie lo schermo, con logo, frase, pulsanti e "Lo sapevi?" sopra l'immagine ---------- */
+body[data-view="home"] .lobby>.hero{display:flex!important;flex-direction:column;min-height:calc(100dvh - 92px);border-radius:26px}
+body[data-view="home"] .hero .heroimg{flex:1 1 auto;min-height:0;height:0;max-height:none;aspect-ratio:auto;width:100%;object-fit:cover;object-position:50% 35%}
+body[data-view="home"] .herobar{flex:none;padding:0 28px 4px;align-items:center}
+body[data-view="home"] .herologo{margin-top:-7%;width:clamp(200px,24vw,330px)}
+body[data-view="home"] .hero .homenav{flex:none;display:grid!important;padding:12px 28px 26px;grid-template-columns:1.35fr repeat(auto-fit,minmax(150px,1fr))}
+body[data-view="home"] .hero .hnav{background:rgba(255,250,232,.96)}body[data-view="home"] .hero .hnav.hn-play{background:linear-gradient(180deg,#ffd75e,#f2b91c)}body[data-view="home"] .hero .hnav.hn-resume{background:linear-gradient(180deg,#8fd36b,#5aa83a)}
+body[data-view="home"] .hero .hnav.hn-play img{width:clamp(80px,10vw,120px);height:clamp(80px,10vw,120px)}body[data-view="home"] .hero .hnav.hn-play b{font-size:clamp(24px,2.6vw,34px)}
+/* sotto la landing: l'ultima novità e, per chi non è ancora entrato, il riquadro di accesso */
+body[data-view="home"] .lobby>#profilePanel:has(#meBox:not(.hidden)){display:none!important}
+@media (max-width:640px){body[data-view="home"] .hero .homenav{grid-template-columns:1fr 1fr;padding:8px 14px 16px}body[data-view="home"] .hero .hnav.hn-play{grid-column:1/-1}body[data-view="home"] .herotxt p,body[data-view="home"] .tipbox{display:none}}
+/* telefono in orizzontale: logo e pulsanti su una riga, tutto in una schermata (519px: la vista compatta del PC non copia queste regole) */
+@media (max-height:519px){body[data-view="home"] .lobby>.hero{min-height:calc(100dvh - 70px)}body[data-view="home"] .herotxt,body[data-view="home"] .tipbox{display:none!important}
+  body[data-view="home"] .herologo{width:auto;height:min(26vh,100px);margin-top:-5vh}body[data-view="home"] .herobar{padding:0 16px;justify-content:center}
+  body[data-view="home"] .hero .homenav{grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:6px 14px 12px}body[data-view="home"] .hero .hnav.hn-play img{width:56px;height:56px}body[data-view="home"] .hero .hnav.hn-play b{font-size:18px}}
 /* nella sezione Gioca il titolo c'è già nella barra in alto; sul telefono tutorial e codice stanza vanno sotto le scelte */
 body[data-view="play"] #playModal .playbox>.row:first-child{display:none}body[data-view="play"] #playModal>.playbox{gap:10px}body[data-view="play"] #playPanel>h3{display:none!important}
 @media (max-width:899px){body[data-view="play"] #playPanel{display:flex!important;flex-direction:column-reverse;gap:14px}}
-@media (max-height:520px){.hnav{padding:8px 6px 10px;border-radius:16px}.hnav img{width:52px;height:52px}.hnav b{font-size:16px}.hnav small{display:none}.homenav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}}
+@media (max-height:519px){.hnav{padding:8px 6px 10px;border-radius:16px}.hnav img{width:52px;height:52px}.hnav b{font-size:16px}.hnav small{display:none}.homenav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}}
 .lobby .panel{display:grid;gap:10px}
 .lobby h3{margin:0}
 .field-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -877,15 +885,15 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
           <div class="tipbody" id="tipBody"></div>
         </aside>
       </div>
+      <nav class="homenav" id="homeNav" aria-label="Sezioni">
+        <button class="hnav hn-play" data-view="play"><img src="icons/home/gioca.webp" alt=""><b>Gioca</b><small>Bot, amici, classificate</small></button>
+        <button class="hnav" data-view="community"><img src="icons/home/community.webp" alt=""><b>Community</b><small>Amici, giocatori e profili</small></button>
+        <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche e risultati</b><small>Classifiche e Meta</small></button>
+        <button class="hnav" data-view="news"><img src="icons/home/news.webp" alt=""><b>News</b><small>Novità e aggiornamenti</small></button>
+        <button class="hnav hidden" data-view="admin" id="navAdmin"><img src="icons/home/admin.webp" alt=""><b>Amministrazione</b><small>Avvisi e notizie</small></button>
+        <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
+      </nav>
     </div>
-    <nav class="homenav" id="homeNav" aria-label="Sezioni">
-      <button class="hnav hn-play" data-view="play"><img src="icons/home/gioca.webp" alt=""><b>Gioca</b><small>Bot, amici, classificate</small></button>
-      <button class="hnav" data-view="community"><img src="icons/home/community.webp" alt=""><b>Community</b><small>Amici, giocatori e profili</small></button>
-      <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche e risultati</b><small>Classifiche e Meta</small></button>
-      <button class="hnav" data-view="news"><img src="icons/home/news.webp" alt=""><b>News</b><small>Novità e aggiornamenti</small></button>
-      <button class="hnav hidden" data-view="admin" id="navAdmin"><img src="icons/home/admin.webp" alt=""><b>Amministrazione</b><small>Avvisi e notizie</small></button>
-      <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
-    </nav>
     <div class="viewbar" id="viewBar"><button class="btn" id="viewBack">← Home</button><img id="viewIc" alt=""><h2 id="viewT"></h2></div>
     <div class="panel" id="profilePanel">
       <h3>Il tuo profilo</h3>
