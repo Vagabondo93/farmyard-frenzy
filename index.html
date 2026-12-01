@@ -3952,7 +3952,7 @@ async function rememberOpponents(list){
 const AVEVO={becco:5,capralatte:5};
 const AVBASE=['ragazzo','ragazza','nonno','nonna','maialino','gallo','pecora','gatto','pulcino','mucca'],AVBUY=15;
 // personaggi che hanno già il ritratto da profilo (cerchio dorato, come gli avatar di base); gli altri usano l'icona del gioco
-const PGAV=new Set(['assassino','benefattore','cacciatore','cane','carpentiera','castoro','coltivatore','corvo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','oca','procione','puzzola','spaventa','spazzino','tacchino','talpa','tartaruga','topi','toro','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
+const PGAV=new Set(['apicoltore','asino','assassino','avicoltore','becco','benefattore','bracconiere','cacciatore','cane','capralatte','capretta','carpentiera','castoro','chioccia','coltivatore','corvo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','mucca','oca','poliziotto','postina','procione','puzzola','spaventa','spazzino','tacchino','talpa','tartaruga','topi','toro','trombettiere','veterinario','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
 const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
 const myBlocked=()=>((RAW&&RAW.blocked)||[]);const isBlocked=id=>myBlocked().includes(id);
 const MODEK=[['classic','Classica'],['fog','🌫️ Nebbia'],['rumble','👑 Rumble'],['duo','👥 2v2'],['bot','🤖 Bot']];
