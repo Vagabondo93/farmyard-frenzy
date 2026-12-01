@@ -644,6 +644,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Servono più round giocati: compaiono le coppie con almeno 5 round decisi.": "Hacen falta más rondas: aparecen las parejas con al menos 5 rondas decididas.",
 "{0} round": "{0} rondas",
 "Farmyard Frenzy si gioca solo in orizzontale: campo più grande e market a fianco. Se non gira, togli il blocco della rotazione del telefono.": "Farmyard Frenzy se juega solo en horizontal: campo más grande y mercado al lado. Si no gira, quita el bloqueo de rotación del teléfono.",
+"ieri": "ayer",
 "Comune": "Común",
 "Non comune": "Poco común",
 "Rara": "Rara",

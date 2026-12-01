@@ -29,6 +29,12 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   await P.anna.bringToFront();await P.anna.waitForFunction(()=>document.getElementById('friendList').textContent.includes('BrunoS'),null,{timeout:10000});
   await P.bruno.waitForFunction(()=>document.getElementById('friendList').textContent.includes('AnnaS'),null,{timeout:10000});
   ok(true,'Anna e Bruno sono amici, per entrambi');
+  // chat globale: il messaggio di Bruno arriva ad Anna con l'orario, e si rilegge anche al ritorno sulla pagina
+  {const op=async p=>{if(!(await p.evaluate(()=>document.getElementById('chatDock').classList.contains('open'))))await p.click('#cdHead')};
+   await P.bruno.bringToFront();await op(P.bruno);await P.bruno.fill('#cdIn','Ciao a tutti dalla globale');await P.bruno.click('#cdSend');
+   await P.anna.bringToFront();await op(P.anna);await P.anna.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await P.anna.waitForFunction(()=>document.getElementById('cdGLog').textContent.includes('Ciao a tutti dalla globale'),null,{timeout:10000});
+   const tm=await P.anna.$eval('#cdGLog .m:last-child .mtime',e=>e.textContent);ok(/\d{1,2}[:.]\d{2}/.test(tm),'chat globale: il messaggio di Bruno arriva ad Anna, con l\'orario ('+tm+')')}
   // lobby e invito
   await P.anna.evaluate(()=>openPlay('friendly','classic')).then(()=>P.anna.click('#roomFriendly'));await P.anna.waitForSelector('#roomBox:not(.hidden)');
   await P.anna.waitForSelector('#lobbyFriends [data-invite]',{timeout:10000});await P.anna.click('#lobbyFriends [data-invite]');
