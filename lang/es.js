@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Mostra la barra in alto": "Mostrar la barra superior",
+"Nascondi la barra in alto": "Ocultar la barra superior",
 "📊 Meta dei personaggi": "📊 Meta de personajes",
 "🏆 Classifiche": "🏆 Clasificaciones",
 "Solo 2 contro 2. I ladri vanno e tornano dalla corsia in basso, tortuosa ma coperta dalla nebbia. Gli altri tengono il boschetto nella propria metà campo.": "Solo 2 contra 2. Los ladrones van y vuelven por el carril de abajo, sinuoso pero cubierto por la niebla. Los demás defienden la arboleda en su mitad del campo.",

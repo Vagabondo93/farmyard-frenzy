@@ -197,6 +197,15 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .libtile b{font-size:13px;line-height:1.1;text-align:center}.libtile small{font-size:11px;color:var(--muted);font-weight:700}
 .bconf{background:linear-gradient(180deg,#e0533f,#b63322)!important;border-color:#8e2416!important;color:#fff!important;display:inline-flex;align-items:center;gap:8px;font-size:17px}.bconf.pick{background:linear-gradient(180deg,#ffd75e,#e0a91c)!important;border-color:#a87a00!important;color:#3b2a00!important}
 .coach-shake{animation:cshake .4s}@keyframes cshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.coach-shake{animation:none}}
+/* telefono in orizzontale: la barra in alto si chiude con la linguetta a sinistra e resta solo la linguetta */
+.toptab{display:none}
+@media (max-height:519px){
+  /* barra aperta: la linguetta è il primo pezzo della barra, stesso sfondo, separata da una riga */
+  .top>.toptab{display:grid;place-items:center;flex:none;align-self:stretch;width:30px;margin:-3px 4px -3px -10px;border:0;border-right:1px solid var(--line);border-radius:12px 0 0 12px;background:color-mix(in srgb,var(--ink) 6%,var(--panel));color:var(--ink);font-size:15px;font-weight:900;cursor:pointer;padding:0}
+  /* barra chiusa: resta solo la linguetta, attaccata al bordo in alto come una linguetta da tirare giù */
+  body.topoff .top{display:none!important}
+  body.topoff>.wrap>.toptab,body.topoff .toptab{display:grid;place-items:center;position:fixed;top:0;left:max(10px,env(safe-area-inset-left,0px));z-index:60;width:46px;height:22px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer;padding:0}}
+#eloPill{border:0;font:inherit;font-weight:800;color:inherit}#eloPill.me{cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -348,22 +357,26 @@ body[data-view="play"] #playModal>.playbox{max-width:none;box-shadow:none;border
   body[data-view="community"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
   body[data-view="community"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
   body[data-view="rank"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
-  body[data-view="home"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}body[data-view="home"]:not([data-view="all"]) .lobby>.hero{grid-column:1/-1!important}}
+  body[data-view="home"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr)!important}body[data-view="home"]:not([data-view="all"]) .lobby>.hero{grid-column:1/-1!important}}
 /* ---------- home = landing page: il banner riempie lo schermo, con logo, frase, pulsanti e "Lo sapevi?" sopra l'immagine ---------- */
 body[data-view="home"] .lobby>.hero{display:flex!important;flex-direction:column;min-height:calc(100dvh - 92px);border-radius:26px}
 body[data-view="home"] .hero .heroimg{flex:1 1 auto;min-height:0;height:0;max-height:none;aspect-ratio:auto;width:100%;object-fit:cover;object-position:50% 35%}
 body[data-view="home"] .herobar{flex:none;padding:0 28px 4px;align-items:center}
 body[data-view="home"] .herologo{margin-top:-7%;width:clamp(200px,24vw,330px)}
-body[data-view="home"] .hero .homenav{flex:none;display:grid!important;padding:12px 28px 26px;grid-template-columns:1.35fr repeat(auto-fit,minmax(150px,1fr))}
+body[data-view="home"] .hero .homenav{flex:none;display:grid!important;padding:12px 28px 26px;grid-template-columns:1fr 1fr 1.45fr 1fr 1fr;align-items:end}
+.homenav [data-view="community"]{order:1}.homenav [data-view="rank"]{order:2}.homenav .hn-play{order:3}.homenav [data-view="news"]{order:4}.homenav [data-view="lib"]{order:5}.homenav [data-view="admin"]{order:6}.homenav .hn-resume{order:7}
+body[data-view="home"] .hero .hnav.hn-play{padding:20px 10px 22px;transform:translateY(-6px);box-shadow:0 10px 0 #a87a00,0 0 26px rgba(255,215,94,.55)}body[data-view="home"] .hero .hnav.hn-play:hover{transform:translateY(-9px)}
 body[data-view="home"] .hero .hnav{background:rgba(255,250,232,.96);color:#2b2a1c;border-color:rgba(60,50,20,.35)}body[data-view="home"] .hero .hnav small{color:#5a5640}body[data-view="home"] .hero .hnav.hn-resume,body[data-view="home"] .hero .hnav.hn-resume small{color:#fff}body[data-view="home"] .hero .hnav.hn-play{background:linear-gradient(180deg,#ffd75e,#f2b91c)}body[data-view="home"] .hero .hnav.hn-resume{background:linear-gradient(180deg,#8fd36b,#5aa83a)}
 body[data-view="home"] .hero .hnav.hn-play img{width:clamp(80px,10vw,120px);height:clamp(80px,10vw,120px)}body[data-view="home"] .hero .hnav.hn-play b{font-size:clamp(24px,2.6vw,34px)}
 /* sotto la landing: l'ultima novità e, per chi non è ancora entrato, il riquadro di accesso */
 body[data-view="home"] .lobby>#profilePanel:has(#meBox:not(.hidden)){display:none!important}
+body[data-view="home"] .lobby:has(#meBox:not(.hidden))>#newsPanel,body[data-view="news"] .lobby>#newsPanel{grid-column:1/-1!important}
+.ncards.libtiles{display:flex;overflow-x:auto;gap:6px}.ncards.libtiles .libtile{flex:0 0 96px}
 @media (max-width:640px){body[data-view="home"] .hero .homenav{grid-template-columns:1fr 1fr;padding:8px 14px 16px}body[data-view="home"] .hero .hnav.hn-play{grid-column:1/-1}body[data-view="home"] .herotxt p,body[data-view="home"] .tipbox{display:none}}
 /* telefono in orizzontale: logo e pulsanti su una riga, tutto in una schermata (519px: la vista compatta del PC non copia queste regole) */
 @media (max-height:519px){body[data-view="home"] .lobby>.hero{min-height:calc(100dvh - 70px)}body[data-view="home"] .herotxt,body[data-view="home"] .tipbox{display:none!important}
   body[data-view="home"] .herologo{width:auto;height:min(26vh,100px);margin-top:-5vh}body[data-view="home"] .herobar{padding:0 16px;justify-content:center}
-  body[data-view="home"] .hero .homenav{grid-template-columns:repeat(5,minmax(0,1fr))!important;padding:6px 14px 12px}body[data-view="home"] .hero .hnav.hn-play img{width:56px;height:56px}body[data-view="home"] .hero .hnav.hn-play b{font-size:18px}}
+  body[data-view="home"] .hero .homenav{grid-template-columns:1fr 1fr 1.35fr 1fr 1fr!important;padding:6px 14px 12px}body[data-view="home"] .hero .hnav.hn-play img{width:56px;height:56px}body[data-view="home"] .hero .hnav.hn-play b{font-size:18px}}
 /* nella sezione Gioca il titolo c'è già nella barra in alto; sul telefono tutorial e codice stanza vanno sotto le scelte */
 body[data-view="play"] #playModal .playbox>.row:first-child{display:none}body[data-view="play"] #playModal>.playbox{gap:10px}body[data-view="play"] #playPanel>h3{display:none!important}
 @media (max-width:899px){body[data-view="play"] #playPanel{display:flex!important;flex-direction:column-reverse;gap:14px}}
@@ -793,7 +806,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
      Market e Squadra si aprono come finestre dai tasti in basso. */
   html:has(#game:not(.hidden)){overflow:hidden;height:100%}
   body:has(#game:not(.hidden)){height:100dvh;overflow:hidden;padding-bottom:0;position:fixed;inset:0;width:100%;overscroll-behavior:none}
-  body:has(#game:not(.hidden)) .wrap>:not(.top):not(#game):not(.modal):not(.coach):not(.umenu):not([role=dialog]){display:none!important}
+  body:has(#game:not(.hidden)) .wrap>:not(.top):not(.toptab):not(#game):not(.modal):not(.coach):not(.umenu):not([role=dialog]){display:none!important}
   body:has(#game:not(.hidden)) .top{position:sticky;top:0;z-index:40}
   #game{height:calc(100dvh - 52px);overflow-y:auto;overscroll-behavior:contain;align-content:start;padding-bottom:70px}
   #game .arena{top:0}
@@ -886,6 +899,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <div class="field-row"><input id="cdIn" maxlength="200" placeholder="Scrivi un messaggio…" autocomplete="off"><button class="btn primary" id="cdSend">Invia</button></div>
     </div>
   </div>
+  <button class="toptab" id="topTab" aria-label="Nascondi la barra in alto" aria-expanded="true">▴</button>
   <header class="top">
     <h1 id="topTitle" class="hidden"><img class="toplogo" src="logo.webp" alt="Farmyard Frenzy: The Golden Egg"></h1>
     <div class="score hidden" id="scoreBox" aria-live="polite">
@@ -898,7 +912,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <span class="pill hidden" id="phasePill">Market</span>
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
       <button class="btn hidden" id="mailBtn" aria-label="Posta">✉️ <span class="mailn hidden" id="mailN"></span></button>
-      <span class="pill" id="eloPill">Ospite</span>
+      <button class="pill" id="eloPill" title="Il mio profilo">Ospite</button>
       <button class="btn homebtn" id="topFriends" data-view="community" title="Amici e giocatori online">👥 <span>Amici</span> <span class="pill" id="tfN">0</span></button><button class="btn homebtn" id="topRank" data-view="rank">🏆 <span>Classifiche</span></button><button class="btn homebtn" id="topLogout">🚪 <span>Esci</span></button><button class="btn libbtn" id="libBtn" title="Tutti i personaggi, gli ordini e le modalità di gioco">📖 <span>Libreria</span></button><button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
       <button class="btn hidden" id="menuBtn">Menu</button>
     </div>
@@ -3578,7 +3592,7 @@ function showLobby(){wakeOff();
   $('roomBox').classList.add('hidden'); hideBanner(); showGame(false); renderLobby();
   setView('home');
 }
-function renderTop(){$('eloPill').textContent=PROFILE?`${PROFILE.nick} · Elo ${Math.round(PROFILE.elo)} · 🌫️ ${Math.round(PROFILE.eloFog??1000)} · 👑 ${Math.round(PROFILE.eloRumble??1000)}`:'Ospite'}
+function renderTop(){$('eloPill').textContent=PROFILE?PROFILE.nick:'Ospite';$('eloPill').classList.toggle('me',!!PROFILE)}
 function variant(){return $('modeSel').value==='fog'?'fog':'classic'}
 function eloOf(v){return PROFILE?Math.round(v==='fog'?(PROFILE.eloFog??1000):v==='rumble'?(PROFILE.eloRumble??1000):PROFILE.elo):1000}
 let RANKTAB='classic',BOARDF=[],BOARDR=[];
@@ -3763,7 +3777,7 @@ function renderNews(){
     <div class="nhead"><span class="ndate" data-notr>${esc(fmt(n.date))}</span><h4 data-notr>${esc(L(n.title))}</h4></div>
     ${n.text?`<p data-notr>${esc(L(n.text))}</p>`:''}
     ${n.list?`<ul data-notr>${L(n.list).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
-    ${n.cards?`<div class="ncards">${n.cards.filter(k=>UNITS[k]).map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:${UNITS[k].evo?3:1}">${tcgCard(k,UNITS[k].evo?3:1,{compact:true})}</div>`).join('')}</div>`:''}
+    ${n.cards?`<div class="ncards${LIBSMALL()?' libtiles':''}">${n.cards.filter(k=>UNITS[k]).map(k=>LIBSMALL()?libTile(k).replace(`data-card="${k}:1"`,`data-card="${k}:${UNITS[k].evo?3:1}"`):`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:${UNITS[k].evo?3:1}">${tcgCard(k,UNITS[k].evo?3:1,{compact:true})}</div>`).join('')}</div>`:''}
     ${n.wr?`<div class="nwr"><div class="box"><b>Più forti</b>${n.wr.top.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>Più deboli</b>${n.wr.bottom.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>In equilibrio</b><div class="row"><span>Personaggi tra 45% e 60%</span><span>${n.wr.ok}/${n.wr.n}</span></div><div class="row"><span>Battaglie simulate</span><span>${Number(n.wr.battles).toLocaleString(LANG)}</span></div></div></div>`:''}
@@ -3954,6 +3968,7 @@ $('pfRepGo').onclick=async()=>{if(!PROFILE||!PFID)return;
   try{await DB.doc(`feedback/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,kind:'segnalazione',about:PFID,aboutNick:String((PFDATA&&PFDATA.nick)||''),why:$('pfRepWhy').value,text:$('pfRepTxt').value.trim().slice(0,600),at:Date.now()});
     $('pfReport').classList.add('hidden');$('pfRepTxt').value='';$('pfMsg').textContent='Grazie: la segnalazione è arrivata e verrà controllata.'}catch(e){$('pfMsg').textContent='Segnalazione non inviata, riprova più tardi.'}};
 $('meProf').onclick=()=>openProfile(UID,PROFILE&&PROFILE.nick);
+$('eloPill').onclick=()=>{if(PROFILE&&!(G&&!G.finished))openProfile(UID,PROFILE.nick)};
 function renderSocial(){
   if(!$('socialPanel')||!PROFILE)return;try{$('meAv').src=avSrc(RAW&&RAW.avatar)}catch(e){}
   {const sug=[...((RAW&&RAW.recent)||[]),...myFriends()].filter((x,i,a)=>x&&x.nick&&a.findIndex(y=>y.id===x.id)===i);
@@ -4958,6 +4973,8 @@ function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove
 window.openPlay=openPlay;
 $('playBtn').onclick=()=>openPlay();
 $('viewBack').onclick=()=>setView('home');
+{const set=on=>{const t=$('topTab'),top=document.querySelector('.top');if(on){top.before(t)}else{top.prepend(t)}document.body.classList.toggle('topoff',on);$('topTab').textContent=on?'▾':'▴';$('topTab').setAttribute('aria-expanded',String(!on));$('topTab').setAttribute('aria-label',on?'Mostra la barra in alto':'Nascondi la barra in alto');try{localStorage.setItem('ff-topoff',on?'1':'0')}catch(e){}try{fitCanvas()}catch(e){}};
+ try{set(localStorage.getItem('ff-topoff')==='1')}catch(e){}$('topTab').onclick=()=>set(!document.body.classList.contains('topoff'))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;document.body.dataset.rk=b.dataset.rk;for(const x of document.querySelectorAll('[data-rk]'))x.classList.toggle('on',x===b);if(b.dataset.rk==='meta')try{renderMeta()}catch(x){}});$('homeResume').onclick=()=>$('resumeBtn').click();
 $('tutGo').onclick=()=>{$('playModal').classList.add('hidden');startGuided()};
 // sblocca tutto: spiega perché ci sono gli step e chiede una seconda conferma

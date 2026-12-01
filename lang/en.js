@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Mostra la barra in alto": "Show the top bar",
+"Nascondi la barra in alto": "Hide the top bar",
 "📊 Meta dei personaggi": "📊 Character meta",
 "🏆 Classifiche": "🏆 Leaderboards",
 "Solo 2 contro 2. I ladri vanno e tornano dalla corsia in basso, tortuosa ma coperta dalla nebbia. Gli altri tengono il boschetto nella propria metà campo.": "2 vs 2 only. Thieves go and come back through the bottom lane, winding but covered by the mist. The others hold the grove in their own half.",
