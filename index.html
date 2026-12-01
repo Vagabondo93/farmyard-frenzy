@@ -182,6 +182,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .pflock{display:flex;gap:12px;align-items:center;background:var(--chip);border-radius:14px;padding:12px}.pflock img{width:64px;height:64px;object-fit:contain}
 .pfedit{display:grid;gap:4px}.avgrid{display:flex;flex-wrap:wrap;gap:6px}.avb{width:56px;height:56px;border-radius:50%;border:3px solid transparent;background:var(--chip);padding:2px;cursor:pointer;position:relative}.avb img{width:100%;height:100%;object-fit:contain;border-radius:50%}.avb.on{border-color:var(--gold,#e0a91c)}
 .avb.lock{opacity:.45;cursor:not-allowed}.avb.lock img{filter:grayscale(1)}.avb small{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);font-size:9.5px;font-weight:800;background:var(--panel);border-radius:99px;padding:0 4px;white-space:nowrap}
+.avb.sp img{border-radius:0;object-fit:contain}.avb.sp.lock img{filter:grayscale(1);opacity:.45}.avb.sp.rare:not(.lock){box-shadow:0 0 0 2px #9b6bd6,0 0 10px rgba(155,107,214,.6)}
 .avsep{width:100%;margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:700}
 .pfpriv button{display:inline-flex;align-items:center;gap:6px}.pfpriv img{width:24px;height:24px;object-fit:contain}
 .pfrep{display:grid;gap:6px;background:var(--chip);border-radius:12px;padding:10px}.pfrep textarea,.pfrep select{font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:inherit}
@@ -2525,6 +2526,8 @@ function dropEgg(u,S){
   const e=S.eggs[u.carrying]; e.state='dropped';e.dropT=0;e.recT=0;e.x=u.x;e.y=u.y;e.carrier=null;u.carrying=null;
   if(S.fog&&Math.abs(e.x-RX)<RW+4&&!onBridge(e)) e.x=RX+(e.x<RX?-1:1)*(RW+8); // la corrente lo porta a riva
 }
+// imprese per le icone speciali: la simulazione segna gli eventi per lato, a fine round si sommano a quelli del giocatore
+function achAdd(S,side,k,n=1){if(side!==0&&side!==1)return;if(!S.ach)S.ach=[{},{}];const m=S.ach[side];m[k]=(m[k]||0)+n}
 function damage(t,amt,S,src){
   if(t.def.registered&&t.carrying!==null&&!t.usedReg&&amt>0){t.usedReg=true;fx(S,t.x,t.y-22,'raccomandata!','#fff6c4');return}
   if(t.shellT>0) amt*=.2;
@@ -2540,7 +2543,7 @@ function damage(t,amt,S,src){
   if(t.disguised&&amt>=1){t.disguised=false;fx(S,t.x,t.y-20,'Smascherata!','#fff6c4')}
   if(t.hp<=0&&t.alive){
     if(t.lives>0){t.lives--;t.hp=t.maxHp*.5;fx(S,t.x,t.y-24,'Sette vite!','#fff6c4');log(S,`${nm(t)} si rialza!`);return}
-    t.alive=false; fx(S,t.x,t.y-10,'💀');
+    t.alive=false; fx(S,t.x,t.y-10,'💀');if(src&&src.type&&src.side!=null&&src.side!==t.side)achAdd(S,src.side,'k:'+src.type+':'+t.type);
     if(src&&src.def&&src.def.fullSlow&&t.def.tags.includes('Piccolo')&&t.def.tags.includes('Animale')){src.fed=(src.fed||0)+1;fx(S,src.x,src.y-24,'sazio','#ffe6a8')}
     if(t.fake){const f=t.fake;f.state='home';f.x=f.hx;f.y=f.hy;f.carrier=null;t.fake=null}
     if(t.def.fakeEgg) for(const f of S.fakes) if(f.owner===t.id){if(f.state==='carried'){const c=S.units.find(x=>x.id===f.carrier);if(c)c.fake=null}f.state='gone'}
@@ -2803,7 +2806,7 @@ function step(S,dt){
     const sw=S.units.find(e=>e.alive&&e.side!==tr.side&&e.def.sweeper&&dist(e,tr)<(e.def.sweepR||30));
     if(sw){tr.armed=false;fx(S,tr.x,tr.y-16,'trappola smontata','#ffe6a8');log(S,`${nm(sw)} smonta una trappola`);continue}
     for(const e of S.units) if(e.alive&&e.side!==tr.side&&!e.def.flying&&!e.underground&&e.role!=='static'&&dist(e,tr)<16){
-      tr.armed=false;tr.sprT=S.t;e.snare=tr.snare||2.5;fx(S,e.x,e.y-22,'TRAPPOLA!','#ffd9a0');log(S,`${nm(e)} finisce in trappola`);damage(e,15,S,{side:tr.side,def:{n:'Trappola'},star:1});break}
+      tr.armed=false;tr.sprT=S.t;e.snare=tr.snare||2.5;achAdd(S,tr.side,'trap');fx(S,e.x,e.y-22,'TRAPPOLA!','#ffd9a0');log(S,`${nm(e)} finisce in trappola`);damage(e,15,S,{side:tr.side,def:{n:'Trappola'},star:1});break}
   }
   for(const e of S.eggs){
     if(e.state==='taken') continue;
@@ -3227,7 +3230,7 @@ function startBattle(){
   renderAll();
 }
 function endRound(){
-  telRound(G.sim&&G.sim.over);telSave();wakeOff();
+  achRound();telRound(G.sim&&G.sim.over);telSave();wakeOff();
   {const o=G.sim&&G.sim.over;if(o&&o.winner!=null)buzz(o.winner===G.me?[30,50,70]:90)}
   if(G.mode==='rumble'){rumbleEnd();return}
   const S=G.sim,o=S.over;G.phase='result';
@@ -3237,7 +3240,7 @@ function endRound(){
     flushLog();const last=lastRound();
     if(G.score[0]>=G.win||G.score[1]>=G.win||G.round>=last){const w=G.score[0]>G.score[1]?0:G.score[1]>G.score[0]?1:-1;specOver(`${w<0?'Pareggio':'Vince '+G.specNames[w]}: ${G.score[0]}–${G.score[1]}.`);return}
     showBanner(title,text,'Smetti di guardare',()=>specLeave());roundScore();setTimeout(()=>{if(G&&G.spec&&G.phase==='result'){G.round++;startShop()}},G.speed>1?600:3000);renderAll();return}
-  if(o.winner!==null){G.score[o.winner]++;G.lost[1-o.winner]=true;
+  if(o.winner!==null){G.score[o.winner]++;G.lost[1-o.winner]=true;if(G.score[me]===0&&G.score[1-me]>=2)G.down02=true;
     title=o.winner===me?'Uovo rubato!':'Ti hanno rubato l\'uovo!';
     text=`${o.by.def.n} ${G.duo?(o.winner===me?'(della tua squadra)':'(squadra avversaria)'):o.winner===me?'(tuo)':`(di ${G.oppName})`} lo porta nel nido.`+(o.winner!==me?' Ricevi +1 oro nel prossimo market.':'');}
   else{title=o.draw?'Round pari!':'Nessuna presa';text=o.reason}
@@ -3276,7 +3279,7 @@ function baitLoss(S,players,me,skipOpp){
 async function finishMatch(res,summary){
   if(!G||G.phase==='over'&&G.finished) return;
   if(G.spec)return;
-  progCount();saveHistory(res);
+  achMatch(res);progCount();saveHistory(res);
   telSend(res);clearResume();
   G.phase='over';G.finished=true;
   const head=res===1?'Hai vinto la partita!':res===0?`Ha vinto ${G.oppName}`:'Pareggio';
@@ -3950,10 +3953,50 @@ async function rememberOpponents(list){
 }
 // ---------- profili dei giocatori: avatar, privacy, statistiche, ultime partite, amicizia, blocco e segnalazione ----------
 const AVEVO={becco:5,capralatte:5};
+// ---------- icone speciali (icons/avatar/sp): imprese contate nel profilo (campo ach) ----------
+const SPTHIEF=['ladro','volpe','gazza','faina','talpa','topi','postina','lepre','tartaruga','procione'];
+const SPECIAL=[
+  {id:'lupo_lepre',n:'Lupo affamato',d:'Lepri eliminate dai tuoi Lupi',k:'lupoLepre',need:100},
+  {id:'gatto_topo',n:'Gatto cacciatore',d:'Topi eliminati dai tuoi Gatti',k:'gattoTopi',need:200},
+  {id:'falco_piuma',n:'Signore dei cieli',d:'Volanti abbattuti dai tuoi Falchi',k:'falcoVol',need:100},
+  {id:'poliziotto_manette',n:'In manette',d:'Ladri eliminati dai tuoi Poliziotti',k:'poliLadri',need:100},
+  {id:'bracconiere_volpe',n:'Trappola perfetta',d:'Nemici presi nelle tue trappole',k:'trap',need:200},
+  ...SPTHIEF.map(t=>({id:t+'_oro',n:`${UNITS[t].n} d'oro`,d:`Uova portate a casa da ${UNITS[t].n}`,k:'egg:'+t,need:1000})),
+  {id:'elo_classic',n:'Corona della Classica',d:'Elo in Classica',rare:true,v:a=>eloOf('classic'),need:2000},
+  {id:'elo_fog',n:'Lanterna nella nebbia',d:'Elo in Nebbia',rare:true,v:a=>eloOf('fog'),need:2000},
+  {id:'elo_rumble',n:'Re della paglia',d:'Elo in Royal Rumble',rare:true,v:a=>eloOf('rumble'),need:2000},
+  {id:'elo_duo',n:'Uova incrociate',d:'Partite vinte nel 2 contro 2 online',rare:true,k:'duoWins',need:100},
+  {id:'uovo_diamante',n:'Uovo di diamante',d:'Uova portate a casa in totale',rare:true,k:'eggs',need:10000},
+  {id:'ribaltone',n:'Ribaltone',d:'Partite online vinte dopo essere stati sotto 0–2',rare:true,k:'ribaltone',need:50},
+  {id:'muro',n:"Muro d'acciaio",d:'Partite online vinte senza subire prese (almeno 3 prese)',rare:true,k:'muro',need:100},
+  {id:'fattoria_oro',n:"Fattoria d'oro",d:'Personaggi portati almeno una volta a ★★★',rare:true,v:a=>s3Chars(a).done,needF:a=>s3Chars(a).all},
+  {id:'collezionista',n:'Collezionista',d:'Icone personaggio sbloccate',rare:true,v:a=>pgUnlocked().done,needF:a=>pgUnlocked().all},
+  {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500}];
+const SPIDS=new Set(SPECIAL.map(x=>x.id));
+const BUYABLE=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
+// ★★★: la Capretta conta anche quando cresce in Becco o Capra da latte
+function s3Chars(a){const L=BUYABLE(),ok=k=>a['s3:'+k]||(k==='capretta'&&(a['s3:becco']||a['s3:capralatte']));return{done:L.filter(ok).length,all:L.length}}
+function pgUnlocked(){const buy=(PROFILE&&PROFILE.buy)||{},L=[...BUYABLE(),...Object.keys(AVEVO)];return{done:L.filter(k=>(buy[k]||0)>=(AVEVO[k]||AVBUY)).length,all:L.length}}
+function spProg(x,a){const v=x.v?x.v(a):(a[x.k]||0),need=x.needF?x.needF(a):x.need;return{v:Math.min(v,need),need,ok:v>=need}}
+// a fine round: eliminazioni, trappole, uova portate a casa, round senza prese subite con il Tacchino, personaggi a ★★★
+function achRound(){if(!G||G.tutorial||G.spec||!G.sim||!G.sim.over)return;const S=G.sim,o=S.over,me=G.me;
+  const A=G.myAch||(G.myAch={}),add=(k,n=1)=>{A[k]=(A[k]||0)+n};
+  for(const [k,n] of Object.entries(((S.ach||[])[me])||{})){
+    if(k==='trap'){add('trap',n);continue}const [,a,b]=k.split(':');if(!UNITS[b])continue;
+    if(a==='lupo'&&b==='lepre')add('lupoLepre',n);if(a==='gatto'&&b==='topi')add('gattoTopi',n);
+    if(a==='falco'&&UNITS[b].tags.includes('Volante'))add('falcoVol',n);if(a==='poliziotto'&&roleOf(b)==='thief')add('poliLadri',n)}
+  if(o.winner===me&&o.by&&o.by.type){add('eggs');if(SPTHIEF.includes(o.by.type))add('egg:'+o.by.type)}
+  const field=(ME()?ME().board:[]).filter(b=>!b.bench);
+  if(o.winner!==1-me&&field.some(b=>b.type==='tacchino'))add('tacchinoRound');
+  for(const b of (ME()?ME().board:[]))if(b.star>=3)A['s3:'+b.type]=1}
+function achMatch(res){if(!G||G.tutorial||G.spec||res!==1)return;const A=G.myAch||(G.myAch={}),add=k=>{A[k]=(A[k]||0)+1},me=G.me,online=G.mode==='pvp'||(G.duo&&G.duo.online);
+  if(online&&G.mode==='pvp'){if(G.down02)add('ribaltone');if(G.score[1-me]===0&&G.score[me]>=3)add('muro')}
+  if(G.mode==='duo'&&online)add('duoWins')}
+function achMerged(){const a={...((PROFILE&&PROFILE.ach)||{})};for(const k in (G&&G.myAch)||{}){if(k.startsWith('s3:'))a[k]=1;else a[k]=(a[k]||0)+G.myAch[k]}if(G)G.myAch={};return a}
 const AVBASE=['ragazzo','ragazza','nonno','nonna','maialino','gallo','pecora','gatto','pulcino','mucca'],AVBUY=15;
 // personaggi che hanno già il ritratto da profilo (cerchio dorato, come gli avatar di base); gli altri usano l'icona del gioco
 const PGAV=new Set(['apicoltore','asino','assassino','avicoltore','becco','benefattore','bracconiere','cacciatore','cane','capralatte','capretta','carpentiera','castoro','chioccia','coltivatore','corvo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','mucca','oca','poliziotto','postina','procione','puzzola','spaventa','spazzino','tacchino','talpa','tartaruga','topi','toro','trombettiere','veterinario','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
-const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
+const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));if(a.startsWith('sp:')&&SPIDS.has(a.slice(3)))return `icons/avatar/sp/${a.slice(3)}.webp`;const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
 const myBlocked=()=>((RAW&&RAW.blocked)||[]);const isBlocked=id=>myBlocked().includes(id);
 const MODEK=[['classic','Classica'],['fog','🌫️ Nebbia'],['rumble','👑 Rumble'],['duo','👥 2v2'],['bot','🤖 Bot']];
 // a fine partita: storico (ultime 15), vittorie per modalità, personaggi usati e vincenti, acquisti (servono per gli avatar)
@@ -3964,9 +4007,9 @@ async function saveHistory(res){if(!G||G.tutorial||G.spec||!PROFILE||!DB||!CANWR
   const h={at:Date.now(),m:mk,rk:!!G.ranked,res,opp:String(G.oppName||'Bot').slice(0,16),oppId,sc:[G.score[G.me]||0,G.score[1-G.me]||0],team};
   const st={...(PROFILE.st||{})};st[mk]={w:((st[mk]||{}).w||0)+(win?1:0),l:((st[mk]||{}).l||0)+(res===0?1:0)};
   const use={...(PROFILE.use||{})},ww={...(PROFILE.ww||{})};for(const t of team){use[t]=(use[t]||0)+1;if(win)ww[t]=(ww[t]||0)+1}
-  const buy={...(PROFILE.buy||{})};for(const t in (G.myBuys||{}))buy[t]=(buy[t]||0)+G.myBuys[t];G.myBuys={};
+  const buy={...(PROFILE.buy||{})};for(const t in (G.myBuys||{}))buy[t]=(buy[t]||0)+G.myBuys[t];G.myBuys={};const ach=achMerged();
   const hist=[h,...(PROFILE.hist||[])].slice(0,15);
-  try{await DB.doc('players/'+UID).update({hist,st,use,ww,buy})}catch(e){}}
+  try{await DB.doc('players/'+UID).update({hist,st,use,ww,buy,ach})}catch(e){}}
 let PFID=null,PFDATA=null;
 async function openProfile(id,nick){if(!id||!DB)return;if(G&&!G.finished&&id!==UID)return;PFID=id;PFDATA=null;
   $('pfNick').textContent=nick||'…';$('pfSub').textContent='';$('pfBody').innerHTML='<p class="empty">Caricamento…</p>';$('pfActs').innerHTML='';$('pfMsg').textContent='';
@@ -3998,7 +4041,9 @@ function renderAvPicker(d){const buy=d.buy||{},cur=d.avatar||'av:pulcino';
   // Becco e Capra da latte non si comprano: si sbloccano facendo crescere la Capretta a ★★★ e scegliendo quella forma
   const pg=Object.keys(UNITS).filter(k=>(!UNITS[k].hidden||AVEVO[k])&&UNITS[k].img).map(k=>{const n=buy[k]||0,need=AVEVO[k]||AVBUY,ok=n>=need;
     return `<button class="avb pg${ok?'':' lock'}${cur==='pg:'+k?' on':''}" ${ok?`data-av="pg:${k}"`:'disabled'} title="${UNITS[k].n}${ok?'':AVEVO[k]?` · si sblocca facendo crescere la Capretta in ${UNITS[k].n} ${need} volte (${n}/${need})`:` · si sblocca comprandolo ${need} volte (${n}/${need})`}"><img src="${pgAv(k)}" alt="">${ok?'':`<small>${n}/${need}</small>`}</button>`}).join('');
-  $('pfAvs').innerHTML=base+`<p class="avsep">Personaggi: si sbloccano comprandone uno ${AVBUY} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma ${AVEVO.becco} volte)</p>`+pg;
+  const ach=d.ach||{},fmt=n=>n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':n;
+  const sp=SPECIAL.map(x=>{const pr=spProg(x,ach);return `<button class="avb sp${x.rare?' rare':''}${pr.ok?'':' lock'}${cur==='sp:'+x.id?' on':''}" ${pr.ok?`data-av="sp:${x.id}"`:'disabled'} title="${x.n} · ${x.d}: ${pr.v}/${pr.need}"><img src="icons/avatar/sp/${x.id}.webp" alt="">${pr.ok?'':`<small>${fmt(pr.v)}/${fmt(pr.need)}</small>`}</button>`}).join('');
+  $('pfAvs').innerHTML=base+`<p class="avsep">Personaggi: si sbloccano comprandone uno ${AVBUY} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma ${AVEVO.becco} volte)</p>`+pg+`<p class="avsep">Icone speciali: si sbloccano con le imprese in partita (tocca un'icona per vedere quanto manca)</p>`+sp;
   for(const b of document.querySelectorAll('[data-priv]'))b.classList.toggle('on',b.dataset.priv===(d.privacy||'public'))}
 async function setMine(up){if(!DB||!UID||!PROFILE)return;try{await DB.doc('players/'+UID).update(up);Object.assign(RAW,up);renderProfile();renderTop&&renderLobby()}catch(e){$('pfMsg').textContent='Modifica non salvata, riprova.'}}
 document.addEventListener('click',async e=>{
@@ -4302,7 +4347,10 @@ async function joinRoom(){
   $('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');$('rumbleBox').classList.add('hidden');
   LOBBY={code,kind:'pvp',label:d.ranked?'partita classificata':'partita amichevole',host:false};watchPvpLobby(code,false);
 }
+// la finestra della stanza sta nella sezione Gioca: chi entra (anche accettando un invito da un'altra sezione) ci va da solo
+function roomView(){if(!VIEWALL&&!G&&document.body.dataset.view!=='play')setView('play')}
 function watchPvpLobby(code,host){
+  roomView();
   if(roomUnsub) roomUnsub();if(!LOBBY)LOBBY={code,kind:'pvp',label:'partita classificata',host};LOBBY.code=code;$('roomCode').textContent=code;$('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');lobbyChat(code);renderSocial();
   $('pvpStart').onclick=async()=>{try{const ref=DB.doc('rooms/'+code),cur=(await ref.get()).data();await ref.update(cur.ranked||cur.bansOn?banStart(cur):{status:'playing'})}catch(e){lobbyMsg('Avvio non riuscito.')}};
   roomUnsub=DB.doc('rooms/'+code).onSnapshot(s=>{const d=s.exists&&s.data();if(!d)return;
@@ -4599,7 +4647,7 @@ function rumbleEnd(){
 }
 async function rumbleFinish(place){
   telSend(place===1?1:place<=Math.ceil(G.rmb.N/2)?.5:0);
-  const R=G.rmb;G.phase='over';G.finished=true;
+  const R=G.rmb;G.phase='over';G.finished=true;if(PROFILE&&DB&&CANWRITE&&!G.tutorial){const ach=achMerged();DB.doc('players/'+UID).update({ach}).catch(()=>{})}
   const head=place===1?'Hai vinto la Royal Rumble! 👑':`Sei arrivato ${place}º su ${R.N}`;
   let note=R.online?'':' Rumble contro i bot: Elo invariato.';
   showBanner(head,`Hai resistito ${G.round} round.${note}`,'Torna al menu',()=>showLobby());
@@ -4740,6 +4788,7 @@ async function joinRumble(code,ref,d){
   lobbyMsg('');watchRumbleRoom(code,false);
 }
 function watchRumbleRoom(code,host){
+  roomView();
   $('roomCode').textContent=code;$('roomKind').textContent='Royal Rumble';$('roomBox').classList.remove('hidden');$('playModal').classList.add('hidden');
   $('rumbleBox').classList.remove('hidden');$('roomWait').textContent=host?'Quando siete almeno in 2 puoi avviare. Fino a 8 giocatori.':'In attesa che chi ha creato la stanza avvii la partita…';
   if(roomUnsub) roomUnsub();

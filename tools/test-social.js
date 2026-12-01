@@ -57,11 +57,14 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
    await P.bruno.reload();await P.bruno.waitForTimeout(7000);
    ok(await P.bruno.evaluate(()=>localStorage.getItem('mockdb:globalchat/1_vecchio')===null),'chi apre il gioco cancella dal database i messaggi più vecchi di 24 ore')}
   // lobby e invito
+  // Bruno usa le sezioni vere (non tutte insieme come negli altri controlli): accetta l'invito dalla home
+  await P.bruno.goto(url+'?u=bruno&view=1');await P.bruno.waitForSelector('#homeNav',{state:'visible'});
   await P.anna.evaluate(()=>openPlay('friendly','classic')).then(()=>P.anna.click('#roomFriendly'));await P.anna.waitForSelector('#roomBox:not(.hidden)');
   await P.anna.waitForSelector('#lobbyFriends [data-invite]',{timeout:10000});await P.anna.click('#lobbyFriends [data-invite]');
   await P.bruno.bringToFront();await P.bruno.waitForSelector('#invModal:not(.hidden)',{timeout:10000});
   ok((await P.bruno.textContent('#invP')).includes('AnnaS'),'Bruno riceve il popup: '+await P.bruno.textContent('#invP'));
   await P.bruno.click('#invYes');
+  await P.bruno.waitForSelector('#roomBox',{state:'visible',timeout:10000});ok(await P.bruno.evaluate(()=>document.body.dataset.view)==='play','Bruno accetta l\'invito dalla home e si ritrova nella stanza');
   await P.anna.bringToFront();await P.anna.waitForFunction(()=>document.getElementById('lobbyMembers').textContent.includes('BrunoS'),null,{timeout:10000});
   ok(true,'Bruno compare nella lobby di Anna');
   await P.anna.waitForSelector('#pvpStart:not([disabled])');await P.anna.click('#pvpStart');
