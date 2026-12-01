@@ -2165,7 +2165,7 @@ function openEvo(uid){const p=ME(),b=p&&p.board.find(x=>x.uid===uid);if(!b)retur
   $('evoModal').classList.remove('hidden')}
 let EVO=null;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-evo]');if(!t||EVO==null)return;const p=ME(),b=p&&p.board.find(x=>x.uid===EVO);
-  if(b){b.type=t.dataset.evo;delete b.evoPending;if(!G.tutorial&&!G.spec){G.myBuys=G.myBuys||{};G.myBuys[b.type]=(G.myBuys[b.type]||0)+1}// per l'avatar: quante volte la Capretta è cresciuta in Becco o Capra da latte
+  if(b){b.type=t.dataset.evo;delete b.evoPending;if(!G.tutorial&&!G.spec){G.myBuys=G.myBuys||{};G.myBuys[b.type]=(G.myBuys[b.type]||0)+1;G.myAch=G.myAch||{};G.myAch.goat3=(G.myAch.goat3||0)+1}// per l'avatar: quante volte la Capretta è cresciuta in Becco o Capra da latte
     toast(`La Capretta è diventata ${UNITS[b.type].n}!`)}EVO=null;$('evoModal').classList.add('hidden');renderAll()});
 function buyUnit(p,i,rng){
   const type=p.shop[i]; if(!type) return 'none';
@@ -2505,7 +2505,7 @@ function moveTo(u,tx,ty,dt,S){
       // conviene passare dall'Avicoltore? si confrontano i tempi: verso di lui si vola K volte più veloci
       if(da>14&&da/K+dat<dd*.97){tx=a.x;ty=a.y;u.via=a.id}
       const vx=tx-u.x,vy=ty-u.y,L=Math.hypot(vx,vy)||1,cos=da>8?((a.x-u.x)*vx+(a.y-u.y)*vy)/(L*da):0;
-      if(cos>.94){sp*=K;u.lb=.2}
+      if(cos>.94){sp*=K;u.lb=.2;if(!u.laneC){u.laneC=1;achAdd(S,a.side,'lane')}}
       if(a.def.laneHeal&&da<30) u.hp=Math.min(u.maxHp,u.hp+a.def.laneHeal*dt)}}
   const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy); if(d<1) return;
   const s=Math.min(d,sp*dt); u.x+=dx/d*s; u.y+=dy/d*s;
@@ -2557,7 +2557,7 @@ function attack(u,t,S){
   if(u.def.bonusType&&u.def.bonusType[t.type]) dmg*=u.def.bonusType[t.type];
   // Castoro: sul suo ponte fa danno triplo (chi passa di lì lo trova a difenderlo)
   if(u.def.bridge&&u.hold&&Math.abs(t.y-u.hold.y)<BW+14&&Math.abs(t.x-RX)<RW+30){dmg*=3;if(!u.brFx||S.t-u.brFx>2){u.brFx=S.t;fx(S,t.x,t.y-26,'il mio ponte!','#ffe6a8')}}
-  if(u.def.ambush&&!u.ambushed){u.ambushed=true;dmg*=u.def.ambush;u.invis=0;fx(S,t.x,t.y-26,'Agguato!','#fff6c4')}
+  if(u.def.ambush&&!u.ambushed){u.ambushed=true;achAdd(S,u.side,'ambush:'+u.type);dmg*=u.def.ambush;u.invis=0;fx(S,t.x,t.y-26,'Agguato!','#fff6c4')}
   if(roleOf(u.type)==='def'||u.order==='guardia')for(const a of S.units)if(a.alive&&a!==u&&a.side===u.side&&a.def.milk&&dist(a,u)<a.def.milk.r){dmg*=a.def.milk.mul;break}// Capra da latte
   if(u.def.ranged) u.shots=(u.shots||0)+1;
   if(u.def.ranged) S.tracers.push({x1:u.x,y1:u.y-(u.def.flying?10:0),x2:t.x,y2:t.y-(t.def.flying?10:0),t:.16,col:u.def.smoke?'#cfc6b4':u.side?'#ffd2c8':'#d6e4ff'});
@@ -2565,13 +2565,13 @@ function attack(u,t,S){
   if(u.def.missFly&&t.def.flying&&S.rng()<u.def.missFly){fx(S,t.x,t.y-24,'mancato!','#fff6c4');return}
   if(!u.def.ranged&&t.def.dodge&&S.rng()<t.def.dodge){fx(S,t.x,t.y-18,'schivata','#fff6c4');return}
   if(u.def.arrest&&t.carrying!==null&&!t.def.unstoppable&&S.rng()<(u.def.arrestChance||(t.type==='ladro'?.6:u.star===2?.55:.33))){t.stun=u.def.arrestStun||1.5;t.cuffT=S.t+t.stun;fx(S,t.x,t.y-22,'ARRESTO!','#fff6c4');log(S,`${nm(u)} arresta ${nm(t)}: l'uovo cade`);dropEgg(t,S)}
-  if(u.def.stunHit) t.stun=Math.max(t.stun,u.def.stunHit);
-  if(u.def.stunEvery&&!(u.stunCd>0)&&!t.def.unstoppable){t.stun=Math.max(t.stun,u.def.stunT);u.stunCd=u.def.stunEvery;fx(S,t.x,t.y-22,'stordito!','#fff6c4')}
+  if(u.def.stunHit){t.stun=Math.max(t.stun,u.def.stunHit);achAdd(S,u.side,'stun:'+u.type)}
+  if(u.def.stunEvery&&!(u.stunCd>0)&&!t.def.unstoppable){t.stun=Math.max(t.stun,u.def.stunT);u.stunCd=u.def.stunEvery;achAdd(S,u.side,'stun:'+u.type);fx(S,t.x,t.y-22,'stordito!','#fff6c4')}
   damage(t,dmg,S,u);
   // Capretta: ogni testata rallenta un po' di più (si somma fino al massimo, svanisce se smette di colpire)
   if(u.def.goatSlow&&t.alive&&!t.def.unstoppable){const g=u.def.goatSlow,fk=S.fog?0:1;t.gSlow=Math.min(g.max*fk,(t.gSlowT>0?t.gSlow||0:0)+g.per*fk);t.gSlowT=g.t}
   // Capretta e Becco: ogni colpo spinge indietro il bersaglio
-  if(u.def.pushHit&&t.alive&&!t.def.unstoppable&&t.role!=='static'&&!t.def.flying&&!t.underground){const k=u.def.pushHit*(u.star===2?1.2:1);
+  if(u.def.pushHit&&t.alive&&!t.def.unstoppable&&t.role!=='static'&&!t.def.flying&&!t.underground){achAdd(S,u.side,'hit:'+u.type);const k=u.def.pushHit*(u.star===2?1.2:1);
     // la Capretta respinge verso la metà campo nemica (via dal suo uovo); il Becco scaraventa via da sé
     // chi porta il nostro uovo invece viene respinto indietro, verso il nostro nido, così non scappa
     const df=roleOf(u.type)==='def',back=df&&t.carrying===u.side,o=back?S.eggs[1-u.side].home:df?S.eggs[u.side].home:u,dx=(back?-1:1)*(back?o.x-t.x:t.x-o.x),dy=(back?-1:1)*(back?o.y-t.y:t.y-o.y),d=Math.hypot(dx,dy)||1;
@@ -2587,7 +2587,7 @@ function ramStep(u,S,dt,tg){const R=u.def.ram;
   if(u.ramOn){const st=u.spd*3*dt;u.x+=u.ramDir.x*st;u.y+=u.ramDir.y*st;u.ramD+=st;if(Math.abs(u.ramDir.x)>.05)u.face=u.ramDir.x>0?1:-1;
     const out=u.x<14||u.x>W-14||u.y<16||u.y>H-16||(S.fog&&Math.abs(u.x-RX)<RW&&!onBridge(u));// in Nebbia il ruscello ferma la caricau.x=clamp(u.x,14,W-14);u.y=clamp(u.y,16,H-16);
     const e=S.units.find(e=>e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.invis<=0&&(e.role!=='static'||e.def.wall)&&dist(u,e)<(e.def.wall?FENCE_W+16:26));
-    if(e){const k=Math.min(1,u.ramD/R.len);u.ramOn=false;u.ramCd=R.cd;u.tiredT=.8;u.backT=1.4;u.lunge=.12;
+    if(e){const k=Math.min(1,u.ramD/R.len);if(k>.6)achAdd(S,u.side,'ramfull');u.ramOn=false;u.ramCd=R.cd;u.tiredT=.8;u.backT=1.4;u.lunge=.12;
       if(!e.def.unstoppable&&!e.def.wall){const d=dist(u,e)||1,p=20+130*k;e.x=clamp(e.x+(e.x-u.x)/d*p,14,W-14);e.y=clamp(e.y+(e.y-u.y)/d*p,16,H-16);e.stun=Math.max(e.stun,.3+.7*k)}
       fx(S,e.x,e.y-24,k>.6?'CORNATA!':'cornata','#ffb0a0');damage(e,u.dmg*(1+R.mul*k),S,u)}
     else if(out||u.ramD>=R.len){u.ramOn=false;u.ramCd=R.cd;u.tiredT=.8;u.backT=1.4}
@@ -2601,7 +2601,7 @@ function ramStep(u,S,dt,tg){const R=u.def.ram;
 function thief(u,S,dt){
   const foe=S.eggs[1-u.side],home=S.eggs[u.side].home;
   if(u.fake){
-    if(dist(u,home)<48){const f=u.fake;f.state='gone';u.fake=null;u.stun=1.6;fx(S,u.x,u.y-26,'UOVO FINTO!','#ffb0a0');log(S,`${nm(u)} scopre che l'uovo era finto!`);return}
+    if(dist(u,home)<48){const f=u.fake;f.state='gone';u.fake=null;u.stun=1.6;achAdd(S,1-u.side,'fake');fx(S,u.x,u.y-26,'UOVO FINTO!','#ffb0a0');log(S,`${nm(u)} scopre che l'uovo era finto!`);return}
     return moveTo(u,home.x,home.y,dt,S);
   }
   if(u.carrying!==null){
@@ -2694,7 +2694,7 @@ function think(u,S,dt){
   if(u.carrying===null&&!u.underground){
     const b=!u.def.noLure&&S.units.find(e=>e.alive&&e.side!==u.side&&e.def.lure&&((u.dmg<=0&&!u.def.pushHit)||e.def.bribe)&&u.def.tags.includes(e.def.lureTag)&&!(e.def.lureNoOrder&&u.order)&&!(u.ate&&u.ate[e.id])&&dist(u,e)<(e.def.bribe&&(u.dmg>0||u.def.pushHit)?e.def.bribe:e.def.lure));
     if(b){ if(dist(u,b)<26){u.eatT=b.def.eat||2.5;(u.ate=u.ate||{})[b.id]=1;
-        if(b.def.bribe){const own=S.units.find(x=>x.id===b.owner);if(own&&own.star>=2)u.eatT=2.5;b.alive=false;S.bribes[b.side]=(S.bribes[b.side]||0)+1}fx(S,u.x,u.y-22,b.def.lureTag==='Animale'?'sta mangiando':b.type==='monete'?'raccoglie i soldi':'spaventato!','#ffe6a8');log(S,`${nm(u)} si distrae con ${nm(b)}`)}
+        if(b.def.bribe){const own=S.units.find(x=>x.id===b.owner);if(own&&own.star>=2)u.eatT=2.5;b.alive=false;S.bribes[b.side]=(S.bribes[b.side]||0)+1}fx(S,u.x,u.y-22,b.def.lureTag==='Animale'?'sta mangiando':b.type==='monete'?'raccoglie i soldi':'spaventato!','#ffe6a8');achAdd(S,b.side,'lure:'+b.type);log(S,`${nm(u)} si distrae con ${nm(b)}`)}
       else moveTo(u,b.x,b.y,dt,S); return }
   }
   const own=S.eggs[u.side];
@@ -2729,6 +2729,7 @@ function step(S,dt){
       // il travestimento (Volpe) non è invisibilità: lo scoprono solo il Gufo (entro la sua vista) e il Gatto (da vicino)
       const rev=u.disguised&&!u.underground?(e.type==='gufo'&&d<e.def.reveal)||(e.type==='gatto'&&d<(e.def.hearUnder||75)):(e.def.reveal&&d<e.def.reveal)||(u.underground&&e.def.hearUnder&&d<e.def.hearUnder);
       if(!rev) continue;
+      achAdd(S,e.side,'rev:'+e.type);
       if(u.underground){u.underground=false;u.stun=1;fx(S,u.x,u.y-20,'Scovata!','#fff6c4');log(S,`${nm(e)} scova ${nm(u)} sottoterra`)}
       else if(u.disguised){u.disguised=false;fx(S,u.x,u.y-20,'Smascherata!','#fff6c4');log(S,`${nm(e)} smaschera ${nm(u)}`)}
       else{u.invis=0;fx(S,u.x,u.y-20,'Scoperto!','#fff6c4');log(S,`${nm(e)} scopre ${nm(u)}`)}
@@ -2750,25 +2751,25 @@ function step(S,dt){
       u.alarmCd-=dt;
       if(u.alarmCd<=0&&live.some(e=>e.alive&&e.side!==u.side&&(u.def.alarmAny?e.role!=='static':canCarry(e))&&!e.underground&&e.invis<=0&&!e.disguised&&dist(u,e)<u.def.alarm)){
         if(u.def.brayStun)for(const e of live) if(e.alive&&e.side!==u.side&&!e.def.unstoppable&&dist(u,e)<u.def.alarm)e.stun=Math.max(e.stun,u.def.brayStun);
-        u.alarmCd=u.def.brayCd||4;
-        if(u.def.bray){for(const e of live) if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.def.unstoppable&&!e.underground&&e.carrying===null&&dist(u,e)<u.def.brayR){e.tauntBy=u.id;e.tauntT=u.def.brayT}}
+        u.alarmCd=u.def.brayCd||4;achAdd(S,u.side,'alarm:'+u.type);
+        if(u.def.bray){for(const e of live) if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.def.unstoppable&&!e.underground&&e.carrying===null&&dist(u,e)<u.def.brayR){e.tauntBy=u.id;e.tauntT=u.def.brayT;achAdd(S,u.side,'bray')}}
         else for(const a of live) if(a.alive&&a.side===u.side&&a.role!=='static'&&a.role!=='thief'&&(u.def.alarmAll||dist(a,u)<220)){a.boostT=Math.max(a.boostT,u.def.alarmT||3);a.boostMul=1.35}
         (S.rings=S.rings||[]).push({x:u.x,y:u.y,r:u.def.bray?u.def.brayR:u.def.alarmAll?420:220,t:0,col:u.def.bray?'232,190,140':'255,246,196'});fx(S,u.x,u.y-24,u.def.bray||'QUA QUA!','#fff6c4');log(S,u.def.bray?`${nm(u)} raglia`:`${nm(u)} dà l'allarme`)}}
     if(u.def.bugle){if(u.bugleT===undefined)u.bugleT=1;u.bugleT-=dt;
       if(u.bugleT<=0){u.bugleT=u.def.bugleRepeat||1e9;const T=u.def.bugle+(u.star===2?2:0);
         for(const a of live) if(a.alive&&a.side===u.side&&a.role!=='static'){a.boostT=Math.max(a.boostT,T);a.boostMul=Math.max(a.boostMul||1,1.35)}
         (S.rings=S.rings||[]).push({x:u.x,y:u.y,r:320,t:0,col:'255,230,128'});fx(S,u.x,u.y-24,'CARICA!','#ffe680');log(S,`${nm(u)} suona la carica`)}}
-    if(u.def.milk){const M=u.def.milk;for(const a of live) if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')&&a.hp<a.maxHp&&dist(a,u)<M.r) a.hp=Math.min(a.maxHp,a.hp+M.heal*dt)}
+    if(u.def.milk){const M=u.def.milk;for(const a of live) if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')&&a.hp<a.maxHp&&dist(a,u)<M.r){const h=Math.min(a.maxHp-a.hp,M.heal*dt);a.hp+=h;achAdd(S,u.side,'heal:'+u.type,h)}}
     if(u.def.heal){const r=u.def.healR||90,amt=u.def.heal*(u.star===2?1.5:1)*dt;
-      for(const a of live) if(a.alive&&a.side===u.side&&a!==u&&a.role!=='static'&&(u.def.healAll||a.def.tags.includes('Animale'))&&a.hp<a.maxHp&&dist(a,u)<r) a.hp=Math.min(a.maxHp,a.hp+amt)}
-    if(u.def.aura){for(const e of live) if(e.alive&&e.side!==u.side&&(e.role!=='static'||e.def.tags.includes('Animale'))&&!e.underground&&dist(u,e)<u.def.aura.r) damage(e,u.def.aura.dps*dt,S,u)}
+      for(const a of live) if(a.alive&&a.side===u.side&&a!==u&&a.role!=='static'&&(u.def.healAll||a.def.tags.includes('Animale'))&&a.hp<a.maxHp&&dist(a,u)<r){const h=Math.min(a.maxHp-a.hp,amt);a.hp+=h;achAdd(S,u.side,'heal:'+u.type,h)}}
+    if(u.def.aura){for(const e of live) if(e.alive&&e.side!==u.side&&(e.role!=='static'||e.def.tags.includes('Animale'))&&!e.underground&&dist(u,e)<u.def.aura.r){if(!(u.stung=u.stung||{})[e.id]){u.stung[e.id]=1;achAdd(S,u.side,'bee')}damage(e,u.def.aura.dps*dt,S,u)}}
     if(u.def.push){for(const e of live) if(e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.role!=='static'&&!e.def.unstoppable){const d=dist(u,e);
       // spinta a colpi: 0,6 s di spinta, poi 1,2 s in cui si può passare (così l'uovo resta raggiungibile)
       const PR=pushR(u)*(u.def.pushHuman?(e.def.tags.includes('Umano')?2:.6):1);if(d<PR)e.pushA=(e.pushA||0)+dt;if(e.pushA>1.8)e.pushA=0;
-      if(d<PR&&d>.1&&e.pushA<.6){const k=(PR-d)*.5;e.x=clamp(e.x+(e.x-u.x)/d*k,14,W-14);e.y=clamp(e.y+(e.y-u.y)/d*k,16,H-16);
+      if(d<PR&&d>.1&&e.pushA<.6){if(e.pushA<=.02)achAdd(S,u.side,'push:'+u.type);const k=(PR-d)*.5;e.x=clamp(e.x+(e.x-u.x)/d*k,14,W-14);e.y=clamp(e.y+(e.y-u.y)/d*k,16,H-16);
         if(u.def.pushStun&&!(e.pst>0)){e.stun=Math.max(e.stun,u.def.pushStun);e.pst=2}}}}
     if(u.chargeT>0){for(const e of live) if(e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.role!=='static'&&!u.chargeHit[e.id]&&dist(u,e)<26){
-      u.chargeHit[e.id]=1;e.stun=Math.max(e.stun,1);fx(S,e.x,e.y-22,'TRAVOLTO!','#ffb0a0');damage(e,u.def.chargeDmg||20,S,u)}}
+      u.chargeHit[e.id]=1;e.stun=Math.max(e.stun,1);achAdd(S,u.side,'charge:'+u.type);fx(S,e.x,e.y-22,'TRAVOLTO!','#ffb0a0');damage(e,u.def.chargeDmg||20,S,u)}}
   }
   for(const u of live) if(u.alive&&u.def.spawns&&u.stun<=0){
     u.spT=(u.spT??1.5)-dt; if(u.spT>0) continue;
@@ -2777,6 +2778,7 @@ function step(S,dt){
     const nearPlot=sp.type==='staccionata'&&S.plots&&S.plots.length&&[-1,0,1].some(k=>inPlot(u.x,clamp(u.y+8,20,H-20)+k*36,S,32));
     if(!nearPlot&&mine.length<sp.max&&!mine.some(x=>dist(x,u)<45)){const m=spawn({type:sp.type,star:1,order:null,px:u.side?W-u.x:u.x,py:clamp(u.y+8,20,H-20)},u.side,S.nextId++);m.owner=u.id;S.units.push(m);
       if(sp.type==='staccionata'&&u.def.wallHp){m.hp=m.maxHp=u.def.wallHp}
+      achAdd(S,u.side,'spawn:'+sp.type);
       fx(S,u.x,u.y-22,sp.type==='monete'?'lascia monete':sp.type==='staccionata'?'costruisce una staccionata':sp.type==='arnia'?'piazza un\'arnia':'pianta un germoglio','#ffe6a8')}
     u.spT=sp.every-(u.star===2?1:0);
   }
@@ -2786,7 +2788,7 @@ function step(S,dt){
     if(u.stT<=0){u.stT=k.every;const mine=S.clouds.filter(c=>c.owner===u.id);
       if(mine.length<k.max&&!mine.some(c=>Math.hypot(c.x-u.x,c.y-u.y)<k.r)){S.clouds.push({owner:u.id,side:u.side,x:u.x,y:u.y,r:k.r,dps:k.dps,t:k.t});fx(S,u.x,u.y-22,'che puzza!','#d8f0a0')}}}
   for(const c of S.clouds){c.t-=dt;if(c.t<=0)continue;const src=S.units.find(x=>x.id===c.owner)||{side:c.side,def:{n:'Puzzola'},star:1};
-    for(const e of live) if(e.alive&&e.side!==c.side&&!e.underground&&(e.role!=='static'||e.def.tags.includes('Animale'))&&Math.hypot(e.x-c.x,e.y-c.y)<c.r) damage(e,c.dps*dt,S,src)}
+    for(const e of live) if(e.alive&&e.side!==c.side&&!e.underground&&(e.role!=='static'||e.def.tags.includes('Animale'))&&Math.hypot(e.x-c.x,e.y-c.y)<c.r){if(!(c.hit=c.hit||{})[e.id]){c.hit[e.id]=1;achAdd(S,c.side,'cloud')}damage(e,c.dps*dt,S,src)}}
   S.clouds=S.clouds.filter(c=>c.t>0);
   for(const u of live) if(u.alive) think(u,S,dt);
   for(const u of live) if(u.alive&&u.def.traps&&u.stun<=0){
@@ -3971,6 +3973,31 @@ const SPECIAL=[
   {id:'muro',n:"Muro d'acciaio",d:'Partite online vinte senza subire prese (almeno 3 prese)',rare:true,k:'muro',need:100},
   {id:'fattoria_oro',n:"Fattoria d'oro",d:'Personaggi portati almeno una volta a ★★★',rare:true,v:a=>s3Chars(a).done,needF:a=>s3Chars(a).all},
   {id:'collezionista',n:'Collezionista',d:'Icone personaggio sbloccate',rare:true,v:a=>pgUnlocked().done,needF:a=>pgUnlocked().all},
+  {id:'cane_ladro',n:'Fiuto da guardia',d:'Ladri eliminati dai tuoi Cani',k:'caneLadri',need:150},
+  {id:'spaventa_paura',n:'Che paura!',d:'Umani distratti dal tuo Spaventapasseri',k:'lure:spaventa',need:300},
+  {id:'mais_mangiato',n:'Pancia piena',d:'Volte in cui il tuo Mais è stato mangiato',k:'lure:mais',need:300},
+  {id:'gallico_stordito',n:'Elmo di ferro',d:'Nemici storditi dai colpi del Galli-co',k:'stun:gallico',need:500},
+  {id:'cacciatore_lupo',n:'Trofeo di caccia',d:'Lupi abbattuti dalle tue Cacciatrici',k:'caccLupi',need:100},
+  {id:'corvo_rivela',n:'Occhio di Corvo',d:'Invisibili e scavatori scoperti dai tuoi Corvi',k:'rev:corvo',need:200},
+  {id:'coltivatore_germogli',n:'Pollice verde',d:'Germogli piantati dalle tue Contadine',k:'spawn:germoglio',need:1000},
+  {id:'benefattore_monete',n:'Pioggia di monete',d:'Umani corrotti dalle tue Monete',k:'lure:monete',need:300},
+  {id:'spazzino_pulizia',n:'Pulizia totale',d:'Esche e oggetti nemici distrutti dai tuoi Spazzini',k:'spazzObj',need:300},
+  {id:'oca_allarme',n:'Sirena del pollaio',d:'Allarmi lanciati dalle tue Oche',k:'alarm:oca',need:200},
+  {id:'mucca_spinta',n:'Muro di latte',d:'Nemici spinti via dalle tue Mucche',k:'push:mucca',need:500},
+  {id:'toro_carica',n:'Corrida',d:'Nemici travolti dalla carica del Toro',k:'charge:toro',need:300},
+  {id:'chioccia_inganno',n:'Uovo finto',d:"Ladri ingannati dall'uovo finto della Chioccia",k:'fake',need:200},
+  {id:'veterinario_cura',n:'Pronto soccorso',d:'Vita curata dai tuoi Veterinari',k:'heal:veterinario',need:50000},
+  {id:'avicoltore_vento',n:'Vento in poppa',d:"Volanti spinti dalla corrente d'aria dell'Avicoltore",k:'lane',need:300},
+  {id:'gufo_sorpresa',n:'Agguato notturno',d:'Agguati dei tuoi Gufi (primo colpo ×1,5)',k:'ambush:gufo',need:300},
+  {id:'puzzola_nube',n:'Nube tossica',d:'Nemici colpiti dalle nubi della Puzzola',k:'cloud',need:500},
+  {id:'carpentiera_staccionate',n:'Fortezza di legno',d:'Staccionate costruite dalle tue Carpentiere',k:'spawn:staccionata',need:500},
+  {id:'castoro_ponte',n:'Guardiano del ponte',d:'Nemici eliminati dai tuoi Castori',k:'castKills',need:200},
+  {id:'asino_raglio',n:'Raglio ipnotico',d:"Nemici attirati dal raglio dell'Asino",k:'bray',need:300},
+  {id:'capretta_stelle',n:'Capretta a tre stelle',d:'Volte in cui hai portato la Capretta a ★★★',k:'goat3',need:100},
+  {id:'becco_cornata',n:'Cornata!',d:'Nemici scaraventati dal Becco',k:'hit:becco',need:300},
+  {id:'capralatte_aura',n:'Latte che cura',d:"Vita rigenerata dall'aura della Capra da latte",k:'heal:capralatte',need:50000},
+  {id:'montone_carica',n:'Ariete',d:'Cariche del Montone da lontano (CORNATA!)',k:'ramfull',need:100},
+  {id:'apicoltore_api',n:'Sciame',d:"Nemici punti dalle api dell'Apicoltore",k:'bee',need:1000},
   {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500}];
 const SPIDS=new Set(SPECIAL.map(x=>x.id));
 const BUYABLE=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
@@ -3982,7 +4009,8 @@ function spProg(x,a){const v=x.v?x.v(a):(a[x.k]||0),need=x.needF?x.needF(a):x.ne
 function achRound(){if(!G||G.tutorial||G.spec||!G.sim||!G.sim.over)return;const S=G.sim,o=S.over,me=G.me;
   const A=G.myAch||(G.myAch={}),add=(k,n=1)=>{A[k]=(A[k]||0)+n};
   for(const [k,n] of Object.entries(((S.ach||[])[me])||{})){
-    if(k==='trap'){add('trap',n);continue}const [,a,b]=k.split(':');if(!UNITS[b])continue;
+    if(!k.startsWith('k:')){add(k,Math.round(n));continue}const [,a,b]=k.split(':');if(!UNITS[b])continue;
+    if(a==='cane'&&roleOf(b)==='thief')add('caneLadri',n);if(a==='cacciatore'&&b==='lupo')add('caccLupi',n);if(a==='castoro')add('castKills',n);if(a==='spazzino'&&UNITS[b].tags.includes('Oggetto'))add('spazzObj',n);
     if(a==='lupo'&&b==='lepre')add('lupoLepre',n);if(a==='gatto'&&b==='topi')add('gattoTopi',n);
     if(a==='falco'&&UNITS[b].tags.includes('Volante'))add('falcoVol',n);if(a==='poliziotto'&&roleOf(b)==='thief')add('poliLadri',n)}
   if(o.winner===me&&o.by&&o.by.type){add('eggs');if(SPTHIEF.includes(o.by.type))add('egg:'+o.by.type)}
