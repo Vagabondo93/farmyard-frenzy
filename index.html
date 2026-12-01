@@ -3949,7 +3949,9 @@ async function rememberOpponents(list){
 }
 // ---------- profili dei giocatori: avatar, privacy, statistiche, ultime partite, amicizia, blocco e segnalazione ----------
 const AVBASE=['ragazzo','ragazza','nonno','nonna','maialino','gallo','pecora','gatto','pulcino','mucca'],AVBUY=15;
-const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return UNITS[a.slice(3)].img;const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
+// personaggi che hanno già il ritratto da profilo (cerchio dorato, come gli avatar di base); gli altri usano l'icona del gioco
+const PGAV=new Set(['lupo','volpe','ladro','faina','gazza']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
+const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
 const myBlocked=()=>((RAW&&RAW.blocked)||[]);const isBlocked=id=>myBlocked().includes(id);
 const MODEK=[['classic','Classica'],['fog','🌫️ Nebbia'],['rumble','👑 Rumble'],['duo','👥 2v2'],['bot','🤖 Bot']];
 // a fine partita: storico (ultime 15), vittorie per modalità, personaggi usati e vincenti, acquisti (servono per gli avatar)
@@ -3992,7 +3994,7 @@ function renderProfile(){const id=PFID,d=id===UID&&RAW?RAW:PFDATA;if(!d)return;c
 function renderAvPicker(d){const buy=d.buy||{},cur=d.avatar||'av:pulcino';
   const base=AVBASE.map(k=>`<button class="avb${cur==='av:'+k?' on':''}" data-av="av:${k}" aria-label="${k}"><img src="icons/avatar/${k}.webp" alt=""></button>`).join('');
   const pg=Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&UNITS[k].img).map(k=>{const n=buy[k]||0,ok=n>=AVBUY;
-    return `<button class="avb pg${ok?'':' lock'}${cur==='pg:'+k?' on':''}" ${ok?`data-av="pg:${k}"`:'disabled'} title="${UNITS[k].n}${ok?'':` · si sblocca comprandolo ${AVBUY} volte (${n}/${AVBUY})`}"><img src="${UNITS[k].img}" alt="">${ok?'':`<small>${n}/${AVBUY}</small>`}</button>`}).join('');
+    return `<button class="avb pg${ok?'':' lock'}${cur==='pg:'+k?' on':''}" ${ok?`data-av="pg:${k}"`:'disabled'} title="${UNITS[k].n}${ok?'':` · si sblocca comprandolo ${AVBUY} volte (${n}/${AVBUY})`}"><img src="${pgAv(k)}" alt="">${ok?'':`<small>${n}/${AVBUY}</small>`}</button>`}).join('');
   $('pfAvs').innerHTML=base+`<p class="avsep">Personaggi: si sbloccano comprandone uno ${AVBUY} volte</p>`+pg;
   for(const b of document.querySelectorAll('[data-priv]'))b.classList.toggle('on',b.dataset.priv===(d.privacy||'public'))}
 async function setMine(up){if(!DB||!UID||!PROFILE)return;try{await DB.doc('players/'+UID).update(up);Object.assign(RAW,up);renderProfile();renderTop&&renderLobby()}catch(e){$('pfMsg').textContent='Modifica non salvata, riprova.'}}

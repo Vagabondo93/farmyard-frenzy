@@ -23,7 +23,7 @@ const PRECACHE=[
  "icons/comm/pubblico.webp",
  "icons/comm/amici.webp",
  "icons/comm/privato.webp",
- "icons/avatar/ragazzo.webp",
+ "icons/avatar/pg/lupo.webp","icons/avatar/pg/volpe.webp","icons/avatar/pg/ladro.webp","icons/avatar/pg/faina.webp","icons/avatar/pg/gazza.webp","icons/avatar/ragazzo.webp",
  "icons/avatar/ragazza.webp",
  "icons/avatar/nonno.webp",
  "icons/avatar/nonna.webp",
