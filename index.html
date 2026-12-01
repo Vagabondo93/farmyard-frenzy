@@ -194,6 +194,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .libtile.r-thief .ltring{border-color:var(--rthief)}.libtile.r-def .ltring{border-color:var(--rdef)}.libtile.r-atk .ltring{border-color:var(--ratk)}.libtile.r-ctl .ltring{border-color:var(--rctl)}
 .libtile .ltring .uimg{width:60px;height:60px;object-fit:contain}.libtile .ltrar{position:absolute;top:0;right:10px;width:22px;height:22px}
 .libtile b{font-size:13px;line-height:1.1;text-align:center}.libtile small{font-size:11px;color:var(--muted);font-weight:700}
+.bconf{background:linear-gradient(180deg,#e0533f,#b63322)!important;border-color:#8e2416!important;color:#fff!important;display:inline-flex;align-items:center;gap:8px;font-size:17px}.bconf.pick{background:linear-gradient(180deg,#ffd75e,#e0a91c)!important;border-color:#a87a00!important;color:#3b2a00!important}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -583,7 +584,7 @@ html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px
 .libbox{position:relative;width:min(1200px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:10px;align-content:start}
 .libbox>.lx{display:grid!important;position:absolute!important;top:10px;right:10px;left:auto!important;margin:0;float:none;z-index:3}
 .libtabs{justify-self:start}.libmod{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.libmod>div{background:var(--chip);border-radius:14px;padding:10px 12px;line-height:1.4}
-.libmod b{display:block;font-size:17px;margin-bottom:4px}#libModal{z-index:65}
+.libmod b{display:block;font-size:17px;margin-bottom:4px}.modimg{display:block;width:100%;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}#libModal{z-index:65}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px}.pager:empty{display:none}.rank .rankme{border-top:2px dashed var(--line);margin-top:4px}
 .homebtn #tfN{padding:0 7px;margin-left:2px;background:var(--good);color:#fff}
 body:has(#game:not(.hidden)) .homebtn{display:none}body:has(#socialPanel.hidden) #topFriends{display:none}body:has(#logoutBtn.hidden) #topLogout{display:none}
@@ -919,7 +920,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <button class="hnav" data-view="community"><img src="icons/home/community.webp" alt=""><b>Community</b><small>Amici, giocatori e profili</small></button>
         <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche e risultati</b><small>Classifiche e Meta</small></button>
         <button class="hnav" data-view="news"><img src="icons/home/news.webp" alt=""><b>News</b><small>Novità e aggiornamenti</small></button>
-        <button class="hnav" data-view="lib"><span class="hnemo" aria-hidden="true">📖</span><b>Libreria</b><small>Personaggi, ordini e modalità</small></button>
+        <button class="hnav" data-view="lib"><img src="icons/home/libreria.webp" alt=""><b>Libreria</b><small>Personaggi, ordini e modalità</small></button>
         <button class="hnav hidden" data-view="admin" id="navAdmin"><img src="icons/home/admin.webp" alt=""><b>Amministrazione</b><small>Avvisi e notizie</small></button>
         <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
       </nav>
@@ -1275,10 +1276,6 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   </section>
 
   </div>
-  <details class="panel codex">
-    <summary>Guida a unità e ordini</summary>
-    <div id="codex"></div>
-  </details>
 </div>
 
 <script src="news.js"></script>
@@ -3347,8 +3344,11 @@ function openShopCard(i){const p=ME(),t=p.shop[i];if(!t)return;CM={type:t,star:(
 function drawCard(){const shopC=CM.buy!=null&&G&&ME().shop[CM.buy]===CM.type&&CM.star===(((ME().shopStar||[])[CM.buy]===2)?2:1)?shopCost(ME(),CM.buy):null;
   $('cmCard').innerHTML=CM.type==='capretta'&&CM.star===3?`<div class="evo2"><p>A ★★★ la Capretta non resta Capretta: cresce in una di queste due, a tua scelta.</p><div class="evo2row"><div class="tcgbtn" data-card="becco:3">${tcgCard('becco',3)}</div><div class="tcgbtn" data-card="capralatte:3">${tcgCard('capralatte',3)}</div></div></div>`:tcgCard(CM.type,CM.star,shopC!=null?{cost:shopC}:{})+advHtml(CM.type);
   {const el=$('cmBuy'),p=G&&ME(),i=CM.buy,ok=p&&i!=null&&G.phase==='shop'&&p.shop[i]===CM.type;el.classList.toggle('hidden',!ok);
-   if(ok){const c=shopCost(p,i),poor=p.gold<c;el.innerHTML=`<span class="pill gold">Oro ${p.gold}</span><button class="btn primary" data-buy="${i}" ${poor?'disabled':''}>${poor?'Oro insufficiente':`Compra ${UNITS[CM.type].n} · ${c} oro`}</button>`}}document.querySelectorAll('[data-cs]').forEach(b=>b.classList.toggle('on',+b.dataset.cs===CM.star))}
-function closeCard(){$('cardModal').classList.add('hidden')}
+   if(ok){const c=shopCost(p,i),poor=p.gold<c;el.innerHTML=`<span class="pill gold">Oro ${p.gold}</span><button class="btn primary" data-buy="${i}" ${poor?'disabled':''}>${poor?'Oro insufficiente':`Compra ${UNITS[CM.type].n} · ${c} oro`}</button>`}
+   if(CM.ban&&CM.ban.k===CM.type){const st=banState(CM.ban.src),can=banCan(CM.ban.src,CM.type),used=st&&(st.d.bans||[]).find(b=>b.k===CM.type);el.classList.remove('hidden');
+     el.innerHTML=used?`<span class="pill">${used.pick?'Già scelto':'Già bannato'}</span>`:!st?'':!st.mine?`<span class="pill">Aspetta il tuo turno</span>`:
+       `<button class="btn primary bconf${st.picking?' pick':''}" data-bconf ${can?'':'disabled'}><img class="bi" src="icons/card/${st.picking?'scelta':'ban'}.webp" alt=""> ${st.picking?'Scegli':'Banna'} ${UNITS[CM.type].n}</button>`}}document.querySelectorAll('[data-cs]').forEach(b=>b.classList.toggle('on',+b.dataset.cs===CM.star))}
+function closeCard(){$('cardModal').classList.add('hidden');CM.ban=null}
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-card]');if(c){e.preventDefault();const [t,st]=c.dataset.card.split(':');openCard(t,+st||1);return}
   const sc=e.target.closest('[data-shopcard]');if(sc&&!e.target.closest('[data-buy]')&&G&&G.phase==='shop'){openShopCard(+sc.dataset.shopcard);return}
@@ -3376,7 +3376,7 @@ function renderLib(){for(const b of document.querySelectorAll('[data-lt]'))b.cla
     <p class="empty" style="margin:8px 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
     <div class="tcggrid${LIBSMALL()?' libtiles':''}">${ks.map(k=>LIBSMALL()?libTile(k):`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
    :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${ordGrouped(Object.keys(ORDERS),k=>{const o=ORDERS[k];return `<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`})}</div>`
-   :`<div class="libmod">${MODES.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>`);
+     :`<div class="libmod">${MODES.map((m,i)=>{const f=['classic','fog','classic','duo'][i];return `<div>${f?`<img class="modimg" src="icons/campo/${f}.webp" alt="" loading="lazy">`:''}<b>${m[0]}</b>${m[1]}</div>`}).join('')}</div>`);
   const inp=$('libQ');if(inp){inp.value=LIBQ;inp.oninput=()=>{LIBQ=inp.value;libFilter()};libFilter()}}
 // ricerca in libreria: tutte le parole devono comparire nella carta (testo a schermo, quindi anche tradotto, più i nomi delle icone)
 let LIBQ='';
@@ -3395,7 +3395,7 @@ $('topLogout').onclick=()=>$('logoutBtn').click();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-lt]');if(t){LIBT=t.dataset.lt;renderLib();return}
   if(e.target.closest('[data-libclose]')||e.target.id==='libModal')closeLib()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('cardModal').classList.contains('hidden'))closeLib()},true);
-function renderCodex(){
+function renderCodex(){if(!$('codex'))return;
   const RO=['thief','def','ctl','atk','sup'],ks=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).sort((a,b)=>RO.indexOf(roleOf(a))-RO.indexOf(roleOf(b))||UNITS[a].t-UNITS[b].t);
   $('codex').innerHTML=`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
     <p class="empty" style="margin:10px 0 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
@@ -3525,7 +3525,7 @@ let RAW=null,GUEST=(()=>{try{return sessionStorage.getItem('ff-guest')==='1'}cat
 // ---------- home da app: banner con i grandi pulsanti, poi una sezione alla volta (Gioca, Community, Classifiche, News, Amministrazione) ----------
 // Nei test automatici si vede tutto insieme (vista "all"), tranne quando si prova proprio questo (?view=1).
 const VIEWS={home:['','Home'],lib:['libreria','Libreria'],play:['gioca','Gioca'],community:['community','Community'],rank:['classifiche','Classifiche e risultati'],news:['news','News'],admin:['admin','Amministrazione']};
-const VIEWIC={play:'gioca',community:'community',rank:'classifiche',news:'news',admin:'admin'};
+const VIEWIC={lib:'libreria',play:'gioca',community:'community',rank:'classifiche',news:'news',admin:'admin'};
 const VIEWALL=navigator.webdriver&&!/[?&]view=1/.test(location.search);
 function setView(v,push){if(VIEWALL){document.body.dataset.view='all';return}if(!VIEWS[v]||(v==='admin'&&!ISADMIN))v='home';
   document.body.dataset.view=v;$('viewT').textContent=VIEWS[v][1];$('viewIc').src=VIEWIC[v]?`icons/home/${VIEWIC[v]}.webp`:'';
@@ -4028,7 +4028,7 @@ function banSides(d){return d.type==='rumble'?(d.players||[]).filter(p=>!p.bot).
 function renderBan(d,code){
   if(!LOBBY)return;LOBBY.ban=d;$('banBox').classList.remove('hidden');$('pvpStart').classList.add('hidden');$('rumbleStart').classList.add('hidden');$('rumbleFillRow').classList.add('hidden');
   const n=(d.bans||[]).length,picking=n>=nBanOf(d),banned=bansOf(d),picked=picksOf(d),turn=d.banOrder[n],mine=turn===UID;
-  const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-ban="${k}" data-tipcard="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
+  const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-ban="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
   $('banPool').innerHTML=draftSort(allChars(d)).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
   document.querySelector('#roomBox .mbox').classList.add('drafting');banTools();
   if(!LOBBY.banT)LOBBY.banT=setInterval(banTick,500);banTick();
@@ -4050,7 +4050,7 @@ async function doBan(code,k,auto){
     const nb=[...bans,pick?{by:who,k,pick:true}:{by:who,k}],up={bans:nb,banAt:Date.now()};if(nb.length>=cur.banOrder.length)up.status='playing';
     await ref.update(up)}catch(e){lobbyMsg('Ban non riuscito, riprova.')}
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(b&&LOBBY&&LOBBY.ban&&b.getAttribute('aria-disabled')!=='true'){b.setAttribute('aria-disabled','true');doBan(LOBBY.code,b.dataset.ban,false)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(b&&LOBBY&&LOBBY.ban)openBanCard('room',b.dataset.ban)});
 function lobbyChat(code){if(PREV)closePrev();
   if(LOBBY&&LOBBY.chatUn)return;$('lobbyChatLog').innerHTML='<p class="empty">Scrivi qualcosa agli altri giocatori.</p>';
   const un=DB.collection(`rooms/${code}/chat`).onSnapshot(sn=>{const ms=sn.docs.map(d=>d.data()).filter(m=>m&&m.text).sort((a,b)=>a.at-b.at).slice(-60);if(!ms.length)return;
@@ -4952,7 +4952,7 @@ function startBotBans(){
 }
 function renderBotBan(){
   const d=BB.d,n=d.bans.length,picking=n>=BB.nBan,mine=BB.order[n]==='me',banned=bansOf(d),picked=picksOf(d);
-  const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-bban="${k}" data-tipcard="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
+  const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-bban="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
   $('botBanPool').innerHTML=draftSort(allChars(d)).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
   banTools();botBanTick();
 }
@@ -4972,7 +4972,14 @@ function botBanDo(k){
     newMatch({mode:'bot',variant:d.variant,win:b.win,poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d),lvl:d.lvl});return}
   renderBotBan();
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB&&BB.order[BB.d.bans.length]==='me'&&b.getAttribute('aria-disabled')!=='true')botBanDo(b.dataset.bban)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB)openBanCard('bot',b.dataset.bban)});
+// fase di ban: il primo tocco apre la carta del personaggio, sotto c'è il pulsante per bannarlo o sceglierlo (se è il tuo turno)
+function banState(src){if(src==='room'){const d=LOBBY&&LOBBY.ban;if(!d||d.status!=='banning')return null;const n=(d.bans||[]).length;return{d,mine:d.banOrder[n]===UID,picking:n>=nBanOf(d)}}
+  if(!BB)return null;const n=BB.d.bans.length;return{d:BB.d,mine:BB.order[n]==='me',picking:n>=BB.nBan}}
+function banCan(src,k){const st=banState(src);if(!st||!st.mine)return false;const used=(st.d.bans||[]).map(b=>b.k);return !used.includes(k)&&allChars(st.d).includes(k)}
+function openBanCard(src,k){if(!UNITS[k])return;openCard(k,1);CM.ban={src,k};drawCard()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-bconf]');if(!b||!CM.ban)return;const {src,k}=CM.ban;if(!banCan(src,k)){drawCard();return}
+  CM.ban=null;closeCard();if(src==='room')doBan(LOBBY.code,k,false);else botBanDo(k)});
 $('botBanClose').onclick=()=>{if(BB)clearInterval(BB.t);BB=null;$('botBanModal').classList.add('hidden')};
 $('modeSel').onchange=()=>{const f=variant()==='fog';$('winSel').disabled=f;if(f)$('winSel').value='7';$('modeHint').classList.toggle('hidden',!f)};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rt]');if(!t)return;RANKTAB=t.dataset.rt;document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));renderLobby()});
