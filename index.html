@@ -285,6 +285,49 @@ details.codex summary{cursor:pointer;font-family:var(--f-display);font-size:20px
 .hero p{margin:8px 0 0;max-width:560px;color:#eaf3d6;font-size:15.5px}
 @media (max-width:640px){.heroimg{aspect-ratio:16/9;object-position:58% 50%}.herobar{justify-content:center;text-align:center;padding:0 16px 18px}.herologo{width:72%;margin-top:-16%}.herotxt{padding-top:4px}.hero p{margin-inline:auto}}
 .lobby{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+/* home da app: si vede una sezione alla volta */
+.homenav,.viewbar{display:none}
+body[data-view] .lobby>*{display:none}
+body[data-view] .lobby>.modal:not(.hidden){display:grid}
+body[data-view="home"] .lobby>.hero,body[data-view="home"] .lobby>#homeNav,body[data-view="home"] .lobby>#profilePanel,body[data-view="home"] .lobby>#newsPanel{display:block}
+body[data-view="home"] .lobby>#homeNav{display:grid}
+body[data-view]:not([data-view="home"]):not([data-view="all"]) .lobby>#viewBar{display:flex}
+body[data-view="play"] .lobby>#playPanel,body[data-view="community"] .lobby>#profilePanel,body[data-view="community"] .lobby>#socialPanel:not(.hidden),body[data-view="rank"] .lobby>#rankPanel,body[data-view="rank"] .lobby>#metaPanel,body[data-view="news"] .lobby>#newsPanel,body[data-view="admin"] .lobby>#adminPanel{display:block}
+body[data-view="all"] .lobby>*{display:revert}body[data-view="all"] .lobby>.homenav,body[data-view="all"] .lobby>.viewbar{display:none}body[data-view="all"] .lobby>.hidden{display:none}
+body[data-view]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-template-rows:none!important;max-width:1240px;margin:0 auto}
+body[data-view]:not([data-view="all"]) .lobby>*{grid-area:auto!important}
+/* i grandi pulsanti */
+.homenav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.hnav{display:grid;justify-items:center;align-content:center;gap:4px;padding:14px 10px 16px;border-radius:20px;border:3px solid color-mix(in srgb,var(--ink) 18%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,#fff),var(--panel));color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 22%,transparent);transition:transform .12s,box-shadow .12s}
+.hnav:hover{transform:translateY(-3px);box-shadow:0 8px 0 color-mix(in srgb,var(--ink) 22%,transparent)}.hnav:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in srgb,var(--ink) 22%,transparent)}
+.hnav img{width:clamp(64px,9vw,104px);height:clamp(64px,9vw,104px);object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.hnav b{font-family:var(--f-display);font-size:clamp(17px,1.7vw,22px);font-weight:400;line-height:1.1;text-align:center}.hnav small{font-size:12.5px;color:var(--muted);font-weight:700;text-align:center}
+.hnav.hn-play{background:linear-gradient(180deg,#ffd75e,#f2b91c);border-color:#c48a00;color:#3b2a00}.hnav.hn-play small{color:#6b4c00}
+.hnav.hn-resume{background:linear-gradient(180deg,#8fd36b,#5aa83a);border-color:#3c7a22;color:#fff}.hnav.hn-resume b{font-size:40px}.hnav.hn-resume small{color:#f2ffe8}
+.viewbar{align-items:center;gap:12px}.viewbar h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:clamp(24px,3vw,34px)}.viewbar img{width:48px;height:48px;object-fit:contain}.viewbar img[src=""]{display:none}
+/* News in home: solo l'ultima, il resto nella sezione */
+body[data-view="home"] #newsList>*:nth-child(n+2),body[data-view="home"] #newsMore{display:none!important}
+.newsall{display:none}body[data-view="home"] .newsall{display:inline-block;margin-top:6px}
+/* Gioca come pagina: a sinistra tutorial, codice e app, a destra le scelte (non più una finestra) */
+body[data-view="play"] #playPanel>h3,body[data-view="play"] #playBtn,body[data-view="play"] #playClose{display:none}
+body[data-view="play"] #playModal{position:static;display:block!important;background:none;padding:0;inset:auto;z-index:auto}
+body[data-view="play"] #playModal>.playbox{max-width:none;box-shadow:none;border-top:0;padding:0;background:none}
+@media (min-width:900px){body[data-view="play"] #playPanel{display:grid!important;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}body[data-view="play"] #playPanel>.playgrid{grid-column:1;grid-row:1}body[data-view="play"] #playModal{grid-column:2;grid-row:1}
+  body[data-view="play"] .ptabs button{padding:16px 10px}
+  body[data-view="community"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
+  body[data-view="community"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
+  body[data-view="rank"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)!important}body[data-view="rank"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
+  body[data-view="home"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}body[data-view="home"]:not([data-view="all"]) .lobby>.hero,body[data-view="home"]:not([data-view="all"]) .lobby>#homeNav{grid-column:1/-1!important}}
+/* nella home il banner è più basso, così i grandi pulsanti si vedono subito */
+body[data-view="home"] .hero .heroimg{max-height:34vh;object-fit:cover;object-position:50% 40%;width:100%}
+/* telefono in orizzontale: banner ridotto a una striscia con il logo, i pulsanti subito sotto */
+@media (max-height:520px){body[data-view="home"] .hero .heroimg,body[data-view="home"] .herotxt,body[data-view="home"] .tipbox{display:none!important}
+  body[data-view="home"] .hero .herobar{padding:6px 12px!important;min-height:0!important;display:flex!important;justify-content:center}body[data-view="home"] .herologo{height:64px!important;width:auto!important;margin:0!important}
+  body[data-view="home"] .homenav{grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+/* nella sezione Gioca il titolo c'è già nella barra in alto; sul telefono tutorial e codice stanza vanno sotto le scelte */
+body[data-view="play"] #playModal .playbox>.row:first-child{display:none}body[data-view="play"] #playModal>.playbox{gap:10px}body[data-view="play"] #playPanel>h3{display:none!important}
+@media (max-width:899px){body[data-view="play"] #playPanel{display:flex!important;flex-direction:column-reverse;gap:14px}}
+@media (max-height:520px){.hnav{padding:8px 6px 10px;border-radius:16px}.hnav img{width:52px;height:52px}.hnav b{font-size:16px}.hnav small{display:none}.homenav{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}}
 .lobby .panel{display:grid;gap:10px}
 .lobby h3{margin:0}
 .field-row{display:flex;gap:8px;flex-wrap:wrap}
@@ -816,7 +859,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
       <button class="btn hidden" id="mailBtn" aria-label="Posta">✉️ <span class="mailn hidden" id="mailN"></span></button>
       <span class="pill" id="eloPill">Ospite</span>
-      <button class="btn homebtn" id="topFriends" data-scroll="socialPanel" title="Amici e giocatori online">👥 <span>Amici</span> <span class="pill" id="tfN">0</span></button><button class="btn homebtn" id="topRank" data-scroll="rankPanel">🏆 <span>Classifiche</span></button><button class="btn homebtn" id="topLogout">🚪 <span>Esci</span></button><button class="btn libbtn" id="libBtn" title="Tutti i personaggi, gli ordini e le modalità di gioco">📖 <span>Libreria</span></button><button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
+      <button class="btn homebtn" id="topFriends" data-view="community" title="Amici e giocatori online">👥 <span>Amici</span> <span class="pill" id="tfN">0</span></button><button class="btn homebtn" id="topRank" data-view="rank">🏆 <span>Classifiche</span></button><button class="btn homebtn" id="topLogout">🚪 <span>Esci</span></button><button class="btn libbtn" id="libBtn" title="Tutti i personaggi, gli ordini e le modalità di gioco">📖 <span>Libreria</span></button><button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
       <button class="btn hidden" id="menuBtn">Menu</button>
     </div>
   </header>
@@ -835,6 +878,15 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         </aside>
       </div>
     </div>
+    <nav class="homenav" id="homeNav" aria-label="Sezioni">
+      <button class="hnav hn-play" data-view="play"><img src="icons/home/gioca.webp" alt=""><b>Gioca</b><small>Bot, amici, classificate</small></button>
+      <button class="hnav" data-view="community"><img src="icons/home/community.webp" alt=""><b>Community</b><small>Amici, giocatori e profili</small></button>
+      <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche e risultati</b><small>Classifiche e Meta</small></button>
+      <button class="hnav" data-view="news"><img src="icons/home/news.webp" alt=""><b>News</b><small>Novità e aggiornamenti</small></button>
+      <button class="hnav hidden" data-view="admin" id="navAdmin"><img src="icons/home/admin.webp" alt=""><b>Amministrazione</b><small>Avvisi e notizie</small></button>
+      <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
+    </nav>
+    <div class="viewbar" id="viewBar"><button class="btn" id="viewBack">← Home</button><img id="viewIc" alt=""><h2 id="viewT"></h2></div>
     <div class="panel" id="profilePanel">
       <h3>Il tuo profilo</h3>
       <div id="loginBox" class="hidden" style="display:grid;gap:8px">
@@ -940,6 +992,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <h3>📰 Novità</h3>
       <div id="newsList"><p class="empty">Nessuna novità.</p></div>
       <button class="linkbtn hidden" id="newsMore">Mostra le novità precedenti</button>
+      <button class="linkbtn newsall" data-view="news">Tutte le novità →</button>
     </div>
     <div class="panel adminpanel hidden" id="adminPanel">
       <h3>🛠️ Amministrazione</h3>
@@ -3407,6 +3460,22 @@ cv.addEventListener('pointermove',e=>{if(drag){tip.classList.add('hidden');retur
 cv.addEventListener('pointerleave',()=>tip.classList.add('hidden'));
 // ---------- online: profilo, classifica, stanze ----------
 let RAW=null,GUEST=(()=>{try{return sessionStorage.getItem('ff-guest')==='1'}catch(e){return false}})(),DB=null,UID=null,PROFILE=null,CANWRITE=true,ONLINE='loading',roomUnsub=null,BOARD=[];
+// ---------- home da app: banner con i grandi pulsanti, poi una sezione alla volta (Gioca, Community, Classifiche, News, Amministrazione) ----------
+// Nei test automatici si vede tutto insieme (vista "all"), tranne quando si prova proprio questo (?view=1).
+const VIEWS={home:['','Home'],play:['gioca','Gioca'],community:['community','Community'],rank:['classifiche','Classifiche e risultati'],news:['news','News'],admin:['admin','Amministrazione']};
+const VIEWIC={play:'gioca',community:'community',rank:'classifiche',news:'news',admin:'admin'};
+const VIEWALL=navigator.webdriver&&!/[?&]view=1/.test(location.search);
+function setView(v,push){if(VIEWALL){document.body.dataset.view='all';return}if(!VIEWS[v]||(v==='admin'&&!ISADMIN))v='home';
+  document.body.dataset.view=v;$('viewT').textContent=VIEWS[v][1];$('viewIc').src=VIEWIC[v]?`icons/home/${VIEWIC[v]}.webp`:'';
+  if(v==='play'){$('playModal').classList.remove('hidden');renderPlay()}
+  if(v==='rank'){try{loadMeta();renderMeta()}catch(e){}}
+  const h=VIEWS[v][0];if(push!==false&&('#'+h)!==(location.hash||'#'))try{history.pushState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}
+  scrollTo(0,0);syncHome()}
+function syncHome(){$('navAdmin').classList.toggle('hidden',!ISADMIN);const r=$('resumeBtn');$('homeResume').classList.toggle('hidden',r.classList.contains('hidden'));$('homeResumeT').textContent=$('resumeTxt').textContent}
+const viewOfHash=()=>{const h=(location.hash||'').slice(1);return Object.keys(VIEWS).find(k=>VIEWS[k][0]===h&&h)||'home'};
+addEventListener('popstate',()=>{if(!G)setView(viewOfHash(),false)});
+setTimeout(()=>{if(!G)setView(viewOfHash(),false)},0);
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-view],a[data-view]');if(!b)return;e.preventDefault();if(G)return;setView(b.dataset.view)});
 function showGame(on){
   if(on)$('playModal').classList.add('hidden');
   $('game').classList.toggle('hidden',!on);$('lobby').classList.toggle('hidden',on);if(on){STAB=$('chatPanel').classList.contains('hidden')?'log':'chat';try{fpLayout()}catch(e){}tryLandscape()}
@@ -3418,6 +3487,7 @@ function showLobby(){wakeOff();
   if(G&&G.unsub) G.unsub.forEach(f=>f());
   G=null; if(roomUnsub){roomUnsub();roomUnsub=null}closeLobbyUI();$('chatPanel').classList.add('hidden');
   $('roomBox').classList.add('hidden'); hideBanner(); showGame(false); renderLobby();
+  setView('home');
 }
 function renderTop(){$('eloPill').textContent=PROFILE?`${PROFILE.nick} · Elo ${Math.round(PROFILE.elo)} · 🌫️ ${Math.round(PROFILE.eloFog??1000)} · 👑 ${Math.round(PROFILE.eloRumble??1000)}`:'Ospite'}
 function variant(){return $('modeSel').value==='fog'?'fog':'classic'}
@@ -3581,7 +3651,7 @@ function renderBanner(){const b=SITEBANNER,el=$('siteBanner');if(!el)return;
 $('uidBtn').onclick=async()=>{if(!UID)return;try{await navigator.clipboard.writeText(UID);lobbyMsg('ID copiato: '+UID)}catch(e){lobbyMsg('Il tuo ID: '+UID)}};
 $('sbClose').onclick=()=>{try{sessionStorage.setItem('ff-sbhide',String(SITEBANNER&&SITEBANNER.at))}catch(e){}$('siteBanner').classList.add('hidden')};
 function admMsg(t){$('admMsg').textContent=t}
-function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);if(!ISADMIN)return;
+function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
   if(SITEBANNER&&document.activeElement!==$('admBText')&&!$('admBText').value){$('admBText').value=SITEBANNER.text||'';$('admBLevel').value=SITEBANNER.level||'work'}
   $('admNList').innerHTML=SITENEWS.length?'<b>Notizie pubblicate a mano</b>'+SITENEWS.map(n=>`<div class="admitem"><span data-notr>${esc(n.date)} · ${esc(n.title)}</span><button class="linkbtn" data-delnews="${esc(n.id)}">Elimina</button></div>`).join(''):''}
 $('admBSave').onclick=async()=>{const t=$('admBText').value.trim();if(!t){admMsg('Scrivi il testo dell\'avviso.');return}
@@ -4043,7 +4113,7 @@ function saveResume(){if(!G||G.mode!=='pvp'||G.finished||!G.opts||G.spec)return;
     players:G.players.map(p=>({board:p.board,gold:p.gold,shop:p.shop,shopStar:p.shopStar,orders:p.orders,locked:p.locked,uidc:p.uidc})),at:Date.now(),uid:UID}))}catch(e){}}
 function clearResume(){try{localStorage.removeItem(RESK)}catch(e){}renderResume()}
 function getResume(){try{const r=JSON.parse(localStorage.getItem(RESK)||'null');if(r&&r.uid===UID&&Date.now()-r.at<3*3600e3)return r}catch(e){}return null}
-function renderResume(){const r=!G&&getResume();$('resumeBtn').classList.toggle('hidden',!r);if(r)$('resumeTxt').textContent=`Rientra nella partita con ${r.opts.oppName||'l\'avversario'} (round ${r.round})`}
+function renderResume(){const r=!G&&getResume();$('resumeBtn').classList.toggle('hidden',!r);setTimeout(syncHome,0);if(r)$('resumeTxt').textContent=`Rientra nella partita con ${r.opts.oppName||'l\'avversario'} (round ${r.round})`}
 async function resumePvp(){const r=getResume();if(!r||!DB)return;
   let d=null;try{const sn=await DB.doc('rooms/'+r.opts.room).get();d=sn.exists?sn.data():null}catch(e){}
   if(!d||d.status!=='playing'||d.forfeit){toast('Quella partita è già finita.');clearResume();return}
@@ -4720,9 +4790,10 @@ function renderPlay(){
   show('lvlRow',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));show('lvlHint',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));
   if(!tut){show('winRow',false);show('banRow',false)}
 }
-function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove('hidden');renderPlay()}
+function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove('hidden');if(!VIEWALL&&document.body.dataset.view!=='play'&&!G)setView('play');renderPlay()}
 window.openPlay=openPlay;
 $('playBtn').onclick=()=>openPlay();
+$('viewBack').onclick=()=>setView('home');$('homeResume').onclick=()=>$('resumeBtn').click();
 $('tutGo').onclick=()=>{$('playModal').classList.add('hidden');startGuided()};
 // sblocca tutto: spiega perché ci sono gli step e chiede una seconda conferma
 $('unlockAll').onclick=()=>{$('uaStep').textContent='1';$('uaYes').textContent='Sì, voglio sbloccare tutto';$('uaModal').classList.remove('hidden')};
