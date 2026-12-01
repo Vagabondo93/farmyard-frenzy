@@ -209,6 +209,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .sbcards{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.sbc{border:0;background:rgba(255,255,255,.7);border-radius:50%;width:32px;height:32px;padding:2px;cursor:pointer;position:relative}.sbc .uimg{width:100%;height:100%;object-fit:contain}.sbc.off::after,.admoffb.on::after,.banpool .pchip.off::after{content:'🚫';position:absolute;right:-4px;top:-4px;font-size:14px}
 .banpool .pchip.off{opacity:.6}.banpool .pchip.off .uimg{filter:grayscale(1)}.banpool .pchip.off::after{font-size:20px!important}
 .admoff{display:flex;flex-wrap:wrap;gap:6px}.admoffb{position:relative;display:grid;justify-items:center;width:78px;padding:4px 2px;border:2px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;font-size:11px;cursor:pointer;color:inherit}.admoffb .uimg{width:40px;height:40px;object-fit:contain}.admoffb.on{border-color:#c0392b;background:color-mix(in srgb,#c0392b 12%,var(--panel))}.admoffb.on .uimg{filter:grayscale(1);opacity:.6}
+.m .mav{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:-6px;margin-right:4px;background:#fff8e0;border:1.5px solid color-mix(in srgb,var(--ink) 20%,transparent);cursor:pointer}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -224,6 +225,10 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
   display:grid;gap:10px;justify-items:center;box-shadow:0 14px 40px rgba(0,0,0,.4);border:2px solid rgba(242,194,48,.5)}
 .banner h2{font-size:clamp(22px,3.6vw,34px);color:#ffe27a}
 .banner p{margin:0;color:#eef0e0}
+.bscore{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);margin:0 0 8px}
+.bsp{display:grid;justify-items:center;gap:4px;min-width:84px;max-width:150px}.bsp img,.bsbot{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);border-radius:50%;object-fit:cover;background:#fff8e0;border:3px solid #2f6fe0;display:grid;place-items:center;font-size:32px}
+.bsp.r img,.bsp.r .bsbot{border-color:#d23f2d}.bsp b{font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.bsn{font-family:var(--f-display);font-size:clamp(40px,7vw,64px);line-height:1;color:#fff;display:flex;gap:10px}.bsn i{font-style:normal;opacity:.6}.bsn.lead{color:#9be37a}.bsn.trail{color:#ff9d8a}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .sidebtn{margin-left:auto}
 .main.wide{grid-template-columns:minmax(0,1fr)!important}
@@ -404,7 +409,7 @@ body[data-view="play"] #playModal .playbox>.row:first-child{display:none}body[da
   #game{scroll-margin-top:8px}#arenaSec,#shopPanel,#teamPanel{scroll-margin-top:10px}
 }.playbig{font-size:20px;padding:16px}
 .playbox{max-width:620px;max-height:92vh;overflow-y:auto;display:grid;gap:12px}
-.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ptabs button{display:grid;gap:2px;justify-items:center;text-align:center;padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:var(--chip);font:inherit;font-size:22px;color:var(--ink);cursor:pointer}
+.ptabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 4px 6px}.ptabs button{display:grid;gap:2px;justify-items:center;text-align:center;padding:12px 8px;border-radius:14px;border:2px solid var(--line);background:var(--chip);font:inherit;font-size:22px;color:var(--ink);cursor:pointer}
 .ptabs button b{font-size:14.5px}.ptabs button small{font-size:11.5px;color:var(--muted);font-weight:600}.ptabs button.on{border-color:#e0a91c;background:var(--panel);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .adv{display:grid;gap:4px;font-size:13.5px;line-height:1.4;margin-top:10px;background:color-mix(in srgb,var(--gold) 10%,var(--panel));border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);border-radius:14px;padding:10px 12px;text-align:left}
 .adv h4{margin:4px 0 0;font-size:13px}.adv p{margin:0}.advl{display:flex;flex-wrap:wrap;gap:4px}
@@ -916,7 +921,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <select id="langSel" class="langsel" aria-label="Lingua" data-notr><option value="it">🇮🇹 Italiano</option><option value="en">🇬🇧 English</option><option value="es">🇪🇸 Español</option><option value="fr">🇫🇷 Français</option></select>
       <button class="btn hidden" id="mailBtn" aria-label="Posta">✉️ <span class="mailn hidden" id="mailN"></span></button>
       <button class="pill" id="eloPill" title="Il mio profilo">Ospite</button>
-      <button class="btn homebtn" id="topFriends" data-view="community" title="Amici e giocatori online">👥 <span>Amici</span> <span class="pill" id="tfN">0</span></button><button class="btn homebtn" id="topRank" data-view="rank">🏆 <span>Classifiche</span></button><button class="btn homebtn" id="topLogout">🚪 <span>Esci</span></button><button class="btn libbtn" id="libBtn" title="Tutti i personaggi, gli ordini e le modalità di gioco">📖 <span>Libreria</span></button><button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
+      <button class="btn homebtn" id="topFriends" data-view="community" title="Amici e giocatori online">👥 <span>Amici</span> <span class="pill" id="tfN">0</span></button><button class="btn homebtn" id="topRank" data-view="rank">🏆 <span>Classifiche</span></button><button class="btn homebtn hidden" id="topAdmin" data-view="admin" title="Amministrazione: avvisi, notizie e personaggi disattivati"><img src="icons/home/admin.webp" alt="" style="width:20px;height:20px;vertical-align:-4px"> <span>Admin</span></button><button class="btn homebtn" id="topLogout">🚪 <span>Esci</span></button><button class="btn libbtn" id="libBtn" title="Tutti i personaggi, gli ordini e le modalità di gioco">📖 <span>Libreria</span></button><button class="btn fsbtn hidden" id="fsBtn" title="Schermo intero">⛶ <span id="fsTxt">Schermo intero</span></button><button class="btn fpbtn" id="fpBtn" title="La disposizione da telefono in orizzontale: campo grande, finestre per market e squadra">📱 <span id="fpTxt">Vista compatta</span></button>
       <button class="btn hidden" id="menuBtn">Menu</button>
     </div>
   </header>
@@ -937,10 +942,9 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <nav class="homenav" id="homeNav" aria-label="Sezioni">
         <button class="hnav hn-play" data-view="play"><img src="icons/home/gioca.webp" alt=""><b>Gioca</b><small>Bot, amici, classificate</small></button>
         <button class="hnav" data-view="community"><img src="icons/home/community.webp" alt=""><b>Community</b><small>Amici, giocatori e profili</small></button>
-        <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche e risultati</b><small>Classifiche e Meta</small></button>
+        <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche</b><small>Risultati e Meta</small></button>
         <button class="hnav" data-view="news"><img src="icons/home/news.webp" alt=""><b>News</b><small>Novità e aggiornamenti</small></button>
         <button class="hnav" data-view="lib"><img src="icons/home/libreria.webp" alt=""><b>Libreria</b><small>Personaggi, ordini e modalità</small></button>
-        <button class="hnav hidden" data-view="admin" id="navAdmin"><img src="icons/home/admin.webp" alt=""><b>Amministrazione</b><small>Avvisi e notizie</small></button>
         <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
       </nav>
     </div>
@@ -995,6 +999,10 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <label class="winrow" id="winRow" for="winSel">Prese per vincere
           <select id="winSel"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="7">7</option></select>
         </label>
+        <label class="winrow" id="rlimRow" for="rlimSel">Limite di round
+          <select id="rlimSel"><option value="20" selected>20 (consigliato)</option><option value="30">30</option><option value="40">40</option><option value="60">60</option><option value="0">Nessun limite</option></select>
+        </label>
+        <p class="empty" id="rlimHint" style="margin:0">Alla fine dell'ultimo round vince chi è in vantaggio; a punteggio pari è pareggio.</p>
         <label class="pchk" id="banRow"><input type="checkbox" id="banOpt"> Fase di ban e scelta (2 ban e 1 scelta a testa)</label>
         <p class="empty hidden" id="rankNote" style="margin:0">Nelle classificate c'è sempre la fase di ban a turni: 2 ban e 1 scelta a testa in 1 contro 1, 1 ban a testa nella Royal Rumble.</p>
         <p class="empty hidden" id="loginNote" style="margin:0">Per giocare online serve il profilo: iscriviti nel riquadro "Il tuo profilo".</p>
@@ -1079,7 +1087,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <div class="seg"><button class="on" data-mm="all">Tutte</button><button data-mm="classic">Classica</button><button data-mm="fog">🌫️ Nebbia</button><button data-mm="rumble">👑 Rumble</button><button data-mm="duo">👥 2v2</button></div>
         <div class="seg"><button class="on" data-mk="all">Tutte</button><button data-mk="ranked">🏆 Classificate</button><button data-mk="friendly">🤝 Amichevoli</button><button data-mk="pve">🤖 Contro i bot</button></div></div>
       <p class="empty" id="metaNote" style="margin:6px 0">Dalle scelte dei giocatori in tutte le partite, anche contro i bot (il tutorial no): quanto viene preso ogni personaggio quando compare nel market, quanto vince quando scende in campo e quanto spesso riceve un ordine.</p>
-      <div class="scroll"><table class="metatab"><thead><tr><th data-ms="name">Personaggio</th><th data-ms="pick">Preso quando compare</th><th data-ms="wr">Round vinti in campo</th><th data-ms="n">Round giocati</th><th data-ms="ord">Con un ordine</th><th data-ms="ban" title="Nelle partite con la fase di ban">Bannato</th><th data-ms="pkr" title="Nelle partite con la fase di ban">Scelto</th><th data-ms="star" title="Round in campo a ★★ o più">★★ o più</th><th data-ms="surv" title="Round in cui è ancora in piedi alla fine">Sopravvive</th><th data-ms="capr" title="Round in campo in cui ha portato a casa l'uovo">Porta l'uovo</th><th>Ordine preferito</th></tr></thead><tbody id="metaBody"></tbody></table></div>
+      <div class="scroll"><table class="metatab"><thead><tr><th data-ms="name">Personaggio</th><th data-ms="pick">Preso quando compare</th><th data-ms="wr">Round vinti in campo</th><th data-ms="n">Round giocati</th><th data-ms="ord">Con un ordine</th><th data-ms="ban" title="Nelle partite con la fase di ban">Bannato</th><th data-ms="pkr" title="Nelle partite con la fase di ban">Scelto</th><th data-ms="star" title="Partite in cui è arrivato a ★★ o più, su quelle in cui è sceso in campo (★★★: in quante partite è arrivato a tre stelle)">★★ o più</th><th data-ms="surv" title="Round in cui è ancora in piedi alla fine">Sopravvive</th><th data-ms="capr" title="Round in campo in cui ha portato a casa l'uovo">Porta l'uovo</th><th>Ordine preferito</th></tr></thead><tbody id="metaBody"></tbody></table></div>
       <h4 style="margin:14px 0 6px">🤝 Coppie vincenti</h4><div class="mpairs" id="metaPairs"></div>
       <button class="linkbtn hidden" id="metaMore">Mostra tutti i personaggi</button>
     </div>
@@ -1229,7 +1237,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <canvas id="field" width="960" height="540" aria-label="Campo di gioco"></canvas>
       <div class="tip hidden" id="tip" role="tooltip"></div>
       <div class="umenu hidden" id="unitMenu" role="dialog" aria-label="Ordini dell'unità"></div>
-      <div class="banner hidden" id="banner"><div class="box"><h2 id="bTitle"></h2><p id="bText"></p><button class="btn primary" id="bBtn"></button></div></div>
+      <div class="banner hidden" id="banner"><div class="box"><div class="bscore hidden" id="bScore" data-notr></div><h2 id="bTitle"></h2><p id="bText"></p><button class="btn primary" id="bBtn"></button></div></div>
       <div class="ctrl">
         <button class="btn primary" id="readyBtn">Pronto ▶</button>
         <span id="speedBox" class="hidden" style="display:flex;gap:6px">
@@ -1390,7 +1398,9 @@ const W=960;let H=540; // l'altezza cambia nel 2 contro 2 (campo più alto)
 const HOME=[{x:62,y:H/2},{x:W-62,y:H/2}];
 const SIDE=[{name:'Tu',col:'#2f6fe0',soft:'rgba(47,111,224,.18)'},{name:'Bot',col:'#d23f2d',soft:'rgba(210,63,45,.18)'}];
 const COST={1:2,2:3,3:4},costOf=k=>UNITS[k].cost??COST[UNITS[k].t],STAR2_ROUND=15,
-  shopCost=(p,i)=>{const c=costOf(p.shop[i]);if((p.shopStar||[])[i]!==2)return c;const d=c*2;return d<5?d+2:d}, ORDER_COST=1, REROLL=1, MAXB=7, MAXBENCH=5, WIN=3, ROUND_T=40, STEP=1/60, MAX_ROUNDS=15;
+  shopCost=(p,i)=>{const c=costOf(p.shop[i]);if((p.shopStar||[])[i]!==2)return c;const d=c*2;return d<5?d+2:d}, ORDER_COST=1, REROLL=1, MAXB=7, MAXBENCH=5, WIN=3, ROUND_T=40, STEP=1/60, MAX_ROUNDS=20;
+// limite di round: 20 (30 se servono 5 o più prese). Contro il bot e in amichevole si può alzare o togliere (0 = nessun limite); in classificata è sempre quello base
+const RLIM=[0,20,30,40,60],rlimOf=v=>RLIM.includes(+v)?+v:null,lastRound=()=>!G||G.maxR===0||G.tutorial?Infinity:Math.max(G.maxR||MAX_ROUNDS,G.win>=5?30:MAX_ROUNDS);
 
 const SCARE="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20x%3D%2730%27%20y%3D%2726%27%20width%3D%274%27%20height%3D%2737%27%20rx%3D%271%27%20fill%3D%27%237a5230%27/%3E%3Crect%20x%3D%277%27%20y%3D%2729%27%20width%3D%2750%27%20height%3D%274%27%20rx%3D%272%27%20fill%3D%27%237a5230%27/%3E%3Cpath%20d%3D%27M7%2027l-5-3M7%2031H1M7%2035l-5%203M57%2027l5-3M57%2031h6M57%2035l5%203%27%20stroke%3D%27%23e5b94a%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M17%2029h30l-4%2020H21z%27%20fill%3D%27%23d2452f%27/%3E%3Cpath%20d%3D%27M19%2035h26M20%2042h24M28%2029v20M36%2029v20%27%20stroke%3D%27%238e2a20%27%20stroke-width%3D%271.6%27/%3E%3Cpath%20d%3D%27M26%2049l-3%207M32%2049v8M38%2049l3%207%27%20stroke%3D%27%23e5b94a%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2720%27%20r%3D%279.5%27%20fill%3D%27%23d9b27a%27%20stroke%3D%27%23a8834e%27%20stroke-width%3D%271%27/%3E%3Cpath%20d%3D%27M27%2018l3%203m0-3l-3%203M34%2018l3%203m0-3l-3%203%27%20stroke%3D%27%233b2a1a%27%20stroke-width%3D%271.5%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M27.5%2025q4.5%202.5%209%200%27%20stroke%3D%27%233b2a1a%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27/%3E%3Cpath%20d%3D%27M17%2013h30l-6-3-3-8h-12l-3%208z%27%20fill%3D%27%23e9bd45%27%20stroke%3D%27%23b8892a%27%20stroke-width%3D%271%27/%3E%3Crect%20x%3D%2725%27%20y%3D%278.5%27%20width%3D%2714%27%20height%3D%272.4%27%20fill%3D%27%23d2452f%27/%3E%3C/svg%3E";
 const SCAREIMG=new Image();SCAREIMG.src=SCARE;
@@ -2038,11 +2048,11 @@ function newMatch(o={}){
   const seed=(Date.now()&0xffffff)^0x5bd1;
   G={round:1,score:[0,0],phase:'shop',players:[mkPlayer(),mkPlayer()],lastComp:[null,null],rng:mulberry(seed),
      brng:mulberry(seed^0x9e37),sel:null,sim:null,speed:1,lost:[false,false],acc:0,revealT:0,logN:0,
-     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[]),...lvlEx(o.ranked?3:o.lvl),...(o.off||DISABLED)],(o.picks||[]).filter(k=>!(o.off||DISABLED).includes(k))),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
+     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[]),...lvlEx(o.ranked?3:o.lvl),...(o.off||DISABLED)],(o.picks||[]).filter(k=>!(o.off||DISABLED).includes(k))),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),maxR:o.ranked?null:rlimOf(o.maxR),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
-  G.tutorial=!!o.tutorial;G.opts=o;if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
+  G.tutorial=!!o.tutorial;G.opts=o;if(o.oppUid)loadOppAv(o.oppUid);if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
@@ -2178,7 +2188,8 @@ function buyUnit(p,i,rng){
   p.board.push({uid:++p.uidc,type,star:1,order:null,bench:onField>=MAXB,...defaultPos(type,onField,rng)});
   return onField>=MAXB?'bench':'ok';
 }
-function sellUnit(p,uid){const b=p.board.find(x=>x.uid===uid);if(b&&G&&G.rmb&&!p.ghost)G.rmb.counts[b.type]=(G.rmb.counts[b.type]||0)+[0,1,3,9][b.star];p.board=p.board.filter(x=>x.uid!==uid);p.gold+=1}
+function sellUnit(p,uid){const b=p.board.find(x=>x.uid===uid);if(b&&G&&G.rmb&&!p.ghost)G.rmb.counts[b.type]=(G.rmb.counts[b.type]||0)+[0,1,3,9][b.star];p.board=p.board.filter(x=>x.uid!==uid);p.gold+=b?b.star||1:0}
+// vendere rende tante monete quante sono le stelle: ★ 1, ★★ 2, ★★★ 3
 
 // Tempo per il Pronto nelle partite con più giocatori: nessun limite al primo round, poi 60 s (+5 s per round, max 120)
 // che partono quando il primo giocatore preme Pronto.
@@ -2192,7 +2203,7 @@ function startShop(){
   if(G.mode==='duo'){duoShop();return}
   for(let s=0;s<2;s++){const p=G.players[s];p.gold=Math.min(10,(G.variant==='fog'?6:3)+G.round)+(G.lost[s]?1:0)+((G.bribeGold||[])[s]||0);rollShop(p,s?G.brng:G.rng,G.round)}
   if(G.tutorial) tutorialShop(); else if(G.mode!=='pvp') botTurn(G.players[1],G.brng,G.lastComp[0]); else pvpWatch();
-  hideBanner(); if(G.round===Math.max(MAX_ROUNDS,G.win*5)){toast('Supplementari: da questo round vince chi è in vantaggio alla fine di un round. Nel market compaiono anche carte ★★ già pronte.')}else toast(G.round===1?'Hai 4 oro: compra due unità da 2. Un ladro per attaccare e un guardiano per difendere è un buon inizio.':'');
+  hideBanner(); if(G.round===lastRound()){toast(`Ultimo round (${G.round}/${G.round}): alla fine vince chi è in vantaggio, a punteggio pari è pareggio.`)}else if(G.round===STAR2_ROUND){toast('Dal round 15 nel market compaiono anche carte ★★ già pronte.')}else toast(G.round===1?'Hai 4 oro: compra due unità da 2. Un ladro per attaccare e un guardiano per difendere è un buon inizio.':'');
   saveResume();
   renderAll();
 }
@@ -2254,12 +2265,15 @@ function botTurn(p,rng,ec,sk=.7){
 }
 
 // ---------- simulazione ----------
+const THIEFSTAR={hp:[1,1,2.6,4.4],spd:[1,1,1.2,1.3]},PEND_S=4,thiefStar=n=>({hp:THIEFSTAR.hp[n]||1,spd:THIEFSTAR.spd[n]||1});
 function spawn(b,side,id){
   if(b.type==='capretta'&&b.star===3)b={...b,type:'becco'};
   if(UNITS[b.type]&&UNITS[b.type].noOrders&&b.order)b={...b,order:null}; // l'Asino fa di testa sua
   let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
   if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:b.type==='topi'?2:3,rng:18,cd:1});// un ladro di guardia si difende
-  let hp=d.hp*sm*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
+  // i ladri crescono di più con le stelle (più vita e più velocità): a fine partita riescono a sfondare e le partite si chiudono prima
+  const thf=roleOf(b.type)==='thief',TS=thiefStar(b.star);
+  let hp=d.hp*(thf?TS.hp:sm)*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(thf?TS.spd:b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
   if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
   if(b.order==='mirinoS')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Struttura:((d.bonus||{}).Struttura||1)*1.5})});
@@ -2796,7 +2810,7 @@ function step(S,dt){
       if(dist(c,S.eggs[c.side].home)<48){
         const h=S.eggs[c.side].home;c.carrying=null;e.state='taken';e.carrier=null;e.x=h.x+(c.side?-1:1)*24;e.y=h.y+12;
         log(S,`${nm(c)} porta l'uovo nel nido!`);fx(S,h.x,h.y-34,'CONSEGNATO!','#ffe680');
-        if(S.pending&&S.pending.winner!==c.side){S.over={winner:null,draw:true,reason:'Entrambi avete consegnato l\'uovo a meno di 7 secondi di distanza: round pari.'};log(S,'Consegna anche dall\'altra parte entro 7 secondi: round pari!')}
+        if(S.pending&&S.pending.winner!==c.side){S.over={winner:null,draw:true,reason:'Entrambi avete consegnato l\'uovo a meno di 4 secondi di distanza: round pari.'};log(S,'Consegna anche dall\'altra parte entro 4 secondi: round pari!')}
         else if(!S.pending) S.pending={winner:c.side,by:c,t:S.t};
       }
       continue}
@@ -2817,7 +2831,7 @@ function step(S,dt){
   for(const f of S.fx) f.t-=dt; S.fx=S.fx.filter(f=>f.t>0);
   for(const t of S.tracers) t.t-=dt; S.tracers=S.tracers.filter(t=>t.t>0);
   if(S.over) return;
-  if(S.pending){if(S.t-S.pending.t>=7) S.over={winner:S.pending.winner,by:S.pending.by};return}
+  if(S.pending){if(S.t-S.pending.t>=PEND_S) S.over={winner:S.pending.winner,by:S.pending.by};return}
   if(S.t>=S.T){S.over={winner:null,reason:'Tempo scaduto, nessuno ha portato a casa l\'uovo.'};return}
   const anyThief=S.units.some(u=>u.alive&&canCarry(u));
   if(!anyThief&&S.eggs.every(e=>e.state==='home')) S.over={winner:null,reason:'Non restano ladri in campo.'};
@@ -3151,7 +3165,7 @@ function render(){
   const frac=Math.max(0,1-S.t/S.T);
   ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(W/2-120,8,240,8);ctx.fillStyle=frac>.25?'#fff6c4':'#ffb0a0';ctx.fillRect(W/2-120,8,240*frac,8);
   ctx.font='bold 12px Nunito,sans-serif';ctx.fillStyle='#fff';ctx.fillText(Math.ceil(Math.max(0,S.T-S.t))+' s'+(isMP()&&mpSpeed(S)>1?`  ·  ⏩ ×${mpSpeed(S)}`:''),W/2,26);
-  if(S.pending&&!S.over){const left=Math.max(0,7-(S.t-S.pending.t)),mine=S.pending.winner===G.me;
+  if(S.pending&&!S.over){const left=Math.max(0,PEND_S-(S.t-S.pending.t)),mine=S.pending.winner===G.me;
     const msg=(mine?'Hai consegnato l\'uovo!':`${G.oppName} ha consegnato l'uovo!`)+` ${left.toFixed(1)} s: se ${mine?'l\'avversario consegna':'consegni anche tu'}, è pari`;
     ctx.font='bold 15px Nunito,sans-serif';const w=ctx.measureText(msg).width+28;
     ctx.fillStyle='rgba(20,26,14,.82)';ctx.beginPath();ctx.roundRect(W/2-w/2,40,w,30,15);ctx.fill();
@@ -3183,12 +3197,14 @@ function telOffer(list){if(G&&G.tel)for(const t of list)telAdd(G.tel.of,t)}
 function telBuy(t){if(G&&G.tel)telAdd(G.tel.bo,t);if(G&&!G.tutorial&&!G.spec){G.myBuys=G.myBuys||{};G.myBuys[t]=(G.myBuys[t]||0)+1}}
 // per round: in campo, vinti/persi, ordini, stelle (★★/★★★), chi è vivo a fine round, chi ha portato l'uovo, coppie di personaggi
 function telRound(o){const T=G&&G.tel;if(!T||!o||!G.telField)return;const seen=new Set();
-  for(const k of ['s2','s3','al','cap','pw','pl'])T[k]=T[k]||{};
+  for(const k of ['s2','s3','al','cap','pw','pl','fm','m2','m3'])T[k]=T[k]||{};
   const mine=G.telField.map(u=>u.u),side=G.sim?G.sim.units.find(x=>x.buid!=null&&mine.includes(x.buid))?.side:null;
   const alive=new Set((G.sim?G.sim.units:[]).filter(x=>x.alive&&x.side===side&&x.buid!=null).map(x=>x.buid));
   for(const u of G.telField){if(u.o){telAdd(T.oc,u.t);telAdd(T.ot,u.t+'|'+u.o)}
     if(seen.has(u.t))continue;seen.add(u.t);telAdd(T.fi,u.t);if(o.winner!=null)telAdd(o.winner===G.me?T.dw:T.dl,u.t);
     const st=Math.max(...G.telField.filter(x=>x.t===u.t).map(x=>x.s||1));if(st>=2)telAdd(T.s2,u.t);if(st>=3)telAdd(T.s3,u.t);
+    // per partita (non per round): sceso in campo almeno una volta, arrivato a ★★, arrivato a ★★★
+    T.fm[u.t]=1;if(st>=2)T.m2[u.t]=1;if(st>=3)T.m3[u.t]=1;
     if(G.telField.some(x=>x.t===u.t&&alive.has(x.u)))telAdd(T.al,u.t)}
   if(o.winner!=null&&o.winner===G.me&&o.by&&o.by.type)telAdd(T.cap,o.by.type);
   if(o.winner!=null){const ts=[...seen].sort();for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++)telAdd(o.winner===G.me?T.pw:T.pl,ts[i]+'|'+ts[j])}
@@ -3217,9 +3233,9 @@ function endRound(){
   G.lost=[false,false];G.bribeGold=[0,1].map(s=>Math.min(3,S.bribes[s]||0));
   const me=G.me;let title,text;
   if(G.spec){if(o.winner!==null){G.score[o.winner]++;title=`Presa di ${G.specNames[o.winner]}`;text=`${o.by.def.n} porta l'uovo nel nido.`}else{title=o.draw?'Round pari!':'Nessuna presa';text=o.reason}
-    flushLog();const last=Math.max(MAX_ROUNDS,G.win*5);
-    if(G.score[0]>=G.win||G.score[1]>=G.win||(G.round>=last&&G.score[0]!==G.score[1])||G.round>=last*2){const w=G.score[0]>G.score[1]?0:G.score[1]>G.score[0]?1:-1;specOver(`${w<0?'Pareggio':'Vince '+G.specNames[w]}: ${G.score[0]}–${G.score[1]}.`);return}
-    showBanner(title,text,'Smetti di guardare',()=>specLeave());setTimeout(()=>{if(G&&G.spec&&G.phase==='result'){G.round++;startShop()}},G.speed>1?600:3000);renderAll();return}
+    flushLog();const last=lastRound();
+    if(G.score[0]>=G.win||G.score[1]>=G.win||G.round>=last){const w=G.score[0]>G.score[1]?0:G.score[1]>G.score[0]?1:-1;specOver(`${w<0?'Pareggio':'Vince '+G.specNames[w]}: ${G.score[0]}–${G.score[1]}.`);return}
+    showBanner(title,text,'Smetti di guardare',()=>specLeave());roundScore();setTimeout(()=>{if(G&&G.spec&&G.phase==='result'){G.round++;startShop()}},G.speed>1?600:3000);renderAll();return}
   if(o.winner!==null){G.score[o.winner]++;G.lost[1-o.winner]=true;
     title=o.winner===me?'Uovo rubato!':'Ti hanno rubato l\'uovo!';
     text=`${o.by.def.n} ${G.duo?(o.winner===me?'(della tua squadra)':'(squadra avversaria)'):o.winner===me?'(tuo)':`(di ${G.oppName})`} lo porta nel nido.`+(o.winner!==me?' Ricevi +1 oro nel prossimo market.':'');}
@@ -3228,14 +3244,15 @@ function endRound(){
   if(lostB.length) text+=` Esche distrutte: ${lostB.join(', ')}.`;
   if(G.bribeGold[me]) text+=` Umani corrotti: +${G.bribeGold[me]} oro nel prossimo market.`;
   flushLog();
-  const last=Math.max(MAX_ROUNDS,G.win*5);
-  // supplementari: dal round 15 vince chi è in vantaggio a fine round; pari solo al doppio dei round
-  const done=G.score[0]>=G.win||G.score[1]>=G.win||(G.round>=last&&G.score[0]!==G.score[1])||G.round>=last*2;
+  const last=lastRound();
+  // limite di round: alla fine dell'ultimo round vince chi è in vantaggio, a punteggio pari è pareggio
+  const done=G.score[0]>=G.win||G.score[1]>=G.win||G.round>=last;
   if(done){
     const res=G.score[me]>G.score[1-me]?1:G.score[me]<G.score[1-me]?0:.5;
     finishMatch(res,`${title}. Finale ${G.score[me]}–${G.score[1-me]}.`);
   } else if(G.tutorial&&G.round>=2) showBanner(title,text+' Tutorial completato!','Torna al menu ▶',()=>endGuided());
   else showBanner(title,text,'Vai al market ▶',()=>{G.round++;startShop()});
+  if(!done)roundScore();
   renderAll();
 }
 // dopo aver perso una stella: se ci sono di nuovo 3 copie uguali (in campo o in panchina) si riuniscono da sole
@@ -3282,7 +3299,16 @@ function flushLog(){
   const S=G.sim;if(!S)return;const el=$('log');
   while(G.logN<S.log.length){const d=document.createElement('div');d.innerHTML=`<span style="color:var(--muted);font-variant-numeric:tabular-nums">${S.t.toFixed(0).padStart(2,'0')}s</span> ${trHTML(S.log[G.logN++])}`;el.prepend(d)}
 }
-function showBanner(t,p,btn,fn){$('bTitle').textContent=t;$('bText').textContent=p;const b=$('bBtn');b.classList.toggle('hidden',!btn);b.textContent=btn||'';b.onclick=fn||null;$('banner').classList.remove('hidden')}
+function showBanner(t,p,btn,fn){$('bScore').classList.add('hidden');$('bTitle').textContent=t;$('bText').textContent=p;const b=$('bBtn');b.classList.toggle('hidden',!btn);b.textContent=btn||'';b.onclick=fn||null;$('banner').classList.remove('hidden')}
+// fine round: punteggio grande con icona e nome dei due giocatori (o delle due squadre nel 2 contro 2)
+function roundScore(){if(!G||G.mode==='rumble'||G.tutorial)return;const me=G.spec?0:G.me,op=1-me;
+  const bot='icons/avatar/pulcino.webp',av=s=>G.spec?(G.specAv||[])[s]||bot:s===me?avSrc(PROFILE?myAv():'av:pulcino'):G.oppAv?avSrc(G.oppAv):null;
+  const nm=s=>G.spec?G.specNames[s]:G.duo?(s===me?'La tua squadra':'Avversari'):s===me?(PROFILE?PROFILE.nick:'Tu'):G.oppName;
+  const side=(s,cls)=>{const a=av(s);return `<div class="bsp ${cls}">${a?`<img src="${a}" alt="">`:'<span class="bsbot">🤖</span>'}<b>${esc(censor(nm(s)))}</b></div>`};
+  const lead=G.score[me]>G.score[op]?'lead':G.score[me]<G.score[op]?'trail':'';
+  $('bScore').innerHTML=`${side(me,'l')}<div class="bsn ${lead}">${G.score[me]}<i>–</i>${G.score[op]}</div>${side(op,'r')}`;$('bScore').classList.remove('hidden')}
+// icona del profilo dell'avversario online (una volta a partita)
+async function loadOppAv(uid){if(!uid||!DB||!G)return;const g=G;try{const d=await DB.doc('players/'+uid).get();if(d.exists&&g===G)G.oppAv=d.data().avatar||'av:pulcino'}catch(e){}}
 function hideBanner(){$('banner').classList.add('hidden')}
 let toastT;
 function toast(m){$('toast').textContent=m;clearTimeout(toastT);if(m)toastT=setTimeout(()=>$('toast').textContent='',6000)}
@@ -3292,7 +3318,7 @@ function renderAll(){renderAll0();renderUnitMenu()}
 function renderAll0(){
   $('sc0').textContent=`Tu ${G.score[G.me]}`;$('sc1').textContent=`${G.score[1-G.me]} ${G.oppName}`;
   if(G.spec){$('sc0').textContent=`${G.specNames[0]} ${G.score[0]}`;$('sc1').textContent=`${G.score[1]} ${G.specNames[1]}`}
-  $('roundPill').textContent=`Round ${G.round}`;$('goalTxt').textContent=`primo a ${G.win} ${G.win===1?'presa':'prese'}${G.variant==='fog'?' · 🌫️ Nebbia':''}`;
+  $('roundPill').textContent=G.mode==='rumble'||lastRound()===Infinity?`Round ${G.round}`:`Round ${G.round}/${lastRound()}`;$('goalTxt').textContent=`primo a ${G.win} ${G.win===1?'presa':'prese'}${G.variant==='fog'?' · 🌫️ Nebbia':''}`;
   $('phasePill').textContent={shop:'Market',specwait:'👁 Spettatore',waiting:'In attesa',reveal:'Rivelazione',battle:'Battaglia',result:'Fine round',over:'Fine partita'}[G.phase];
   $('menuBtn').textContent=G.spec?'Esci':isMP()&&G.phase!=='over'?'Abbandona':'Menu';
   $('rumblePanel').classList.toggle('hidden',!G.rmb);
@@ -3329,14 +3355,14 @@ function renderAll0(){
   $('benchCount').textContent=`${bench.length}/${MAXBENCH} · non scende in campo, ma conta per le copie ★★`;
   const full=FPV&&fpBig(),card=b=>`<div class="bu tcgbtn${G.sel===b.uid?' sel':''}" tabindex="0" role="button" data-sel="${b.uid}" aria-label="${UNITS[b.type].n}${b.star>1?' '+'★'.repeat(b.star):''}">${tcgCard(b.type,b.star,{compact:!full,foot:
      `<span class="oc ${b.order?'':'none'}">${b.order?OIC(ORDERS[b.order])+' '+ORDERS[b.order].n:'nessun ordine'}</span>
-      <span class="acts"><button class="sell" data-card="${b.type}:${b.star}">Scheda</button>${shop?`<button class="sell" data-swap="${b.uid}">${b.bench?'↑ In campo':'↓ Panchina'}</button><button class="sell" data-sell="${b.uid}">Vendi (+1)</button>`:''}</span>`})}</div>`;
+      <span class="acts"><button class="sell" data-card="${b.type}:${b.star}">Scheda</button>${shop?`<button class="sell" data-swap="${b.uid}">${b.bench?'↑ In campo':'↓ Panchina'}</button><button class="sell" data-sell="${b.uid}">Vendi (+${b.star||1})</button>`:''}</span>`})}</div>`;
   if(COMPACT.matches){// da telefono: tondini con stelle e ordine; sotto quello selezionato, i suoi comandi
     const ic=b=>`<div class="shopic bu r-${roleOf(b.type)}${G.sel===b.uid?' sel':''}" tabindex="0" role="button" data-sel="${b.uid}" aria-label="${UNITS[b.type].n} ${'★'.repeat(b.star)}${b.order?' · '+ORDERS[b.order].n:''}">
       <span class="si-ring">${IC(UNITS[b.type])}</span><span class="si-stars s${b.star}">${'★'.repeat(b.star)}</span>
       ${b.order?`<span class="si-ord" title="${ORDERS[b.order].n}">${OIC(ORDERS[b.order])}</span>`:''}<span class="si-name">${UNITS[b.type].n}</span></div>`;
     const bar=list=>{const b=list.find(x=>x.uid===G.sel);if(!b)return'';const d=UNITS[b.type];
       return `<div class="selbar"><b>${d.n} ${'★'.repeat(b.star)}</b><span class="oc">${b.order?OIC(ORDERS[b.order])+' '+ORDERS[b.order].n:'nessun ordine'}</span>
-        <span class="acts"><button class="sell" data-card="${b.type}:${b.star}">Scheda</button>${shop?`<button class="sell" data-swap="${b.uid}">${b.bench?'↑ In campo':'↓ Panchina'}</button><button class="sell" data-sell="${b.uid}">Vendi (+1)</button>`:''}</span></div>`};
+        <span class="acts"><button class="sell" data-card="${b.type}:${b.star}">Scheda</button>${shop?`<button class="sell" data-swap="${b.uid}">${b.bench?'↑ In campo':'↓ Panchina'}</button><button class="sell" data-sell="${b.uid}">Vendi (+${b.star||1})</button>`:''}</span></div>`};
     $('board').innerHTML=field.map(ic).join('')+(field.length<MAXB?`<div class="slot slotc">${MAXB-field.length} posti liberi</div>`:'')+bar(field);
     $('bench').innerHTML=bench.map(ic).join('')+(bench.length<MAXBENCH?`<div class="slot slotc">${MAXBENCH-bench.length} posti liberi</div>`:'')+bar(bench);
   }else{
@@ -3357,8 +3383,9 @@ function renderAll0(){
 }
 function statsOf(type,star){
   const base=UNITS[type],d=star===3?Object.assign({},base,P3[type].m):base,sm=[1,1,1.8,3][star];
-  const spd=Math.round(d.spd*(star===3?1.15:star===2?1.08:1)),thief=d.tags.includes('Ladro')||!!d.traps||type==='cane';
-  return{hp:Math.round(d.hp*sm),atk:d.dmg?Math.round(d.dmg*sm):0,spd,rng:d.dmg?(d.rng||0):0,ranged:!!d.ranged,
+  const thf=roleOf(type)==='thief',TS=thiefStar(star);
+  const spd=Math.round(d.spd*(thf?TS.spd:star===3?1.15:star===2?1.08:1)),thief=d.tags.includes('Ladro')||!!d.traps||type==='cane';
+  return{hp:Math.round(d.hp*(thf?TS.hp:sm)),atk:d.dmg?Math.round(d.dmg*sm):0,spd,rng:d.dmg?(d.rng||0):0,ranged:!!d.ranged,
     carry:thief?Math.round(spd*((star===2&&d.carry2)||d.carry||1)):0};
 }
 const STATDEF=[['hp','❤️','Vita'],['atk','⚔️','Attacco'],['spd','💨','Velocità'],['rng','🎯','Gittata'],['carry','🥚',"Con l'uovo"]];
@@ -3461,7 +3488,7 @@ document.addEventListener('click',e=>{
     if(b.bench&&p.board.filter(x=>!x.bench).length>=MAXB){toast('Campo pieno (7): manda prima qualcuno in panchina.');return}
     if(b.bench){Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng))}
     b.bench=!b.bench;renderAll();return}
-  if(t.dataset.sell){sellUnit(p,+t.dataset.sell);if(G.sel===+t.dataset.sell)G.sel=null;toast('Venduta: +1 oro');renderAll();return}
+  if(t.dataset.sell){const sb=p.board.find(x=>x.uid===+t.dataset.sell);sellUnit(p,+t.dataset.sell);if(G.sel===+t.dataset.sell)G.sel=null;toast(`Venduta: +${sb?sb.star||1:1} oro`);renderAll();return}
   if(t.dataset.buy!==undefined){const bt=p.shop[+t.dataset.buy],r=buyUnit(p,+t.dataset.buy,G.rng);if(bt&&!['gold','full','soldout','none','evolved'].includes(r)){telBuy(bt);buzz(10);if(!$('cardModal').classList.contains('hidden'))closeCard()}
     toast({gold:'Oro insufficiente.',full:'Campo e panchina pieni. Vendi un\'unità prima.',bench:'Campo pieno: l\'unità va in panchina.',merged:'Tre copie unite: unità ★★!',merged3:'Tre ★★ unite: unità ★★★ con potere speciale!',soldout:'Esaurito: tutte le copie di questo personaggio sono già in gioco.',evolved:'Hai già fatto crescere la tua Capretta: non puoi comprarne altre.',ok:''}[r]||'');renderAll();return}
   if(t.dataset.ord!==undefined){
@@ -3519,7 +3546,7 @@ function renderUnitMenu(){const el=$('unitMenu');
     ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${ordGrouped(Object.keys(ORDERS).filter(k=>ordOK(b.type,k)),k=>{const x=ORDERS[k];return `<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`})}</div>
     <p class="umdesc${d.noOrders?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
-      <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}"><img class="rhic" style="width:22px;height:22px" src="icons/nav/panchina.webp" alt=""> In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +1</button></div>`;
+      <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}"><img class="rhic" style="width:22px;height:22px" src="icons/nav/panchina.webp" alt=""> In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +${b.star||1}</button></div>`;
   el.classList.remove('hidden');
   const r=cv.getBoundingClientRect(),k=sizeOf(b.type,b.star),sx=r.left+b.px*r.width/W,sy=r.top+b.py*r.height/H,w=el.offsetWidth,h=el.offsetHeight,off=(22*k)*r.width/W+10;
   if(LANDS.matches){// telefono in orizzontale: accanto all'unità, dal lato con più spazio, sempre dentro lo schermo
@@ -3582,7 +3609,7 @@ function setView(v,push){if(VIEWALL){document.body.dataset.view='all';return}if(
   if(v==='lib'){$('libPanel').appendChild(document.querySelector('.libbox'));renderLib()}else if(document.querySelector('#libPanel .libbox'))$('libModal').appendChild(document.querySelector('.libbox'))
   const h=VIEWS[v][0];if(push!==false&&('#'+h)!==(location.hash||'#'))try{history.pushState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}
   scrollTo(0,0);syncHome()}
-function syncHome(){$('navAdmin').classList.toggle('hidden',!ISADMIN);const r=$('resumeBtn');$('homeResume').classList.toggle('hidden',r.classList.contains('hidden'));$('homeResumeT').textContent=$('resumeTxt').textContent}
+function syncHome(){$('topAdmin').classList.toggle('hidden',!ISADMIN);const r=$('resumeBtn');$('homeResume').classList.toggle('hidden',r.classList.contains('hidden'));$('homeResumeT').textContent=$('resumeTxt').textContent}
 const viewOfHash=()=>{const h=(location.hash||'').slice(1);return Object.keys(VIEWS).find(k=>VIEWS[k][0]===h&&h)||'home'};
 addEventListener('popstate',()=>{if(!G)setView(viewOfHash(),false)});
 setTimeout(()=>{if(!G)setView(viewOfHash(),false)},0);
@@ -3668,24 +3695,24 @@ function renderMeta(){const body=$('metaBody');if(!body)return;
   // tipo di partita: online classificata, online amichevole, contro i bot (conta solo la squadra del giocatore)
   const pve=x=>x.mode==='bot'||x.online===false;
   const L=(META||[]).filter(x=>METAKIND==='all'||(METAKIND==='ranked'?x.ranked:METAKIND==='pve'?pve(x):!x.ranked&&!pve(x))).filter(x=>METAMODE==='all'||(METAMODE==='classic'?x.mode!=='rumble'&&x.mode!=='duo'&&x.variant!=='fog':METAMODE==='fog'?x.variant==='fog':x.mode===METAMODE));
-  const S={};const g=k=>S[k]||(S[k]={of:0,bo:0,fi:0,dw:0,dl:0,oc:0,ot:{},s2:0,s3:0,al:0,cap:0,ba:0,pk:0});let NB=0;const PW={},PL={};
+  const S={};const g=k=>S[k]||(S[k]={of:0,bo:0,fi:0,dw:0,dl:0,oc:0,ot:{},s2:0,s3:0,al:0,cap:0,ba:0,pk:0,fm:0,m2:0,m3:0});let NB=0;const PW={},PL={};
   for(const x of L){for(const k in x.of)g(k).of+=+x.of[k]||0;for(const k in x.bo||{})g(k).bo+=+x.bo[k]||0;for(const k in x.fi||{})g(k).fi+=+x.fi[k]||0;
     for(const k in x.dw||{})g(k).dw+=+x.dw[k]||0;for(const k in x.dl||{})g(k).dl+=+x.dl[k]||0;for(const k in x.oc||{})g(k).oc+=+x.oc[k]||0;
     for(const k in x.ot||{}){const [t,o]=k.split('|');if(ORDERS[o])g(t).ot[o]=(g(t).ot[o]||0)+(+x.ot[k]||0)}
-    for(const f of ['s2','s3','al','cap','ba','pk'])for(const k in x[f]||{})g(k)[f]+=+x[f][k]||0;
+    for(const f of ['s2','s3','al','cap','ba','pk','fm','m2','m3'])for(const k in x[f]||{})g(k)[f]+=+x[f][k]||0;
     if(Object.keys(x.ba||{}).length||Object.keys(x.pk||{}).length)NB++;
     for(const k in x.pw||{})PW[k]=(PW[k]||0)+(+x.pw[k]||0);for(const k in x.pl||{})PL[k]=(PL[k]||0)+(+x.pl[k]||0)}
-  const rows=Object.entries(S).filter(([k,v])=>UNITS[k]&&!UNITS[k].hidden&&(v.of>0||v.ba>0)).map(([k,v])=>({k,...v,pick:v.of?v.bo/v.of:0,ban:NB?v.ba/NB:null,pkr:NB?v.pk/NB:null,star:v.fi?v.s2/v.fi:null,surv:v.fi?v.al/v.fi:null,capr:v.fi?v.cap/v.fi:null,wr:v.dw+v.dl?v.dw/(v.dw+v.dl):null,ord:v.fi?v.oc/v.fi:null,
+  const rows=Object.entries(S).filter(([k,v])=>UNITS[k]&&!UNITS[k].hidden&&(v.of>0||v.ba>0)).map(([k,v])=>({k,...v,pick:v.of?v.bo/v.of:0,ban:NB?v.ba/NB:null,pkr:NB?v.pk/NB:null,star:v.fm?v.m2/v.fm:null,surv:v.fi?v.al/v.fi:null,capr:v.fi?v.cap/v.fi:null,wr:v.dw+v.dl?v.dw/(v.dw+v.dl):null,ord:v.fi?v.oc/v.fi:null,
     fav:Object.entries(v.ot).sort((a,b)=>b[1]-a[1])[0],n:v.dw+v.dl}));
   // ordinamento: si clicca l'intestazione (dal più grande al più piccolo, di nuovo per invertire); i valori mancanti vanno in fondo
-  const sv=r=>METASORT==='name'?UNITS[r.k].n:METASORT==='wr'?(r.n>=5?r.wr:null):['ord','star','surv','capr'].includes(METASORT)?(r.fi>=5?r[METASORT]:null):r[METASORT];
+  const sv=r=>METASORT==='name'?UNITS[r.k].n:METASORT==='wr'?(r.n>=5?r.wr:null):['ord','surv','capr'].includes(METASORT)?(r.fi>=5?r[METASORT]:null):METASORT==='star'?(r.fm>=5?r.star:null):r[METASORT];
   rows.sort((a,b)=>{const x=sv(a),y=sv(b);if(x==null&&y==null)return b.pick-a.pick;if(x==null)return 1;if(y==null)return -1;return METASORT==='name'?METADIR*-1*String(x).localeCompare(String(y)):METADIR*(x-y)||b.pick-a.pick});
   for(const th of document.querySelectorAll('[data-ms]')){th.classList.toggle('on',th.dataset.ms===METASORT);th.dataset.dir=th.dataset.ms===METASORT?(METADIR<0?'▼':'▲'):''}
   $('metaNote').textContent=L.length<5?`Servono più partite per una statistica affidabile: per ora ${L.length}. Le statistiche si riempiono man mano che si gioca.`:
     `Ultime ${L.length} partite (tutte le modalità tranne il tutorial; contro i bot contano solo le scelte del giocatore): quanto viene preso ogni personaggio quando compare nel market, quanto vince quando scende in campo e quanto spesso riceve un ordine.`;
   const pc=v=>v==null?'<span class="na">—</span>':`${Math.round(v*100)}%<span class="bar" style="width:${Math.round(v*60)}px"></span>`;
   const show=METAALL?rows:rows.slice(0,12);
-  body.innerHTML=show.length?show.map(r=>`<tr class="mr r-${roleOf(r.k)}"><td>${IC(UNITS[r.k])}${UNITS[r.k].n}</td><td>${pc(Math.min(1,r.pick))} <small class="na">${r.bo}/${r.of}</small></td><td>${r.dw+r.dl>=5?pc(r.wr):'<span class="na">—</span>'}</td><td>${r.n||'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(Math.min(1,r.ord)):'<span class="na">—</span>'}</td><td>${NB>=3?pc(r.ban):'<span class="na">—</span>'}</td><td>${NB>=3?pc(r.pkr):'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(r.star)+(r.s3?` <small class="na">★★★ ${r.s3}</small>`:''):'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(r.surv):'<span class="na">—</span>'}</td><td>${r.fi>=5&&r.capr!=null?pc(Math.min(1,r.capr)):'<span class="na">—</span>'}</td><td>${r.fav?OIC(ORDERS[r.fav[0]])+' '+ORDERS[r.fav[0]].n:'<span class="na">—</span>'}</td></tr>`).join('')
+  body.innerHTML=show.length?show.map(r=>`<tr class="mr r-${roleOf(r.k)}"><td>${IC(UNITS[r.k])}${UNITS[r.k].n}</td><td>${pc(Math.min(1,r.pick))} <small class="na">${r.bo}/${r.of}</small></td><td>${r.dw+r.dl>=5?pc(r.wr):'<span class="na">—</span>'}</td><td>${r.n||'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(Math.min(1,r.ord)):'<span class="na">—</span>'}</td><td>${NB>=3?pc(r.ban):'<span class="na">—</span>'}</td><td>${NB>=3?pc(r.pkr):'<span class="na">—</span>'}</td><td>${r.fm>=5?pc(r.star)+` <small class="na">${r.m2}/${r.fm}</small>`+(r.m3?` <small class="na">★★★ ${r.m3}</small>`:''):'<span class="na">—</span>'}</td><td>${r.fi>=5?pc(r.surv):'<span class="na">—</span>'}</td><td>${r.fi>=5&&r.capr!=null?pc(Math.min(1,r.capr)):'<span class="na">—</span>'}</td><td>${r.fav?OIC(ORDERS[r.fav[0]])+' '+ORDERS[r.fav[0]].n:'<span class="na">—</span>'}</td></tr>`).join('')
     :'<tr><td colspan="11" class="na">Ancora nessuna partita registrata.</td></tr>';
   $('metaMore').classList.toggle('hidden',METAALL||rows.length<=12);
   // coppie vincenti: le coppie di personaggi in campo insieme con più round vinti (almeno 5 round decisi)
@@ -3710,7 +3737,9 @@ let GCHAT=[],GUNREAD=0,RUNREAD=0,CDT='glob',GLAST=0,DOCKOPEN=(()=>{try{const v=l
 const chatTime=at=>{if(!at)return'';const d=new Date(+at),n=new Date(),hm=d.toLocaleTimeString(LANG,{hour:'2-digit',minute:'2-digit'});
   const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime(),diff=Math.round((day(n)-day(d))/864e5);
   return diff<=0?hm:diff===1?tr('ieri')+' '+hm:d.toLocaleDateString(LANG,{day:'numeric',month:'short'})+' '+hm};
-const chatHtml=(ms,me)=>ms.filter(m=>!isBlocked(m.uid||m.by)).map(m=>`<div class="m${(m.uid||m.by)===me?' me':''}" data-notr><b class="pname" data-pid="${esc(m.uid||m.by||'')}" data-pnick="${esc(m.nick)}">${esc(censor(m.nick))}</b>${esc(censor(m.text))}<small class="mtime">${esc(chatTime(m.at))}</small></div>`).join('');
+// accanto al nome la piccola icona del profilo di chi scrive (salvata nel messaggio)
+const myAv=()=>String((typeof RAW!=='undefined'&&RAW&&RAW.avatar)||'av:pulcino').slice(0,40);
+const chatHtml=(ms,me)=>ms.filter(m=>!isBlocked(m.uid||m.by)).map(m=>`<div class="m${(m.uid||m.by)===me?' me':''}" data-notr><img class="mav" src="${avSrc(m.av)}" alt="" data-pid="${esc(m.uid||m.by||'')}" data-pnick="${esc(m.nick)}"><b class="pname" data-pid="${esc(m.uid||m.by||'')}" data-pnick="${esc(m.nick)}">${esc(censor(m.nick))}</b>${esc(censor(m.text))}<small class="mtime">${esc(chatTime(m.at))}</small></div>`).join('');
 function fillLog(id,html,force){const el=$(id);if(!el)return;const bottom=el.scrollTop+el.clientHeight>=el.scrollHeight-20;el.innerHTML=html;if(bottom||force)el.scrollTop=el.scrollHeight}
 function globSeen(){if(document.hidden)return false;if(!G)return DOCKOPEN&&CDT==='glob';if(document.body.classList.contains('stabs'))return STAB==='glob';const p=$('gchatPanel');return p.offsetParent!==null&&(!LANDS.matches||p.classList.contains('open'))}
 // chat globale: in tempo reale, più una rilettura ogni 15 s nel caso l'aggiornamento automatico si perda
@@ -3735,7 +3764,7 @@ function startGlobal(db){if(startGlobal.on)return;startGlobal.on=1;setTimeout(()
 async function sendGlobal(inp){const t=$(inp).value.trim().slice(0,200);if(!t)return;
   if(!DB||!UID||!PROFILE){toast('Per scrivere in chat serve un profilo: scegli un nickname.');return}
   if(Date.now()-(sendGlobal.t||0)<2000){toast('Aspetta un attimo prima del prossimo messaggio.');return}sendGlobal.t=Date.now();$(inp).value='';
-  try{await DB.doc(`globalchat/${Date.now()}_${UID}`).set({uid:UID,nick:PROFILE.nick,text:t,at:Date.now()});if(startGlobal.refresh)startGlobal.refresh()}catch(e){toast('Messaggio non inviato.')}}
+  try{await DB.doc(`globalchat/${Date.now()}_${UID}`).set({uid:UID,nick:PROFILE.nick,text:t,at:Date.now(),av:myAv()});if(startGlobal.refresh)startGlobal.refresh()}catch(e){toast('Messaggio non inviato.')}}
 function showUnreadAll(){if(globSeen())GUNREAD=0;if(!G&&DOCKOPEN&&CDT==='room')RUNREAD=0;
   const g=GUNREAD?String(GUNREAD):'';$('stGlobN').textContent=g;$('cdN').textContent=(GUNREAD+RUNREAD)?String(GUNREAD+RUNREAD):'';$('cdRN').textContent=RUNREAD?String(RUNREAD):'';try{showUnread()}catch(e){}}
 // chat dell'ultima partita: resta nella finestrella dopo la partita (si può ancora rispondere), si chiude con la ✕ o da sola dopo 30 minuti
@@ -3754,7 +3783,7 @@ function renderDock(){if(PREV&&Date.now()>PREV.until)closePrev();
   $('cdGLog').classList.toggle('hidden',CDT!=='glob');$('cdRLog').classList.toggle('hidden',CDT!=='room');showUnreadAll()}
 $('cdHead').onclick=()=>{DOCKOPEN=!DOCKOPEN;if(DOCKOPEN&&startGlobal.refresh)startGlobal.refresh();try{localStorage.setItem('ff-dock',DOCKOPEN?'1':'0')}catch(e){}renderDock();const el=$(CDT==='glob'?'cdGLog':'cdRLog');el.scrollTop=el.scrollHeight};
 document.addEventListener('click',e=>{if(e.target.closest('[data-cdclose]')){e.stopPropagation();closePrev();CDT='glob';renderDock();return}const b=e.target.closest('[data-cd]');if(!b)return;CDT=b.dataset.cd;if(CDT==='glob'&&startGlobal.refresh)startGlobal.refresh();renderDock();const el=$(CDT==='glob'?'cdGLog':'cdRLog');el.scrollTop=el.scrollHeight});
-$('cdSend').onclick=async()=>{if(CDT==='room'){if(LOBBY&&LOBBY.chatUn){$('lobbyChatIn').value=$('cdIn').value;$('cdIn').value='';sendLobbyChat()}else if(PREV&&PROFILE){const t=$('cdIn').value.trim().slice(0,200);if(!t)return;$('cdIn').value='';try{await DB.doc(`rooms/${PREV.code}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now()})}catch(e){toast('Messaggio non inviato.')}}}else sendGlobal('cdIn')};
+$('cdSend').onclick=async()=>{if(CDT==='room'){if(LOBBY&&LOBBY.chatUn){$('lobbyChatIn').value=$('cdIn').value;$('cdIn').value='';sendLobbyChat()}else if(PREV&&PROFILE){const t=$('cdIn').value.trim().slice(0,200);if(!t)return;$('cdIn').value='';try{await DB.doc(`rooms/${PREV.code}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now(),av:myAv()})}catch(e){toast('Messaggio non inviato.')}}}else sendGlobal('cdIn')};
 $('cdIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('cdSend').click()});
 $('gSend').onclick=()=>sendGlobal('gIn');$('gIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendGlobal('gIn')});
 setInterval(renderDock,1000);
@@ -4040,7 +4069,7 @@ $('linkBtn').onclick=()=>{const u=new URL(location.href);u.search='';u.hash='';u
   try{navigator.clipboard.writeText(u.toString()).then(()=>lobbyMsg('Link copiato: chi lo apre entra direttamente nella stanza.'),()=>lobbyMsg('Copia non riuscita: '+u))}catch(e){lobbyMsg(u.toString())}};
 // partita rapida: si entra in coda; in classificata si cerca un Elo simile, con una tolleranza che cresce con l'attesa
 // Fase di ban (classificate): a turno, 20 s a testa; 2 personaggi a testa nell'1 contro 1, 1 per giocatore nella Rumble.
-const BAN_MS=20000;
+const BAN_MS=35000;
 // 1 contro 1: 2 ban a testa, poi 1 scelta a testa (il personaggio scelto entra di sicuro nella pool). Rumble: 1 ban a testa.
 function banStart(d){const rum=d.type==='rumble',sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   // chi inizia a bannare è casuale
@@ -4115,7 +4144,7 @@ function lobbyChat(code){if(PREV)closePrev();
   if(LOBBY)LOBBY.chatUn=un;
 }
 async function sendLobbyChat(){const t=$('lobbyChatIn').value.trim().slice(0,200);if(!t||!LOBBY||!PROFILE)return;$('lobbyChatIn').value='';
-  try{await DB.doc(`rooms/${LOBBY.code}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now()})}catch(e){lobbyMsg('Messaggio non inviato.')}}
+  try{await DB.doc(`rooms/${LOBBY.code}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now(),av:myAv()})}catch(e){lobbyMsg('Messaggio non inviato.')}}
 $('lobbyChatSend').onclick=sendLobbyChat;$('lobbyChatIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendLobbyChat()});
 $('lobbyInvBtn').onclick=async()=>{const nick=$('lobbyInvIn').value.trim();if(!nick)return;const p=await findPlayer(nick);if(!p){lobbyMsg(`Nessun giocatore con il nickname ${nick}.`);return}if(p.id===UID){lobbyMsg('Quello sei tu!');return}await sendInvite(p.id,p.nick);$('lobbyInvIn').value=''};
 function closeLobbyUI(){const L=LOBBY;if(L){if(L.chatUn)L.chatUn();if(L.banT)clearInterval(L.banT)}LOBBY=null;$('roomBox').classList.add('hidden');$('banBox').classList.add('hidden');document.querySelector('#roomBox .mbox').classList.remove('drafting');BANF={r:'all',q:''};renderSocial()}
@@ -4232,7 +4261,7 @@ function startChat(code){if(PREV&&PREV.code!==code)closePrev();
   G.unsub.push(()=>{un();$('chatPanel').classList.add('hidden')});
 }
 async function sendChat(){const t=$('chatIn').value.trim().slice(0,200);if(!t||!G||!G.room||!PROFILE)return;$('chatIn').value='';
-  try{await DB.doc(`rooms/${G.room}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now()})}catch(e){toast('Messaggio non inviato.')}}
+  try{await DB.doc(`rooms/${G.room}/chat/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,text:t,at:Date.now(),av:myAv()})}catch(e){toast('Messaggio non inviato.')}}
 $('chatSend').onclick=sendChat;
 $('chatIn').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
 $('quickRanked').onclick=()=>quickMatch(true);
@@ -4243,7 +4272,7 @@ async function createRoom(ranked){
   let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,off:DISABLED,variant:variant(),win:variant()==='fog'?7:winTarget(),
+    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,off:DISABLED,maxR:ranked?null:rlimPick(),variant:variant(),win:variant()==='fog'?7:winTarget(),
       seed:Math.floor(Math.random()*2e9),status:'waiting',forfeit:null,created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');
@@ -4319,7 +4348,7 @@ addEventListener('pointerdown',()=>{if(!tryLandscape.t||Date.now()-tryLandscape.
 async function spectate(code){
   if(!DB||G)return;let d=null;try{d=(await DB.doc('rooms/'+code).get()).data()}catch(e){}
   if(!d||d.type||!d.guest||d.status!=='playing'||d.forfeit){toast('Questa partita non si può guardare: è finita o non è ancora iniziata.');return}
-  newMatch({mode:'pvp',off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
+  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
   G.tel=null;
   document.body.classList.add('spectating');startChat(code);
   G.unsub.push(DB.collection(`rooms/${code}/turns`).onSnapshot(sn=>{if(!G||!G.spec)return;for(const x of sn.docs)G.specT[x.id]=x.data();specCheck()},()=>{}));
@@ -4337,7 +4366,7 @@ function specLeave(){if(G&&G.unsub){G.unsub.forEach(f=>f());G.unsub=[]}document.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(b){b.disabled=true;spectate(b.dataset.spec)}});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
-  newMatch({mode:'pvp',off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
+  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppUid:me?d.host:d.guest,oppElo:+(me?d.hostElo:d.guestElo)||1000});
   G.oppId=me?d.host:d.guest;  startChat(code);rememberOpponents([{id:me?d.host:d.guest,nick:opp}]);
   toast(`Partita ${d.ranked?'classificata':'amichevole'} contro ${opp}, a ${[1,2,3,5,7].includes(+d.win)?+d.win:3} prese. Il tuo market è privato: l'avversario vede la tua squadra solo in battaglia.`);
 }
@@ -4634,7 +4663,7 @@ function duoTry(){
   duoBattle();
 }
 function startDuoOnline(code,d,meIdx){
-  newMatch({mode:'duo',online:true,lvl:+d.lvl||3,room:code,seed:+d.seed||1,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
+  newMatch({mode:'duo',online:true,maxR:d.maxR,lvl:+d.lvl||3,room:code,seed:+d.seed||1,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
   const un=DB.collection(`rooms/${code}/dd`).onSnapshot(s=>{if(!G||!G.duo)return;G.duo.docs=s.docs.map(x=>x.data());
     for(const x of G.duo.docs) if(x.round===G.round&&!x.afk) setDeadline(x.at);
     duoTry()},()=>{});
@@ -4645,13 +4674,13 @@ async function createDuo(){
   if(!PROFILE||!DB) return;lobbyMsg('Creo la stanza…');let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({type:'duo',host:UID,players:[{uid:UID,nick:PROFILE.nick,elo:eloOf('classic')}],status:'waiting',win:winTarget(),lvl:LVL,seed:Math.floor(Math.random()*2e9),created:Date.now()});
+    await DB.doc('rooms/'+code).set({type:'duo',host:UID,players:[{uid:UID,nick:PROFILE.nick,elo:eloOf('classic')}],status:'waiting',win:winTarget(),maxR:rlimPick(),lvl:LVL,seed:Math.floor(Math.random()*2e9),created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');watchRumbleRoom(code,true);
 }
 function startDuoBot(){
   const me=PROFILE?PROFILE.nick:'Tu',b=BOTN;
-  newMatch({mode:'duo',win:winTarget(),lvl:LVL,players:[{name:me},{name:b[0],bot:true},{name:b[1],bot:true},{name:b[2],bot:true}],meIdx:0});
+  newMatch({mode:'duo',win:winTarget(),maxR:rlimPick(),lvl:LVL,players:[{name:me},{name:b[0],bot:true},{name:b[1],bot:true},{name:b[2],bot:true}],meIdx:0});
 }
 // --- online ---
 function cleanFull(list,uidBase){
@@ -4754,7 +4783,7 @@ try{if(localStorage.getItem('ff-wide')==='1')setWide(true)}catch(e){}
 
 // ---------- tutorial ----------
 const TUT=[
- {i:'🥚',t:"L'obiettivo",p:"Ognuno ha un uovo d'oro nel suo nido. Porta l'uovo avversario nel tuo nido: vince chi arriva per primo al numero di prese scelto. Se entrambi consegnate a meno di 7 secondi di distanza, il round è pari."},
+ {i:'🥚',t:"L'obiettivo",p:"Ognuno ha un uovo d'oro nel suo nido. Porta l'uovo avversario nel tuo nido: vince chi arriva per primo al numero di prese scelto. Se entrambi consegnate a meno di 4 secondi di distanza, il round è pari."},
  {i:'🛒',t:'Il market',p:"A ogni round ricevi oro. I Ladri rubano l'uovo, i Guardiani lo difendono, Tiratori e Killer cacciano. 3 copie uguali diventano ★★, tre ★★ diventano ★★★ con un potere speciale."},
  {i:'✋',t:'Posizionamento',p:"Trascina le unità nella tua metà campo. Le esche, Mais e Spaventapasseri, puoi metterle anche nella metà avversaria. Le unità in più restano in panchina."},
  {i:'🎯',t:'Gli ordini',p:"Tocca una tua unità e poi un ordine nel market: cambi come si comporta. Per esempio Guardia, Aggiramento o Mirino sui ladri."},
@@ -4877,7 +4906,7 @@ function renderRoster(){if(!G)return;const p=ME(),shop=G.phase==='shop',field=p.
   else if(f&&bb)h=`<button class="btn primary" data-ract="swap">⇄ Scambia ${UNITS[f.type].n} con ${UNITS[bb.type].n}</button>`;
   else if(sel.length===1){const b=sel[0],d=UNITS[b.type],room=b.bench?field.length<MAXB:bench.length<MAXBENCH;
     h=`<b class="rname">${d.n} ${'★'.repeat(b.star)}</b><button class="btn primary" data-ract="move" ${room?'':'disabled'}>${b.bench?'↑ In campo':'↓ In panchina'}</button>
-      <button class="btn sell" data-ract="sell">Vendi +1</button><button class="btn" data-card="${b.type}:${b.star}">Scheda</button>`}
+      <button class="btn sell" data-ract="sell">Vendi +${b.star||1}</button><button class="btn" data-card="${b.type}:${b.star}">Scheda</button>`}
   else h=`<span class="rhint">Tocca un'unità per spostarla o venderla. Toccane una in campo e una in panchina per scambiarle.</span>`;
   $('rBar').innerHTML=h}
 document.addEventListener('click',e=>{
@@ -4891,7 +4920,7 @@ document.addEventListener('click',e=>{
   if(act==='swap'){const f=sel.find(b=>!b.bench),bb=sel.find(b=>b.bench);if(!f||!bb)return;bb.px=f.px;bb.py=f.py;bb.bench=false;f.bench=true;toast(`${UNITS[bb.type].n} entra in campo al posto di ${UNITS[f.type].n}.`)}
   if(act==='move'){const b=sel[0];if(!b)return;if(b.bench){if(p.board.filter(x=>!x.bench).length>=MAXB)return;Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng))}
     else if(p.board.filter(x=>x.bench).length>=MAXBENCH)return;b.bench=!b.bench}
-  if(act==='sell'){const b=sel[0];if(!b)return;sellUnit(p,b.uid);if(G.sel===b.uid)G.sel=null;toast('Venduta: +1 oro')}
+  if(act==='sell'){const b=sel[0];if(!b)return;sellUnit(p,b.uid);if(G.sel===b.uid)G.sel=null;toast(`Venduta: +${b.star||1} oro`)}
   RSEL=[];renderAll();renderRoster()});
 
 // linguette rapide (telefono): portano alla sezione e si illumina quella che stai guardando
@@ -4967,7 +4996,7 @@ function renderPlay(){
   for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('on',b.dataset.pm===PM);
   $('modeSel').value=PM==='fog'?'fog':'classic';$('modeSel').onchange();
   const R=PM==='rumble',D=PM==='duo',show=(id,on)=>$(id).classList.toggle('hidden',!on),online=PT!=='bot';
-  show('rumbleHint',R);show('duoHint',D);show('winRow',PM==='classic'||D);show('banRow',PT!=='ranked'&&!R&&!D&&LVL===3);show('rankNote',PT==='ranked'&&!D);
+  show('rumbleHint',R);show('duoHint',D);show('rlimRow',PT!=='ranked'&&!R);show('rlimHint',!R);$('rlimHint').textContent=PT==='ranked'?`Limite di ${variant()==='fog'?30:20} round: alla fine vince chi è in vantaggio; a punteggio pari è pareggio.`:"Alla fine dell'ultimo round vince chi è in vantaggio; a punteggio pari è pareggio. Con 5 o più prese il limite è almeno 30.";show('winRow',PM==='classic'||D);show('banRow',PT!=='ranked'&&!R&&!D&&LVL===3);show('rankNote',PT==='ranked'&&!D);
   show('duoBot',PT==='bot'&&D);show('duoOnline',PT!=='bot'&&D);
   show('loginNote',online&&!(PROFILE&&ONLINE==='ok'));
   const lv=PT==='bot'||(PT==='friendly'&&!R);show('lvlRow',lv);show('lvlHint',lv);for(const b of document.querySelectorAll('[data-lv]'))b.classList.toggle('on',+b.dataset.lv===LVL);
@@ -4981,7 +5010,7 @@ function renderPlay(){
   if(!full)show('quickFriendly',false);
   if(PT==='ranked'&&!progRanked(rkm))for(const id of ['quickRanked','roomRanked','rumbleOnline'])show(id,false);
   show('lvlRow',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));show('lvlHint',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));
-  if(!tut){show('winRow',false);show('banRow',false)}
+  if(!tut){show('winRow',false);show('banRow',false);show('rlimRow',false);show('rlimHint',false)}
 }
 function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove('hidden');if(!VIEWALL&&document.body.dataset.view!=='play'&&!G)setView('play');renderPlay()}
 window.openPlay=openPlay;
@@ -5001,7 +5030,7 @@ $('playClose').onclick=()=>$('playModal').classList.add('hidden');
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lv]');if(v){LVL=+v.dataset.lv;try{localStorage.setItem('ff-lvl',LVL)}catch(x){}renderPlay();return}const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
 // la finestra lascia il posto alla lobby o alla partita
 
-$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),lvl:LVL});
+$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),maxR:rlimPick(),lvl:LVL});
 // carta a comparsa sui personaggi della fase di ban (mouse sopra)
 const banTip=document.createElement('div');banTip.id='banTipBox';banTip.className='hidden';document.body.appendChild(banTip);
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-tipcard]');
@@ -5038,7 +5067,7 @@ function botBanChoice(){const d=BB.d;if(d.bans.length>=BB.nBan){const c=pickable
 function botBanDo(k){
   if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan,by=BB.order[d.bans.length];d.bans.push(pick?{by,k,pick:true}:{by,k});BB.at=Date.now();
   if(d.bans.length>=BB.order.length){const b=BB;clearInterval(b.t);BB=null;$('botBanModal').classList.add('hidden');
-    newMatch({mode:'bot',variant:d.variant,win:b.win,poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d),lvl:d.lvl});return}
+    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d),lvl:d.lvl});return}
   renderBotBan();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB)openBanCard('bot',b.dataset.bban)});
@@ -5052,6 +5081,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bconf]');i
 $('botBanClose').onclick=()=>{if(BB)clearInterval(BB.t);BB=null;$('botBanModal').classList.add('hidden')};
 $('modeSel').onchange=()=>{const f=variant()==='fog';$('winSel').disabled=f;if(f)$('winSel').value='7';$('modeHint').classList.toggle('hidden',!f)};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rt]');if(!t)return;RANKTAB=t.dataset.rt;document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));renderLobby()});
+function rlimPick(){const v=rlimOf($('rlimSel').value);return v==null?20:v}
 function winTarget(){const v=+$('winSel').value;return [1,2,3,5,7].includes(v)?v:3}
 $('roomFriendly').onclick=()=>createRoom(false);
 $('roomRanked').onclick=()=>createRoom(true);

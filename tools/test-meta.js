@@ -17,7 +17,7 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));
   await p.goto(url+'?u=meta');await p.waitForSelector('#nickIn',{state:'visible'});await p.fill('#nickIn','MetaM');await p.click('#regBtn');await p.waitForSelector('#meBox:not(.hidden)');
   console.log('Meta dei giocatori');
-  await p.evaluate(()=>openPlay('bot','classic'));await p.selectOption('#winSel','1');await p.click('#botBtn');await p.waitForSelector('#game:not(.hidden)');
+  await p.evaluate(()=>openPlay('bot','classic'));await p.selectOption('#winSel','2');await p.click('#botBtn');await p.waitForSelector('#game:not(.hidden)');
   for(let r=0;r<20;r++){
     {// compra la carta più economica, così resta oro per l'ordine
      const i=await p.evaluate(()=>{let best=-1,bc=99;for(const el of document.querySelectorAll('#shop [data-shopcard]:not(.off)')){if(/Asino/.test(el.getAttribute('aria-label')))continue;
@@ -30,7 +30,10 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
     await p.click('#readyBtn');await p.waitForFunction(()=>window.__g().phase==='battle',null,{timeout:20000});
     if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
     await p.waitForFunction(()=>['result','over'].includes(window.__g().phase),null,{timeout:120000});
-    if(await p.evaluate(()=>window.__g().phase)==='over')break;await p.click('#bBtn')}
+    if(await p.evaluate(()=>window.__g().phase)==='over')break;
+    if(r===0){const t=await p.evaluate(()=>{const e=document.getElementById('bScore');return e.classList.contains('hidden')?'':e.innerText});ok(/\d\s*–\s*\d/.test(t)&&/Bot/.test(t),'fine round: punteggio grande con i nomi ('+t.replace(/\s+/g,' ')+')');
+      ok(/Round 1\/20/.test(await p.textContent('#roundPill')),'limite di round dichiarato (Round 1/20)')}
+    await p.click('#bBtn')}
   ok(await p.evaluate(()=>window.__g().phase)==='over','partita finita');
   await p.waitForTimeout(300);
   const docs=await p.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('mockdb:telemetry/')).map(k=>JSON.parse(localStorage.getItem(k))));
