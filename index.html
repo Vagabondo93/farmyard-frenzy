@@ -2164,7 +2164,8 @@ function openEvo(uid){const p=ME(),b=p&&p.board.find(x=>x.uid===uid);if(!b)retur
   $('evoModal').classList.remove('hidden')}
 let EVO=null;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-evo]');if(!t||EVO==null)return;const p=ME(),b=p&&p.board.find(x=>x.uid===EVO);
-  if(b){b.type=t.dataset.evo;delete b.evoPending;toast(`La Capretta è diventata ${UNITS[b.type].n}!`)}EVO=null;$('evoModal').classList.add('hidden');renderAll()});
+  if(b){b.type=t.dataset.evo;delete b.evoPending;if(!G.tutorial&&!G.spec){G.myBuys=G.myBuys||{};G.myBuys[b.type]=(G.myBuys[b.type]||0)+1}// per l'avatar: quante volte la Capretta è cresciuta in Becco o Capra da latte
+    toast(`La Capretta è diventata ${UNITS[b.type].n}!`)}EVO=null;$('evoModal').classList.add('hidden');renderAll()});
 function buyUnit(p,i,rng){
   const type=p.shop[i]; if(!type) return 'none';
   if(type==='capretta'&&p.board.some(b=>UNITS[b.type]&&UNITS[b.type].evo)) return 'evolved';
@@ -3948,6 +3949,7 @@ async function rememberOpponents(list){
   try{await DB.doc('players/'+UID).update({recent:rec})}catch(e){}
 }
 // ---------- profili dei giocatori: avatar, privacy, statistiche, ultime partite, amicizia, blocco e segnalazione ----------
+const AVEVO={becco:5,capralatte:5};
 const AVBASE=['ragazzo','ragazza','nonno','nonna','maialino','gallo','pecora','gatto','pulcino','mucca'],AVBUY=15;
 // personaggi che hanno già il ritratto da profilo (cerchio dorato, come gli avatar di base); gli altri usano l'icona del gioco
 const PGAV=new Set(['assassino','benefattore','cacciatore','cane','carpentiera','castoro','coltivatore','corvo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','oca','procione','puzzola','spaventa','spazzino','tacchino','talpa','tartaruga','topi','toro','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
@@ -3993,9 +3995,10 @@ function renderProfile(){const id=PFID,d=id===UID&&RAW?RAW:PFDATA;if(!d)return;c
     <h4>Ultime partite</h4><ol class="pfhs">${hist||'<li class="empty">Ancora nessuna partita.</li>'}</ol>`}
 function renderAvPicker(d){const buy=d.buy||{},cur=d.avatar||'av:pulcino';
   const base=AVBASE.map(k=>`<button class="avb${cur==='av:'+k?' on':''}" data-av="av:${k}" aria-label="${k}"><img src="icons/avatar/${k}.webp" alt=""></button>`).join('');
-  const pg=Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&UNITS[k].img).map(k=>{const n=buy[k]||0,ok=n>=AVBUY;
-    return `<button class="avb pg${ok?'':' lock'}${cur==='pg:'+k?' on':''}" ${ok?`data-av="pg:${k}"`:'disabled'} title="${UNITS[k].n}${ok?'':` · si sblocca comprandolo ${AVBUY} volte (${n}/${AVBUY})`}"><img src="${pgAv(k)}" alt="">${ok?'':`<small>${n}/${AVBUY}</small>`}</button>`}).join('');
-  $('pfAvs').innerHTML=base+`<p class="avsep">Personaggi: si sbloccano comprandone uno ${AVBUY} volte</p>`+pg;
+  // Becco e Capra da latte non si comprano: si sbloccano facendo crescere la Capretta a ★★★ e scegliendo quella forma
+  const pg=Object.keys(UNITS).filter(k=>(!UNITS[k].hidden||AVEVO[k])&&UNITS[k].img).map(k=>{const n=buy[k]||0,need=AVEVO[k]||AVBUY,ok=n>=need;
+    return `<button class="avb pg${ok?'':' lock'}${cur==='pg:'+k?' on':''}" ${ok?`data-av="pg:${k}"`:'disabled'} title="${UNITS[k].n}${ok?'':AVEVO[k]?` · si sblocca facendo crescere la Capretta in ${UNITS[k].n} ${need} volte (${n}/${need})`:` · si sblocca comprandolo ${need} volte (${n}/${need})`}"><img src="${pgAv(k)}" alt="">${ok?'':`<small>${n}/${need}</small>`}</button>`}).join('');
+  $('pfAvs').innerHTML=base+`<p class="avsep">Personaggi: si sbloccano comprandone uno ${AVBUY} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma ${AVEVO.becco} volte)</p>`+pg;
   for(const b of document.querySelectorAll('[data-priv]'))b.classList.toggle('on',b.dataset.priv===(d.privacy||'public'))}
 async function setMine(up){if(!DB||!UID||!PROFILE)return;try{await DB.doc('players/'+UID).update(up);Object.assign(RAW,up);renderProfile();renderTop&&renderLobby()}catch(e){$('pfMsg').textContent='Modifica non salvata, riprova.'}}
 document.addEventListener('click',async e=>{

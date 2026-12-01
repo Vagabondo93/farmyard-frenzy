@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Personaggi: si sbloccano comprandone uno {0} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma {1} volte)": "Personnages : on en débloque un en l'achetant {0} fois (Bouc et Chèvre laitière : en faisant grandir le Chevreau dans cette forme {1} fois)",
 "Partite in cui è arrivato a ★★ o più, su quelle in cui è sceso in campo (★★★: in quante partite è arrivato a tre stelle)": "Parties où il a atteint ★★ ou plus, sur celles où il est entré sur le terrain (★★★ : dans combien de parties il a atteint trois étoiles)",
 "Avversari": "Adversaires",
 "Amministrazione: avvisi, notizie e personaggi disattivati": "Administration : avis, actualités et personnages désactivés",

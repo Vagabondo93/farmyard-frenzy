@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Personaggi: si sbloccano comprandone uno {0} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma {1} volte)": "Characters: unlock one by buying it {0} times (Billy Goat and Dairy Goat: by growing the Goat Kid into that form {1} times)",
 "Partite in cui è arrivato a ★★ o più, su quelle in cui è sceso in campo (★★★: in quante partite è arrivato a tre stelle)": "Matches in which it reached ★★ or more, out of those in which it took the field (★★★: in how many matches it reached three stars)",
 "Avversari": "Opponents",
 "Amministrazione: avvisi, notizie e personaggi disattivati": "Admin: notices, news and disabled characters",

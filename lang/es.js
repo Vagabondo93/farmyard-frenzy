@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Personaggi: si sbloccano comprandone uno {0} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma {1} volte)": "Personajes: se desbloquean comprando uno {0} veces (Macho cabrío y Cabra lechera: haciendo crecer a la Cabrita en esa forma {1} veces)",
 "Partite in cui è arrivato a ★★ o più, su quelle in cui è sceso in campo (★★★: in quante partite è arrivato a tre stelle)": "Partidas en las que llegó a ★★ o más, de las que salió al campo (★★★: en cuántas partidas llegó a tres estrellas)",
 "Avversari": "Rivales",
 "Amministrazione: avvisi, notizie e personaggi disattivati": "Administración: avisos, noticias y personajes desactivados",
