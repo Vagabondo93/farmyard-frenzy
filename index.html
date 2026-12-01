@@ -2083,6 +2083,8 @@ function rollUnit(rng,round){
   const r=rng(); let tier=r<w[0]?1:r<w[0]+w[1]?2:3;
   let base=(G&&G.pool)||Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
   if(G&&G.rmb&&!G.rmb.noCount) base=base.filter(k=>(G.rmb.counts[k]||0)>0);
+  // Principiante: tutti i personaggi del livello con la stessa probabilità (lo Spazzino è l'unico Non comune e altrimenti uscirebbe in un terzo delle carte)
+  if(G&&G.lvl===1){const all=base.filter(k=>avail(k,round));if(all.length)return all[Math.floor(rng()*all.length)]}
   let pool=base.filter(k=>UNITS[k].t===tier&&avail(k,round));
   while(!pool.length&&tier>1){tier--;pool=base.filter(k=>UNITS[k].t===tier&&avail(k,round))}
   if(!pool.length) pool=base.filter(k=>avail(k,round));
