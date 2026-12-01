@@ -185,6 +185,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .avsep{width:100%;margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:700}
 .pfpriv button{display:inline-flex;align-items:center;gap:6px}.pfpriv img{width:24px;height:24px;object-fit:contain}
 .pfrep{display:grid;gap:6px;background:var(--chip);border-radius:12px;padding:10px}.pfrep textarea,.pfrep select{font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:inherit}
+.rksub{display:none;margin-left:auto}body[data-view="rank"] .rksub{display:inline-flex}.rksub button{font-size:17px;padding:10px 20px;font-weight:800}
 .hnemo{font-size:clamp(56px,8vw,90px);line-height:1}
 #libPanel{width:100%;box-sizing:border-box}#libPanel>.libbox{width:100%;max-height:none;overflow:visible}#libPanel>.libbox>.lx,#libPanel>.libbox>h2{display:none!important}
 @media (max-width:759px),(max-height:519px){#libBody .rolelegend,#libBody .rolelegend+p.empty{display:none}#libPanel{padding:8px}#libPanel>.libbox{padding:4px;box-shadow:none;border:0;background:none}}
@@ -321,7 +322,7 @@ body[data-view] .lobby>*{display:none}
 body[data-view] .lobby>.modal:not(.hidden){display:grid}
 body[data-view="home"] .lobby>#profilePanel,body[data-view="home"] .lobby>#newsPanel{display:block}
 body[data-view]:not([data-view="home"]):not([data-view="all"]) .lobby>#viewBar{display:flex}
-body[data-view="play"] .lobby>#playPanel,body[data-view="community"] .lobby>#profilePanel,body[data-view="community"] .lobby>#socialPanel:not(.hidden),body[data-view="rank"] .lobby>#rankPanel,body[data-view="rank"] .lobby>#metaPanel,body[data-view="news"] .lobby>#newsPanel,body[data-view="lib"] .lobby>#libPanel,body[data-view="admin"] .lobby>#adminPanel{display:block}
+body[data-view="play"] .lobby>#playPanel,body[data-view="community"] .lobby>#profilePanel,body[data-view="community"] .lobby>#socialPanel:not(.hidden),body[data-view="rank"][data-rk="rank"] .lobby>#rankPanel,body[data-view="rank"][data-rk="meta"] .lobby>#metaPanel,body[data-view="news"] .lobby>#newsPanel,body[data-view="lib"] .lobby>#libPanel,body[data-view="admin"] .lobby>#adminPanel{display:block}
 body[data-view="all"] .lobby>*{display:revert}body[data-view="all"] .lobby>.homenav,body[data-view="all"] .lobby>.viewbar{display:none}body[data-view="all"] .lobby>.hidden{display:none}
 body[data-view]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-template-rows:none!important;max-width:1240px;margin:0 auto}
 body[data-view]:not([data-view="all"]) .lobby>*{grid-area:auto!important}
@@ -346,7 +347,7 @@ body[data-view="play"] #playModal>.playbox{max-width:none;box-shadow:none;border
   body[data-view="play"] .ptabs button{padding:16px 10px}
   body[data-view="community"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)!important}
   body[data-view="community"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
-  body[data-view="rank"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,.8fr) minmax(0,1.6fr)!important}body[data-view="rank"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
+  body[data-view="rank"]:not([data-view="all"]) .lobby>#viewBar{grid-column:1/-1!important}
   body[data-view="home"]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)!important}body[data-view="home"]:not([data-view="all"]) .lobby>.hero{grid-column:1/-1!important}}
 /* ---------- home = landing page: il banner riempie lo schermo, con logo, frase, pulsanti e "Lo sapevi?" sopra l'immagine ---------- */
 body[data-view="home"] .lobby>.hero{display:flex!important;flex-direction:column;min-height:calc(100dvh - 92px);border-radius:26px}
@@ -926,7 +927,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
       </nav>
     </div>
-    <div class="viewbar" id="viewBar"><button class="btn" id="viewBack">← Home</button><img id="viewIc" alt=""><h2 id="viewT"></h2></div>
+    <div class="viewbar" id="viewBar"><button class="btn" id="viewBack">← Home</button><img id="viewIc" alt=""><h2 id="viewT"></h2><div class="seg rksub" id="rkSub"><button data-rk="rank" class="on">🏆 Classifiche</button><button data-rk="meta">📊 Meta dei personaggi</button></div></div>
     <div class="panel" id="profilePanel">
       <h3>Il tuo profilo</h3>
       <div id="loginBox" class="hidden" style="display:grid;gap:8px">
@@ -2054,6 +2055,11 @@ const COUNTERS=[{if:['asino'],need:['lupo','toro']},{if:['volpe'],need:['gatto',
   {if:['gazza','corvo','falco'],need:['cacciatore','poliziotto','falco','oca']},{if:['ladro'],need:['corvo','poliziotto','assassino']},
   {if:['coltivatore','benefattore'],need:['spazzino']},// lo Spazzino (se non è bannato) c'è sempre quando ci sono germogli o monete da ripulire
   ];
+// contro automatici, dalle righe Forte contro / Debole contro delle carte: valgono anche per i personaggi nuovi
+let CTRS=null;
+function ctrs(){if(CTRS)return CTRS;CTRS={};const nk={};for(const k in UNITS)nk[UNITS[k].n.toLowerCase()]=k;
+  const keys=t=>String(t||'').split(/,\s*/).map(x=>nk[x.trim().toLowerCase()]).filter(k=>k&&!UNITS[k].hidden);
+  for(const k in UNITS)CTRS[k]={beats:keys(UNITS[k].beats),loses:keys(UNITS[k].loses)};return CTRS}
 const POOLQ={thief:3,def:3,atk:3,sup:3,ctl:2},POOLQR={thief:4,def:4,atk:4,sup:3,ctl:3};
 // ex: personaggi bannati (mai nel pool); force: personaggi scelti nella fase di scelta (sempre nel pool)
 // personaggi appena usciti (nuovo:true in UNITS): si giocano in amichevole, contro i bot e nelle stanze, ma non in classificata finché non si toglie il segno
@@ -2075,6 +2081,10 @@ function makePool(variant,rng,big,ex=[],force=[]){
   // ogni meccanica speciale deve avere almeno un contro nella selezione
   for(let pass=0;pass<4;pass++) for(const r of COUNTERS) if(r.if.some(k=>pool.includes(k))&&!r.need.some(k=>pool.includes(k))){
     const c=r.need.filter(k=>(variant==='fog'||!UNITS[k].fogOnly)&&!ex.includes(k)&&!(variant!=='classic'&&UNITS[k].classicOnly));if(c.length)pool.push(c[Math.floor(rng()*c.length)])}
+  // ogni personaggio deve trovare in partita almeno uno di quelli che lo battono (al massimo 4 aggiunte): così ogni scelta ha una risposta
+  {const C=ctrs(),okk=k=>UNITS[k]&&!UNITS[k].hidden&&(variant==='fog'||!UNITS[k].fogOnly)&&!(variant==='fog'&&UNITS[k].noFog)&&!(variant!=='classic'&&UNITS[k].classicOnly)&&!ex.includes(k);let add=0;
+   const order=[...pool];for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+   for(const k of order){if(add>=4)break;const L=(C[k]||{}).loses||[];if(!L.length||L.some(x=>pool.includes(x)))continue;const c=L.filter(okk);if(c.length){pool.push(c[Math.floor(rng()*c.length)]);add++}}}
   return pool;
 }
 const avail=(k,round)=>(UNITS[k].minRound||1)<=round&&(UNITS[k].t<3||round>=3);
@@ -2182,6 +2192,8 @@ function botTurn(p,rng,ec,sk=.7){
       ladro:has('cane')*.8+Gd*.2,talpa:Gd*.6-has('corvo')*2,mais:(has('cane')+has('tacchino')+has('corvo'))*.8,gazza:has('cane')*.8+has('bracconiere')+has('tacchino')*.5-has('corvo')*1.5,
       coltivatore:A*.6,gufo:has('volpe')*1.2+has('topi')+has('lepre')+has('ladro')*.5,puzzola:L*.4,carpentiera:L*.5+has('toro'),castoro:.6,lepre:Gd*.2,tartaruga:has('poliziotto')+has('bracconiere')+has('apicoltore')*.8-has('lupo'),postina:has('cane')*.6+has('gatto')*.6-has('poliziotto'),avicoltore:p.board.filter(b=>UNITS[b.type].flying).length*1.6-1,benefattore:U*.6,topi:has('mucca')+has('tacchino')*.5-has('gatto'),volpe:has('poliziotto')*.8+has('gallico'),oca:L*.4,gatto:(has('topi')+has('faina')+has('talpa'))*1.2,mucca:has('ladro')*.6,lupo:(has('cane')+has('gatto')+has('oca'))*.9,falco:(has('corvo')+has('gazza'))*1.5,toro:U*.4,chioccia:L*.4,veterinario:A*.15,apicoltore:L*.5,gallico:(has('faina')+has('ladro')+has('talpa'))*.8,spazzino:(has('mais')+has('spaventa')+has('coltivatore')+has('benefattore')+has('bracconiere'))*1.2,
       spaventa:has('corvo')*1.2+(has('cacciatore')+has('poliziotto')+has('assassino'))*.6})[type]||0;
+    // contro automatici: conviene chi batte la squadra avversaria, meno chi ne viene battuto
+    {const C=ctrs()[type]||{beats:[],loses:[]};for(const b of ec){if(C.beats.includes(b.type))s+=.9;if(C.loses.includes(b.type))s-=.7}}
     s+=p.board.filter(b=>b.type===type&&b.star===1).length*2.2;
     return s;
   };
@@ -3544,7 +3556,7 @@ const VIEWALL=navigator.webdriver&&!/[?&]view=1/.test(location.search);
 function setView(v,push){if(VIEWALL){document.body.dataset.view='all';return}if(!VIEWS[v]||(v==='admin'&&!ISADMIN))v='home';
   document.body.dataset.view=v;$('viewT').textContent=VIEWS[v][1];$('viewIc').src=VIEWIC[v]?`icons/home/${VIEWIC[v]}.webp`:'';
   if(v==='play'){$('playModal').classList.remove('hidden');renderPlay()}
-  if(v==='rank'){try{loadMeta();renderMeta()}catch(e){}}
+  if(v==='rank'){if(!document.body.dataset.rk)document.body.dataset.rk='rank';try{loadMeta();renderMeta()}catch(e){}}
   if(v==='lib'){$('libPanel').appendChild(document.querySelector('.libbox'));renderLib()}else if(document.querySelector('#libPanel .libbox'))$('libModal').appendChild(document.querySelector('.libbox'))
   const h=VIEWS[v][0];if(push!==false&&('#'+h)!==(location.hash||'#'))try{history.pushState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}
   scrollTo(0,0);syncHome()}
@@ -4945,7 +4957,8 @@ function renderPlay(){
 function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove('hidden');if(!VIEWALL&&document.body.dataset.view!=='play'&&!G)setView('play');renderPlay()}
 window.openPlay=openPlay;
 $('playBtn').onclick=()=>openPlay();
-$('viewBack').onclick=()=>setView('home');$('homeResume').onclick=()=>$('resumeBtn').click();
+$('viewBack').onclick=()=>setView('home');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;document.body.dataset.rk=b.dataset.rk;for(const x of document.querySelectorAll('[data-rk]'))x.classList.toggle('on',x===b);if(b.dataset.rk==='meta')try{renderMeta()}catch(x){}});$('homeResume').onclick=()=>$('resumeBtn').click();
 $('tutGo').onclick=()=>{$('playModal').classList.add('hidden');startGuided()};
 // sblocca tutto: spiega perché ci sono gli step e chiede una seconda conferma
 $('unlockAll').onclick=()=>{$('uaStep').textContent='1';$('uaYes').textContent='Sì, voglio sbloccare tutto';$('uaModal').classList.remove('hidden')};

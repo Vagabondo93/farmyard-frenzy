@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"📊 Meta dei personaggi": "📊 Meta de personajes",
+"🏆 Classifiche": "🏆 Clasificaciones",
 "Solo 2 contro 2. I ladri vanno e tornano dalla corsia in basso, tortuosa ma coperta dalla nebbia. Gli altri tengono il boschetto nella propria metà campo.": "Solo 2 contra 2. Los ladrones van y vuelven por el carril de abajo, sinuoso pero cubierto por la niebla. Los demás defienden la arboleda en su mitad del campo.",
 "Solo 2 contro 2. I ladri vanno e tornano dal varco centrale, la strada più corta. Gli altri presidiano il varco nella propria metà campo.": "Solo 2 contra 2. Los ladrones van y vuelven por el paso central, el camino más corto. Los demás vigilan el paso en su mitad del campo.",
 "Solo 2 contro 2. I ladri vanno e tornano dalla corsia in alto, larga e scoperta sopra il recinto. Gli altri presidiano la prateria nella propria metà campo.": "Solo 2 contra 2. Los ladrones van y vuelven por el carril de arriba, ancho y descubierto sobre la valla. Los demás vigilan la pradera en su mitad del campo.",
