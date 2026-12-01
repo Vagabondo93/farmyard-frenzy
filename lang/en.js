@@ -949,7 +949,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Smetti di guardare": "Stop watching",
 "👁 Guarda": "👁 Watch",
 "Questo nickname non è permesso: niente parolacce, bestemmie o insulti. Scegline un altro.": "This nickname isn't allowed: no swearing, blasphemy or insults. Pick another one.",
-"Solo i personaggi Comuni (senza la Capretta), con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "Common characters only (without the Goat Kid), with market tips on every character: how to use it, what it works well with and what beats it.",
+"Tutti i personaggi Comuni (senza la Capretta) più lo Spazzino, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "All Common characters (without the Goat Kid) plus the Sweeper, with market tips on every character: how to use it, what it works well with and what beats it.",
 "Tutti i personaggi, senza consigli. La partita rapida usa sempre tutti i personaggi.": "All characters, no tips. Quick match always uses every character.",
 "Personaggi Comuni e Non comuni, con i consigli nel market.": "Common and Uncommon characters, with market tips.",
 "I personaggi Comuni (senza la Capretta) più Lupo e Cacciatrice, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.": "Common characters (without the Goat Kid) plus Wolf and Huntress, with market tips on every character: how to use it, what it works well with and what beats it.",
