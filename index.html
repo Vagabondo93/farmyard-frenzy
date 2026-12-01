@@ -206,6 +206,9 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
   body.topoff .top{display:none!important}
   body.topoff>.wrap>.toptab,body.topoff .toptab{display:grid;place-items:center;position:fixed;top:0;left:max(10px,env(safe-area-inset-left,0px));z-index:60;width:46px;height:22px;border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;background:var(--panel);color:var(--ink);font-size:14px;font-weight:900;box-shadow:0 3px 8px rgba(0,0,0,.18);cursor:pointer;padding:0}}
 #eloPill{border:0;font:inherit;font-weight:800;color:inherit}#eloPill.me{cursor:pointer;text-decoration:underline dotted 1px;text-underline-offset:3px}
+.sbcards{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.sbc{border:0;background:rgba(255,255,255,.7);border-radius:50%;width:32px;height:32px;padding:2px;cursor:pointer;position:relative}.sbc .uimg{width:100%;height:100%;object-fit:contain}.sbc.off::after,.admoffb.on::after,.banpool .pchip.off::after{content:'🚫';position:absolute;right:-4px;top:-4px;font-size:14px}
+.banpool .pchip.off{opacity:.6}.banpool .pchip.off .uimg{filter:grayscale(1)}.banpool .pchip.off::after{font-size:20px!important}
+.admoff{display:flex;flex-wrap:wrap;gap:6px}.admoffb{position:relative;display:grid;justify-items:center;width:78px;padding:4px 2px;border:2px solid var(--line);border-radius:12px;background:var(--panel);font:inherit;font-size:11px;cursor:pointer;color:inherit}.admoffb .uimg{width:40px;height:40px;object-fit:contain}.admoffb.on{border-color:#c0392b;background:color-mix(in srgb,#c0392b 12%,var(--panel))}.admoffb.on .uimg{filter:grayscale(1);opacity:.6}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -889,7 +892,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
 </style>
 
 <div class="wrap">
-  <div class="sitebanner hidden" id="siteBanner" role="status" aria-live="polite"><span id="sbIcon" aria-hidden="true"></span><span id="sbText"></span><button class="sbx" id="sbClose" aria-label="Nascondi avviso">✕</button></div>
+  <div class="sitebanner hidden" id="siteBanner" role="status" aria-live="polite"><span id="sbIcon" aria-hidden="true"></span><span id="sbText"></span><span id="sbCards" class="sbcards"></span><button class="sbx" id="sbClose" aria-label="Nascondi avviso">✕</button></div>
   <div class="chatdock" id="chatDock" role="region" aria-label="Chat">
     <button class="cdhead" id="cdHead" aria-expanded="false">💬 Chat <span class="unread" id="cdN"></span><span class="cdarr">▴</span></button>
     <div class="cdbody">
@@ -1056,6 +1059,11 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <textarea id="admBText" rows="2" maxlength="280" placeholder="es. Lavori in corso: stasera dalle 21 il gioco può interrompersi."></textarea>
         <div class="field-row"><select id="admBLevel" aria-label="Tipo di avviso"><option value="work">🚧 Lavori in corso</option><option value="warn">⚠️ Attenzione</option><option value="info">ℹ️ Informazione</option></select>
           <button class="btn primary" id="admBSave">Pubblica avviso</button><button class="btn" id="admBOff">Togli avviso</button></div>
+        <label for="admBCards">Personaggi da mostrare nell'avviso (facoltativo, separati da virgola: es. lupo, asino)</label><input id="admBCards" maxlength="200">
+      </section>
+      <section class="admsec"><h4>Personaggi disattivati</h4>
+        <p class="empty" style="margin:0">Un personaggio disattivato non esce nel market e nelle partite nuove, e nella fase di ban compare grigio con 🚫. Le partite già iniziate non cambiano.</p>
+        <div class="admoff" id="admOff"></div>
       </section>
       <section class="admsec"><h4>Nuova notizia</h4>
         <label for="admNTitle">Titolo</label><input id="admNTitle" maxlength="80">
@@ -2030,7 +2038,7 @@ function newMatch(o={}){
   const seed=(Date.now()&0xffffff)^0x5bd1;
   G={round:1,score:[0,0],phase:'shop',players:[mkPlayer(),mkPlayer()],lastComp:[null,null],rng:mulberry(seed),
      brng:mulberry(seed^0x9e37),sel:null,sim:null,speed:1,lost:[false,false],acc:0,revealT:0,logN:0,
-     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[]),...lvlEx(o.ranked?3:o.lvl)],o.picks||[]),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
+     pool:makePool(o.mode==='duo'?'duo':o.variant==='fog'?'fog':'classic',(o.mode==='pvp'||o.online||o.poolSeed)?mulberry(((o.poolSeed||o.seed)||1)^0x51ed27):mulberry(seed^0x77),o.mode==='rumble'||o.mode==='duo'||!!o.ranked||!!o.big,[...(o.bans||[]),...(o.ranked?NEWUNITS():[]),...lvlEx(o.ranked?3:o.lvl),...(o.off||DISABLED)],(o.picks||[]).filter(k=>!(o.off||DISABLED).includes(k))),variant:o.variant==='fog'?'fog':'classic',win:o.variant==='fog'?7:(o.win||3),mode:o.mode||'bot',me:o.me||0,room:o.room||null,ranked:!!o.ranked,seedBase:o.seed||0,oppName:o.oppName||'Bot',oppElo:o.oppElo||1000,unsub:[]};
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
@@ -2039,7 +2047,7 @@ function newMatch(o={}){
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
   // Principiante: nel market escono tutti i personaggi del livello, non una parte estratta a caso
-  if(G.lvl===1&&G.mode!=='duo'&&G.mode!=='rumble'){const v=G.variant,ex=lvlEx(1);G.pool=Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!ex.includes(k)&&(v==='fog'?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))}
+  if(G.lvl===1&&G.mode!=='duo'&&G.mode!=='rumble'){const v=G.variant,ex=[...lvlEx(1),...(o.off||DISABLED)];G.pool=Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!ex.includes(k)&&(v==='fog'?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))}
   // statistiche anonime delle scelte (sezione Meta della home); il tutorial e i livelli Principiante e Intermedio non contano
   G.tel=G.tutorial||G.lvl<3||o.spec?null:{of:{},bo:{},fi:{},dw:{},dl:{},oc:{},ot:{},s2:{},s3:{},al:{},cap:{},pw:{},pl:{},ba:{},pk:{}};
   if(G.tel){for(const k of G.bans)G.tel.ba[k]=1;for(const k of G.picks)G.tel.pk[k]=1}G.players[G.me].isMe=true;
@@ -3386,7 +3394,7 @@ function drawCard(){const shopC=CM.buy!=null&&G&&ME().shop[CM.buy]===CM.type&&CM
   {const el=$('cmBuy'),p=G&&ME(),i=CM.buy,ok=p&&i!=null&&G.phase==='shop'&&p.shop[i]===CM.type;el.classList.toggle('hidden',!ok);
    if(ok){const c=shopCost(p,i),poor=p.gold<c;el.innerHTML=`<span class="pill gold">Oro ${p.gold}</span><button class="btn primary" data-buy="${i}" ${poor?'disabled':''}>${poor?'Oro insufficiente':`Compra ${UNITS[CM.type].n} · ${c} oro`}</button>`}
    if(CM.ban&&CM.ban.k===CM.type){const st=banState(CM.ban.src),can=banCan(CM.ban.src,CM.type),used=st&&(st.d.bans||[]).find(b=>b.k===CM.type);el.classList.remove('hidden');
-     el.innerHTML=used?`<span class="pill">${used.pick?'Già scelto':'Già bannato'}</span>`:!st?'':!st.mine?`<span class="pill">Aspetta il tuo turno</span>`:
+     el.innerHTML=offList(st&&st.d).includes(CM.type)?`<span class="pill">🚫 Personaggio disattivato</span>`:used?`<span class="pill">${used.pick?'Già scelto':'Già bannato'}</span>`:!st?'':!st.mine?`<span class="pill">Aspetta il tuo turno</span>`:
        `<button class="btn primary bconf${st.picking?' pick':''}" data-bconf ${can?'':'disabled'}><img class="bi" src="icons/card/${st.picking?'scelta':'ban'}.webp" alt=""> ${st.picking?'Scegli':'Banna'} ${UNITS[CM.type].n}</button>`}}document.querySelectorAll('[data-cs]').forEach(b=>b.classList.toggle('on',+b.dataset.cs===CM.star))}
 function closeCard(){$('cardModal').classList.add('hidden');CM.ban=null}
 document.addEventListener('click',e=>{
@@ -3689,9 +3697,12 @@ document.addEventListener('click',e=>{const th=e.target.closest('[data-ms]');if(
 // ---------- novità (file news.js): testo nelle quattro lingue, carte dei nuovi personaggi, mini-report dei win rate ----------
 let NEWSALL=false;
 // ---------- avviso in testa e notizie scritte a mano (dal pannello Amministrazione) ----------
-let SITENEWS=[],SITEBANNER=null,ISADMIN=false,SITESUB=null;
+let SITENEWS=[],SITEBANNER=null,ISADMIN=false,SITESUB=null,DISABLED=[];
+// personaggi disattivati dall'amministrazione: non escono nel market, nelle partite nuove e nella fase di ban
+const offList=d=>Array.isArray(d&&d.off)?d.off.filter(k=>UNITS[k]):DISABLED;
 function startSite(db){if(SITESUB)return;SITESUB=1;startGlobal(db);
   try{db.doc('site/banner').onSnapshot(s=>{SITEBANNER=s.exists?s.data():null;renderBanner()},()=>{})}catch(e){}
+  try{db.doc('site/disabled').onSnapshot(s=>{const l=s.exists&&s.data()&&s.data().list;DISABLED=Array.isArray(l)?l.filter(k=>UNITS[k]):[];renderAdmin();try{renderBanner()}catch(e){}},()=>{})}catch(e){}
   try{db.collection('sitenews').orderBy('at','desc').limit(30).onSnapshot(s=>{SITENEWS=s.docs.map(d=>({id:d.id,...d.data(),manual:true})).filter(n=>n&&n.title&&n.date);renderNews();renderAdmin()},()=>{})}catch(e){}}
 // ---------- chat globale (home, stanze, ban e partita) e finestrella in basso a destra ----------
 let GCHAT=[],GUNREAD=0,RUNREAD=0,CDT='glob',GLAST=0,DOCKOPEN=(()=>{try{const v=localStorage.getItem('ff-dock');return v==null?innerWidth>900:v==='1'}catch(e){return false}})();
@@ -3750,15 +3761,18 @@ setInterval(renderDock,1000);
 function renderBanner(){const b=SITEBANNER,el=$('siteBanner');if(!el)return;
   const on=!!(b&&b.on&&b.text)&&(()=>{try{return sessionStorage.getItem('ff-sbhide')!==String(b.at)}catch(e){return true}})();
   el.classList.toggle('hidden',!on);if(!on)return;const lv=['work','warn','info'].includes(b.level)?b.level:'info';
-  el.className='sitebanner '+lv;$('sbIcon').textContent={work:'🚧',warn:'⚠️',info:'ℹ️'}[lv];$('sbText').textContent=String(b.text);$('sbText').setAttribute('data-notr','')}
+  el.className='sitebanner '+lv;$('sbIcon').textContent={work:'🚧',warn:'⚠️',info:'ℹ️'}[lv];$('sbText').textContent=String(b.text);$('sbText').setAttribute('data-notr','');$('sbCards').innerHTML=(Array.isArray(b.cards)?b.cards:[]).filter(k=>UNITS[k]).map(k=>`<button class="sbc${DISABLED.includes(k)?' off':''}" data-card="${k}:1" title="${UNITS[k].n}">${IC(UNITS[k])}</button>`).join('')}
 $('uidBtn').onclick=async()=>{if(!UID)return;try{await navigator.clipboard.writeText(UID);lobbyMsg('ID copiato: '+UID)}catch(e){lobbyMsg('Il tuo ID: '+UID)}};
 $('sbClose').onclick=()=>{try{sessionStorage.setItem('ff-sbhide',String(SITEBANNER&&SITEBANNER.at))}catch(e){}$('siteBanner').classList.add('hidden')};
 function admMsg(t){$('admMsg').textContent=t}
-function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
+function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);if(ISADMIN)$('admOff').innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${DISABLED.includes(k)?' on':''}" data-admoff="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('');syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
   if(SITEBANNER&&document.activeElement!==$('admBText')&&!$('admBText').value){$('admBText').value=SITEBANNER.text||'';$('admBLevel').value=SITEBANNER.level||'work'}
   $('admNList').innerHTML=SITENEWS.length?'<b>Notizie pubblicate a mano</b>'+SITENEWS.map(n=>`<div class="admitem"><span data-notr>${esc(n.date)} · ${esc(n.title)}</span><button class="linkbtn" data-delnews="${esc(n.id)}">Elimina</button></div>`).join(''):''}
 $('admBSave').onclick=async()=>{const t=$('admBText').value.trim();if(!t){admMsg('Scrivi il testo dell\'avviso.');return}
-  try{await DB.doc('site/banner').set({text:t.slice(0,280),level:$('admBLevel').value,on:true,at:Date.now()});admMsg('Avviso pubblicato: ora lo vedono tutti.')}catch(e){admMsg('Non riesco a pubblicare l\'avviso: non hai i permessi.')}};
+  const cards=$('admBCards').value.split(',').map(x=>keyOfName(x)||x.trim().toLowerCase()).filter(k=>UNITS[k]&&!UNITS[k].hidden).slice(0,8);
+  try{await DB.doc('site/banner').set({text:t.slice(0,280),level:$('admBLevel').value,on:true,at:Date.now(),cards});admMsg('Avviso pubblicato: ora lo vedono tutti.')}catch(e){admMsg('Non riesco a pubblicare l\'avviso: non hai i permessi.')}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-admoff]');if(!b||!ISADMIN||!DB)return;const k=b.dataset.admoff,list=DISABLED.includes(k)?DISABLED.filter(x=>x!==k):[...DISABLED,k];
+  try{await DB.doc('site/disabled').set({list,at:Date.now()});admMsg(`${UNITS[k].n} ${list.includes(k)?'disattivato':'riattivato'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}});
 $('admBOff').onclick=async()=>{try{await DB.doc('site/banner').set({text:'',level:'info',on:false,at:Date.now()});$('admBText').value='';admMsg('Avviso tolto.')}catch(e){admMsg('Non riesco a togliere l\'avviso: non hai i permessi.')}};
 $('admNSave').onclick=async()=>{const title=$('admNTitle').value.trim(),lines=$('admNText').value.split('\n').map(x=>x.trim()).filter(Boolean);
   if(!title||!lines.length){admMsg('Scrivi titolo e testo della notizia.');return}
@@ -4036,9 +4050,9 @@ const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 // personaggi che si possono scegliere: tutti quelli della modalità, tranne i bannati e quelli già nella pool
 // ban e scelte si fanno tra tutti i personaggi della modalità; il pool si calcola solo dopo, senza i bannati e con gli scelti
 const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
-function pickable(d){const used=(d.bans||[]).map(b=>b.k);return allChars(d).filter(k=>!used.includes(k))}
+function pickable(d){const used=(d.bans||[]).map(b=>b.k),off=offList(d);return allChars(d).filter(k=>!used.includes(k)&&!off.includes(k))}
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
-function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl)])}
+function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl),...offList(d)])}
 function nickOf(d,uid){if(d.type==='rumble'){const p=(d.players||[]).find(x=>x.uid===uid);return p?p.nick:'?'}return uid===d.host?d.hostNick:d.guestNick}
 // ---------- testata della fase di ban (stile draft): a sinistra tu, al centro fase/turno/timer, a destra l'avversario ----------
 // sides: [{id,name,me}], order: chi agisce a ogni passo, bans: [{by,k,pick}], nBan: quanti passi sono ban (gli altri sono scelte)
@@ -4069,7 +4083,7 @@ function banSides(d){return d.type==='rumble'?(d.players||[]).filter(p=>!p.bot).
 function renderBan(d,code){
   if(!LOBBY)return;LOBBY.ban=d;$('banBox').classList.remove('hidden');$('pvpStart').classList.add('hidden');$('rumbleStart').classList.add('hidden');$('rumbleFillRow').classList.add('hidden');
   const n=(d.bans||[]).length,picking=n>=nBanOf(d),banned=bansOf(d),picked=picksOf(d),turn=d.banOrder[n],mine=turn===UID;
-  const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-ban="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
+  const chip=(k,cls,dis)=>{const u=UNITS[k],off=offList(LOBBY&&LOBBY.ban||BB&&BB.d).includes(k);if(off){cls+=' off';dis=true}return `<button class="mini pchip r-${roleOf(k)}${cls}" data-ban="${k}" ${off?'title="Disattivato"':''} ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
   $('banPool').innerHTML=draftSort(allChars(d)).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
   document.querySelector('#roomBox .mbox').classList.add('drafting');banTools();
   if(!LOBBY.banT)LOBBY.banT=setInterval(banTick,500);banTick();
@@ -4173,7 +4187,7 @@ async function mmTick(){
     const cur=(await ref.get()).data(),mine=(await DB.doc('queue/'+UID).get()).data();
     if(!QUEUE||!cur||cur.room||+cur.at<now-8000||!mine||mine.room)return;
     let code;for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    const d={host:UID,hostNick:PROFILE.nick,hostElo:me,guest:o.id,guestNick:o.nick,guestElo:+o.elo||1000,ranked:QUEUE.ranked,variant:QUEUE.variant,win:QUEUE.variant==='fog'?7:winTarget(),
+    const d={off:DISABLED,host:UID,hostNick:PROFILE.nick,hostElo:me,guest:o.id,guestNick:o.nick,guestElo:+o.elo||1000,ranked:QUEUE.ranked,variant:QUEUE.variant,win:QUEUE.variant==='fog'?7:winTarget(),
       seed:Math.floor(Math.random()*2e9),status:'playing',forfeit:null,created:now,quick:true};
     if(d.ranked)Object.assign(d,banStart(d));
     await DB.doc('rooms/'+code).set(d);await ref.update({room:code});stopQueue();
@@ -4229,7 +4243,7 @@ async function createRoom(ranked){
   let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,variant:variant(),win:variant()==='fog'?7:winTarget(),
+    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,off:DISABLED,variant:variant(),win:variant()==='fog'?7:winTarget(),
       seed:Math.floor(Math.random()*2e9),status:'waiting',forfeit:null,created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');
@@ -4305,7 +4319,7 @@ addEventListener('pointerdown',()=>{if(!tryLandscape.t||Date.now()-tryLandscape.
 async function spectate(code){
   if(!DB||G)return;let d=null;try{d=(await DB.doc('rooms/'+code).get()).data()}catch(e){}
   if(!d||d.type||!d.guest||d.status!=='playing'||d.forfeit){toast('Questa partita non si può guardare: è finita o non è ancora iniziata.');return}
-  newMatch({mode:'pvp',lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
+  newMatch({mode:'pvp',off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
   G.tel=null;
   document.body.classList.add('spectating');startChat(code);
   G.unsub.push(DB.collection(`rooms/${code}/turns`).onSnapshot(sn=>{if(!G||!G.spec)return;for(const x of sn.docs)G.specT[x.id]=x.data();specCheck()},()=>{}));
@@ -4323,7 +4337,7 @@ function specLeave(){if(G&&G.unsub){G.unsub.forEach(f=>f());G.unsub=[]}document.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(b){b.disabled=true;spectate(b.dataset.spec)}});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
-  newMatch({mode:'pvp',lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
+  newMatch({mode:'pvp',off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppElo:+(me?d.hostElo:d.guestElo)||1000});
   G.oppId=me?d.host:d.guest;  startChat(code);rememberOpponents([{id:me?d.host:d.guest,nick:opp}]);
   toast(`Partita ${d.ranked?'classificata':'amichevole'} contro ${opp}, a ${[1,2,3,5,7].includes(+d.win)?+d.win:3} prese. Il tuo market è privato: l'avversario vede la tua squadra solo in battaglia.`);
 }
@@ -5007,7 +5021,7 @@ function startBotBans(){
 }
 function renderBotBan(){
   const d=BB.d,n=d.bans.length,picking=n>=BB.nBan,mine=BB.order[n]==='me',banned=bansOf(d),picked=picksOf(d);
-  const chip=(k,cls,dis)=>{const u=UNITS[k];return `<button class="mini pchip r-${roleOf(k)}${cls}" data-bban="${k}" ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
+  const chip=(k,cls,dis)=>{const u=UNITS[k],off=offList(LOBBY&&LOBBY.ban||BB&&BB.d).includes(k);if(off){cls+=' off';dis=true}return `<button class="mini pchip r-${roleOf(k)}${cls}" data-bban="${k}" ${off?'title="Disattivato"':''} ${dis?'aria-disabled="true"':''}>${u.img?IC(u):`<span class="bic">${u.i}</span>`}<span>${u.n}</span></button>`};
   $('botBanPool').innerHTML=draftSort(allChars(d)).map(k=>chip(k,banned.includes(k)?' banned':picked.includes(k)?' picked':'',!mine||banned.includes(k)||picked.includes(k))).join('');
   banTools();botBanTick();
 }
@@ -5031,7 +5045,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if
 // fase di ban: il primo tocco apre la carta del personaggio, sotto c'è il pulsante per bannarlo o sceglierlo (se è il tuo turno)
 function banState(src){if(src==='room'){const d=LOBBY&&LOBBY.ban;if(!d||d.status!=='banning')return null;const n=(d.bans||[]).length;return{d,mine:d.banOrder[n]===UID,picking:n>=nBanOf(d)}}
   if(!BB)return null;const n=BB.d.bans.length;return{d:BB.d,mine:BB.order[n]==='me',picking:n>=BB.nBan}}
-function banCan(src,k){const st=banState(src);if(!st||!st.mine)return false;const used=(st.d.bans||[]).map(b=>b.k);return !used.includes(k)&&allChars(st.d).includes(k)}
+function banCan(src,k){const st=banState(src);if(!st||!st.mine)return false;const used=(st.d.bans||[]).map(b=>b.k);return !used.includes(k)&&!offList(st.d).includes(k)&&allChars(st.d).includes(k)}
 function openBanCard(src,k){if(!UNITS[k])return;openCard(k,1);CM.ban={src,k};drawCard()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bconf]');if(!b||!CM.ban)return;const {src,k}=CM.ban;if(!banCan(src,k)){drawCard();return}
   CM.ban=null;closeCard();if(src==='room')doBan(LOBBY.code,k,false);else botBanDo(k)});
