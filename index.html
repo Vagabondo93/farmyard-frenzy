@@ -195,6 +195,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .libtile .ltring .uimg{width:60px;height:60px;object-fit:contain}.libtile .ltrar{position:absolute;top:0;right:10px;width:22px;height:22px}
 .libtile b{font-size:13px;line-height:1.1;text-align:center}.libtile small{font-size:11px;color:var(--muted);font-weight:700}
 .bconf{background:linear-gradient(180deg,#e0533f,#b63322)!important;border-color:#8e2416!important;color:#fff!important;display:inline-flex;align-items:center;gap:8px;font-size:17px}.bconf.pick{background:linear-gradient(180deg,#ffd75e,#e0a91c)!important;border-color:#a87a00!important;color:#3b2a00!important}
+.coach-shake{animation:cshake .4s}@keyframes cshake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}@media (prefers-reduced-motion:reduce){.coach-shake{animation:none}}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -1872,6 +1873,9 @@ const ORDERS={
  mirinoA:{n:'Mirino: Animali',i:'🐾',d:"Priorità assoluta agli Animali.",prio:{Animale:6}},
  mirinoL:{n:'Mirino: Ladri',i:'🔎',d:"Priorità assoluta ai Ladri.",prio:{Ladro:6}},
  scorta:{n:'Scorta',i:'🤝',d:"Segue il tuo ladro (prima chi porta l'uovo) e attacca chi gli si avvicina. Ha il 20% di vita in più, tiene il passo del ladro che accompagna, che subisce il 30% di danni in meno finché gli sta vicino, e non si fa distrarre dalle provocazioni (le esche sì)."},
+ alto:{n:'Prateria',i:'⛰️',noImg:true,duo:true,d:"Solo 2 contro 2. I ladri vanno e tornano dalla corsia in alto, larga e scoperta sopra il recinto. Gli altri presidiano la prateria nella propria metà campo."},
+ centrale:{n:'Corsia di mezzo',i:'🎯',noImg:true,duo:true,d:"Solo 2 contro 2. I ladri vanno e tornano dal varco centrale, la strada più corta. Gli altri presidiano il varco nella propria metà campo."},
+ basso:{n:'Boschetto',i:'🌲',noImg:true,duo:true,d:"Solo 2 contro 2. I ladri vanno e tornano dalla corsia in basso, tortuosa ma coperta dalla nebbia. Gli altri tengono il boschetto nella propria metà campo."},
  fianco:{n:'Aggiramento',i:'↪️',d:"Passa dal bordo del campo invece che dal centro, all'andata e al ritorno, con il 10% di velocità in più."},
  attesa:{n:'Attesa',i:'⏳',d:"Resta fermo i primi 4 secondi, poi agisce. Utile per far partire prima gli altri."},
  scatto:{n:'Scatto',i:'💨',d:"+20% velocità, −25% vita."},
@@ -1924,7 +1928,7 @@ document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.c
   let x=r.right+10;if(x+w>innerWidth-8)x=r.left-w-10;if(x<8)x=Math.max(8,Math.min(innerWidth-w-8,r.left));
   advTip.style.left=x+'px';advTip.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top))+'px'});
 // ordini divisi in gruppi: dove va (zona), chi attacca (bersaglio), il resto
-const ORDG=[['zona','📍 Zona',['guardia','centro','assalto','scorta','fianco','ritirata']],['bers','🎯 Bersaglio',['mirinoL','mirinoU','mirinoA','mirinoT','mirinoV','mirinoO','mirinoS','deboli']],['altro','✨ Altro',['attesa','scatto','corazza','mimetica']]];
+const ORDG=[['zona','📍 Zona',['guardia','centro','assalto','scorta','fianco','alto','centrale','basso','ritirata']],['bers','🎯 Bersaglio',['mirinoL','mirinoU','mirinoA','mirinoT','mirinoV','mirinoO','mirinoS','deboli']],['altro','✨ Altro',['attesa','scatto','corazza','mimetica']]];
 function ordGrouped(keys,item){const done=new Set();let h='';for(const [g,l,ks] of ORDG){const sel=ks.filter(k=>keys.includes(k)&&ORDERS[k]);if(!sel.length)continue;sel.forEach(k=>done.add(k));h+=`<p class="ogh og-${g}">${l}</p>`+sel.map(item).join('')}
   const rest=keys.filter(k=>!done.has(k)&&ORDERS[k]);if(rest.length)h+=`<p class="ogh og-altro">✨ Altro</p>`+rest.map(item).join('');return h}
 const abilRow=k=>(ABIL[k]||[]).length?`<span class="tabil">${ABIL[k].map(a=>`<img src="icons/st/${a}.webp" alt="${STN[a]}" title="${STN[a]}">`).join('')}</span>`:'';
@@ -1986,6 +1990,7 @@ for(const k in ORDERS){if(ORDERS[k].noImg)continue;ORDERS[k].img='icons/ord-'+k+
 function ordOK(type,k){const d=UNITS[type];if(!d||d.noOrders||!ORDERS[k])return false;
   const stat=d.role==='static'||!(d.spd>0),thief=d.role==='thief',atk=d.dmg>0,air=!!(d.ranged||d.flying||d.hitAir);
   if(stat)return k==='corazza';
+  if(ORDERS[k].duo&&!(G&&G.mode==='duo'))return false;
   if(['mirinoU','mirinoA','mirinoL','mirinoT','mirinoO','mirinoS','deboli'].includes(k))return atk;
   if(k==='mirinoV')return atk&&air;
   if(['assalto','centro','scorta'].includes(k))return !thief;
@@ -2090,7 +2095,7 @@ function rollShop(p,rng,round){
   else{p.shop=Array.from({length:5},()=>rollUnit(rng,round));p.shopStar=[1,1,1,1,1];
     // dal round 15 una delle carte è già ★★ (costa il doppio, +2 se resta sotto 5 oro)
     if(round>=STAR2_ROUND){const i=Math.floor(rng()*5),t=p.shop[i];if(t&&!(G&&G.rmb&&!G.rmb.noCount&&(G.rmb.counts[t]||0)<3))p.shopStar[i]=2}}
-  const ks=Object.keys(ORDERS); const a=ks[Math.floor(rng()*ks.length)]; let b=a;
+  const ks=Object.keys(ORDERS).filter(k=>!ORDERS[k].duo||(G&&G.mode==='duo')); const a=ks[Math.floor(rng()*ks.length)]; let b=a;
   while(b===a) b=ks[Math.floor(rng()*ks.length)];
   p.orders=[a,b];
   if(p.isMe) telOffer(p.shop.filter((t,i)=>t&&!prevShop[i]));
@@ -2552,6 +2557,8 @@ function thief(u,S,dt){
         S.tracers.push({x1:u.x,y1:u.y-12,x2:a.x,y2:a.y-12,t:.45,T:.45,egg:true,col:'#ffe680'});fx(S,a.x,a.y-26,'PASSAGGIO!','#ffe680');log(S,`${nm(u)} lancia l'uovo a ${nm(a)}`);return}
     }
     // con l'uovo già nella propria metà campo (per esempio raccolto da terra) va dritto a casa, senza tornare indietro per l'aggiramento
+    if(LANEY[u.order]&&!u.laneBack&&(u.side===0?u.x<W/2:u.x>W/2))u.laneBack=true;
+    if(LANEY[u.order]&&!u.laneBack&&S.plots.length){const wp={x:W/2,y:LANEY[u.order]};if(dist(u,wp)<30)u.laneBack=true;else return moveTo(u,wp.x,wp.y,dt,S)}
     if(u.order==='fianco'&&!u.flankBack&&(u.side===0?u.x<W/2:u.x>W/2))u.flankBack=true;
     if(u.order==='fianco'&&!u.flankBack){const wp={x:W/2,y:H/2+(u.sy<H/2?-1:1)*Math.min(H/2-36,190)};if(dist(u,wp)<30)u.flankBack=true;else return moveTo(u,wp.x,wp.y,dt,S)}
     return moveTo(u,home.x,home.y,dt,S);
@@ -2561,6 +2568,7 @@ function thief(u,S,dt){
     return moveTo(u,c.x-u.face*34,c.y+(u.id%2?22:-22),dt,S)}
   let tgt=foe,bd=foe.state==='taken'?1e9:dist(u,foe);
   for(const f of S.fakes) if(f.side!==u.side&&f.state==='home'){const d=dist(u,f);if(d<bd){bd=d;tgt=f}}
+  if(LANEY[u.order]&&!u.laneOut&&S.plots.length){const wp={x:W/2,y:LANEY[u.order]};if(dist(u,wp)<30)u.laneOut=true;else return moveTo(u,wp.x,wp.y,dt,S)}
   if(u.order==='fianco'&&!u.flankOut){const wp={x:W/2,y:H/2+(u.sy<H/2?-1:1)*Math.min(H/2-36,190)};if(dist(u,wp)<30)u.flankOut=true;else return moveTo(u,wp.x,wp.y,dt,S)}
   moveTo(u,tgt.x,tgt.y,dt,S);
   if(u.underground&&dist(u,tgt)<24){u.underground=false;fx(S,u.x,u.y-20,'Sbuca!','#ffe6a8');log(S,`${nm(u)} sbuca sotto l'uovo!`)}
@@ -2609,7 +2617,9 @@ function idlePoint(u,S){
   return{x:u.x,y:u.y};
 }
 // ordini che decidono dove sta l'unità: prevalgono su tutto il comportamento automatico
-const POSORD=['guardia','assalto','centro','scorta'];
+const POSORD=['guardia','assalto','centro','scorta','alto','centrale','basso'];
+// corsie del campo del 2 contro 2 (alto 760): sopra il recinto della prateria, il varco centrale, il passaggio del boschetto
+const LANEY={alto:180,centrale:470,basso:605};
 function think(u,S,dt){
   if(u.role==='static'||u.stun>0) return;
   if(u.sleep>0){if(S.units.some(e=>e.alive&&(e.type==='oca'||e.type==='trombettiere')&&dist(e,u)<140)){u.sleep=0;fx(S,u.x,u.y-24,'sveglia!','#ffe680')}else{u.sleep-=dt;return}}
@@ -2670,6 +2680,8 @@ function step(S,dt){
       else{u.invis=0;fx(S,u.x,u.y-20,'Scoperto!','#fff6c4');log(S,`${nm(e)} scopre ${nm(u)}`)}
       break}
   }
+  // ordini di corsia del 2 contro 2: chi non è ladro presidia la corsia nella propria metà campo
+  for(const u of live) if(u.alive&&LANEY[u.order]&&u.role!=='thief'&&!u.laneHold&&S.plots.length){u.laneHold=true;u.role='hold';u.hold={x:W/2+(u.side?1:-1)*110,y:LANEY[u.order]};u.leash=150}
   // Scorta senza più ladri da accompagnare: torna al comportamento normale del personaggio
   for(const u of live) if(u.alive&&u.order==='scorta'&&!allyThief(u,S)){u.order=null;u.role=u.def.role;u.leash=u.def.guardR||0}
   for(const u of live) if(u.alive&&u.def.sweeper){
@@ -4352,6 +4364,7 @@ document.addEventListener('click',e=>{if(suppressClick){e.stopPropagation();e.pr
 document.addEventListener('pointerdown',e=>{
   if(cd) endDrag(e,true); // un trascinamento rimasto a metà (rilascio perso) si chiude prima di iniziarne un altro
   if(!G||G.phase!=='shop')return;
+  if(COACH&&G.tutorial)return; // nel tutorial le carte non si spostano tra squadra e panchina
   const el=e.target.closest&&e.target.closest('.bu');if(!el||e.target.closest('button'))return;
   cd={pid:e.pointerId,uid:+el.dataset.sel,x:e.clientX,y:e.clientY,el,ghost:null};
 });
@@ -4730,27 +4743,37 @@ const COACH_STEPS=[
  {el:'#field',egg:1,t:"A destra c'è il nido del bot con il suo uovo: è quello da rubare e portare nel tuo nido. Ogni uovo portato a casa è una presa: vince chi arriva prima al numero di prese.",next:true},
  {el:'#shop',t:"Questo è il market: a ogni round ricevi oro e compri personaggi. Ogni carta mostra costo, ruolo, statistiche e contro chi è forte o debole.",next:true},
  {el:'#goldPill',t:"Qui vedi quanto oro hai: ora 4.",next:true},
- {el:'[data-shopcard="0"]',t:"Compra la Faina: è una ladra veloce che va a rubare l'uovo nemico. Tocca la sua icona e poi Compra.",wait:()=>ME().board.some(b=>b.type==='faina')},
- {el:'[data-shopcard="1"]',t:"Ora compra il Tacchino: un difensore che resta vicino al tuo uovo e rallenta i ladri. Tocca la sua icona e poi Compra.",wait:()=>ME().board.some(b=>b.type==='tacchino')},
+ {el:'[data-shopcard="0"]',t:"Compra la Faina: è una ladra veloce che va a rubare l'uovo nemico. Tocca la sua icona e poi Compra.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'faina',wait:()=>ME().board.some(b=>b.type==='faina')},
+ {el:'[data-shopcard="1"]',t:"Ora compra il Tacchino: un difensore che resta vicino al tuo uovo e rallenta i ladri. Tocca la sua icona e poi Compra.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'tacchino',wait:()=>ME().board.some(b=>b.type==='tacchino')},
  {el:'#board',t:"Questa è la tua squadra: le unità che compri scendono in campo, fino a 7. Le altre vanno in panchina.",next:true},
  {el:'#field',unit:'faina',t:"Trascina la Faina sul campo un po' più avanti, verso il centro: ognuno parte da dove lo metti.",start:()=>{const f=ME().board.find(b=>b.type==='faina');COACH.px=f?f.px:0},wait:()=>{const f=ME().board.find(b=>b.type==='faina');return f&&Math.abs(f.px-COACH.px)>25},next:'Salta'},
- {el:'#readyBtn',t:"Quando sei pronto premi Pronto: le squadre si rivelano e gli automi giocano da soli.",wait:()=>G.phase!=='shop'},
+ {el:'#readyBtn',allow:['#readyBtn'],t:"Quando sei pronto premi Pronto: le squadre si rivelano e gli automi giocano da soli.",wait:()=>G.phase!=='shop'},
  {el:'#speedBox',t:"Durante la battaglia puoi accelerare il tempo. Passa il mouse o tocca un'unità per vedere cosa sta facendo.",when:()=>G.phase==='battle',next:true},
  {el:'#log',t:"Qui la cronaca racconta cosa succede. Guarda come va a finire!",wait:()=>['result','over'].includes(G.phase)},
- {el:'#bBtn',t:"Round finito! Vai al market per il secondo round.",wait:()=>G.round===2&&G.phase==='shop'},
+ {el:'#bBtn',allow:['#bBtn'],t:"Round finito! Vai al market per il secondo round.",wait:()=>G.round===2&&G.phase==='shop'},
  {el:'#shop',t:"Nuovo round, nuovo oro. Vedi le due Faine? Con 3 copie uguali i personaggi si uniscono e diventano ★★, più forti. Tre ★★ fanno una ★★★ con un potere speciale.",next:true},
- {el:'#shop',t:"Compra le due Faine: insieme a quella che hai già diventano una Faina ★★.",wait:()=>ME().board.some(b=>b.type==='faina'&&b.star>=2)},
- {el:'#board',t:"Ecco la tua Faina ★★! Ora gli ordini: tocca la Faina nella tua squadra per selezionarla.",wait:()=>{const u=ME().board.find(b=>b.uid===G.sel);return !!u}},
- {el:'#orders',t:"Poi tocca un ordine, per esempio Scatto (+20% velocità). Ogni ordine costa 1 oro e cambia come si comporta l'unità.",wait:()=>ME().board.some(b=>b.order)},
+ {el:'#shop',t:"Compra le due Faine: insieme a quella che hai già diventano una Faina ★★.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'faina',wait:()=>ME().board.some(b=>b.type==='faina'&&b.star>=2)},
+ {el:'#board',t:"Ecco la tua Faina ★★! Ora gli ordini: tocca la Faina nella tua squadra per selezionarla.",allow:['[data-sel]'],wait:()=>{const u=ME().board.find(b=>b.uid===G.sel);return !!u}},
+ {el:'#orders',t:"Poi tocca un ordine, per esempio Scatto (+20% velocità). Ogni ordine costa 1 oro e cambia come si comporta l'unità.",allow:['[data-sel]','[data-ord]','[data-umo]','#umBuy','.umfoot'],wait:()=>ME().board.some(b=>b.order)},
  {el:'#shop',t:"A ogni nuovo round il market si ricarica con personaggi nuovi, scelti a caso.",next:true},
  {el:'#lockBtn',t:"Se ti piacciono le carte rimaste, premi Blocca: al prossimo round le ritrovi, e si riempiono solo i posti delle carte che hai comprato.",next:true},
  {el:'#rerollBtn',t:"Con Rimescola invece cambi subito tutte le carte del market, per 1 oro.",next:true},
  {el:'#bench',t:"Questa è la panchina: le unità in più aspettano qui senza scendere in campo, ma contano per unire le copie ★★. Puoi trascinarle tra squadra e panchina.",next:true},
- {el:'#readyBtn',t:"Premi Pronto per l'ultimo round del tutorial.",wait:()=>G.phase!=='shop'},
+ {el:'#readyBtn',allow:['#readyBtn'],t:"Premi Pronto per l'ultimo round del tutorial.",wait:()=>G.phase!=='shop'},
  {el:'#field',t:"Ultimo round: guarda la tua Faina ★★ all'opera.",wait:()=>['result','over'].includes(G.phase)},
- {el:'#bBtn',t:"Bravo, hai finito il tutorial! Ora puoi giocare contro il bot, online con gli amici o nella Royal Rumble.",wait:()=>false},
+ {el:'#bBtn',allow:['#bBtn'],t:"Bravo, hai finito il tutorial! Ora puoi giocare contro il bot, online con gli amici o nella Royal Rumble.",wait:()=>false},
 ];
 let COACH=null;
+// durante il tutorial si può fare solo quello che chiede il passaggio in corso (più guardare carte, aprire pannelli e cambiare velocità),
+// così non si salta un acquisto, non si vende la Faina e non si rimescola il market perdendo le carte che servono
+document.addEventListener('click',e=>{if(!COACH||!G||!G.tutorial)return;const t=e.target;if(!t.closest||!t.closest('#game,#cardModal,#rosterModal,#unitMenu,#banner'))return;
+  coachTick();if(!COACH)return;
+  const st=COACH_STEPS[COACH.i]||{},ok=['#coach','#cmClose','[data-popclose]','#quickNav [data-go]','[data-speed]','#menuBtn','[data-cs]','[data-card]','[data-ract="close"]',...(st.allow||[])];
+  const hit=ok.some(q=>t.closest(q));
+  if(hit&&st.buyOnly){const b=t.closest('[data-buy]'),c=t.closest('[data-shopcard]'),i=b?+b.dataset.buy:c?+c.dataset.shopcard:null;if(i!=null&&ME().shop[i]===st.buyOnly)return}
+  else if(hit)return;
+  e.preventDefault();e.stopImmediatePropagation();toast('Segui il tutorial: '+st.t);
+  const box=$('coach');box.classList.remove('coach-shake');void box.offsetWidth;box.classList.add('coach-shake')},true);
 function startGuided(){
   closeTut();if(COACH)endGuided(true);
   newMatch({mode:'bot',variant:'classic',win:99,tutorial:true});

@@ -19,6 +19,9 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   const next=async()=>{await p.waitForSelector('#coachNext:not(.hidden)');await p.click('#coachNext')};
   await p.click('#tutBtn');await p.waitForSelector('#coach:not(.hidden)');ok(true,'il tutorial parte: '+(await p.textContent('#coachT')).slice(0,60)+'…');
   await next();await next();await next();await next();await next();
+  // prova a rompere il tutorial: Pronto, Rimescola e i Topi al posto della Faina devono essere bloccati
+  await p.evaluate(()=>{document.getElementById('readyBtn').click();document.getElementById('rerollBtn').click();const c=document.querySelector('[data-shopcard="2"]');if(c)c.click()});await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>window.__g().phase==='shop'&&window.__g().players[0].board.length===0&&window.__g().players[0].shop[0]==='faina'&&document.getElementById('cardModal').classList.contains('hidden')),'nel tutorial non si può premere Pronto, rimescolare o comprare altro prima del passaggio richiesto');
   await p.click('[data-shopcard="0"]');await shopBuy(p);await p.click('[data-shopcard="1"]');await shopBuy(p);
   ok(await p.evaluate(()=>window.__g().players[0].board.map(b=>b.type).join()==='faina,tacchino'),'comprati Faina e Tacchino');
   await next(); // squadra

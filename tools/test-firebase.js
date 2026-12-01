@@ -10,7 +10,7 @@ function serve(cfg){return new Promise(res=>{const s=http.createServer((q,r)=>{l
   let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
-const doBans=async(ps)=>{for(let i=0;i<200;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b)await b.click().catch(()=>{})}}if(all)return;await ps[0].waitForTimeout(150)}};
+const doBans=async(ps)=>{for(let i=0;i<200;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b){await b.click().catch(()=>{});const cf=await p.waitForSelector('#cmBuy [data-bconf]:not([disabled])',{timeout:1500}).catch(()=>null);if(cf)await cf.click().catch(()=>{});else if(await p.isVisible('#cardModal'))await p.click('#cmClose').catch(()=>{})}}}if(all)return;await ps[0].waitForTimeout(150)}};
 (async()=>{
   const b=await chromium.launch(),errs=[];
   // 1) senza configurazione: modalità offline
