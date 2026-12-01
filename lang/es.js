@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Personaggi, ordini e modalità": "Personajes, órdenes y modos",
 "Segnalazione non inviata, riprova più tardi.": "Denuncia no enviada, inténtalo más tarde.",
 "Grazie: la segnalazione è arrivata e verrà controllata.": "Gracias: la denuncia ha llegado y será revisada.",
 "Giocatore bloccato: non vedrai più i suoi messaggi, inviti e richieste di amicizia.": "Jugador bloqueado: ya no verás sus mensajes, invitaciones ni solicitudes de amistad.",

@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Personaggi, ordini e modalità": "Characters, orders and modes",
 "Segnalazione non inviata, riprova più tardi.": "Report not sent, try again later.",
 "Grazie: la segnalazione è arrivata e verrà controllata.": "Thanks: the report was received and will be reviewed.",
 "Giocatore bloccato: non vedrai più i suoi messaggi, inviti e richieste di amicizia.": "Player blocked: you won't see their messages, invites or friend requests anymore.",

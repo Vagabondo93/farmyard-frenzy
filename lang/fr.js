@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Personaggi, ordini e modalità": "Personnages, ordres et modes",
 "Segnalazione non inviata, riprova più tardi.": "Signalement non envoyé, réessaie plus tard.",
 "Grazie: la segnalazione è arrivata e verrà controllata.": "Merci : le signalement est arrivé et sera examiné.",
 "Giocatore bloccato: non vedrai più i suoi messaggi, inviti e richieste di amicizia.": "Joueur bloqué : tu ne verras plus ses messages, invitations ni demandes d'amitié.",

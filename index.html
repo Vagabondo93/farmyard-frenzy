@@ -185,6 +185,15 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .avsep{width:100%;margin:6px 0 0;font-size:12.5px;color:var(--muted);font-weight:700}
 .pfpriv button{display:inline-flex;align-items:center;gap:6px}.pfpriv img{width:24px;height:24px;object-fit:contain}
 .pfrep{display:grid;gap:6px;background:var(--chip);border-radius:12px;padding:10px}.pfrep textarea,.pfrep select{font:inherit;font-size:15px;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:inherit}
+.hnemo{font-size:clamp(56px,8vw,90px);line-height:1}
+#libPanel{width:100%;box-sizing:border-box}#libPanel>.libbox{width:100%;max-height:none;overflow:visible}#libPanel>.libbox>.lx,#libPanel>.libbox>h2{display:none!important}
+@media (max-width:759px),(max-height:519px){#libBody .rolelegend,#libBody .rolelegend+p.empty{display:none}#libPanel{padding:8px}#libPanel>.libbox{padding:4px;box-shadow:none;border:0;background:none}}
+.libtiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))!important;gap:10px 6px!important}
+.libtile{display:grid;justify-items:center;gap:2px;border:0;background:none;padding:4px 2px;font:inherit;color:inherit;cursor:pointer;position:relative}
+.libtile .ltring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;background:var(--chip);border:4px solid var(--rsup)}
+.libtile.r-thief .ltring{border-color:var(--rthief)}.libtile.r-def .ltring{border-color:var(--rdef)}.libtile.r-atk .ltring{border-color:var(--ratk)}.libtile.r-ctl .ltring{border-color:var(--rctl)}
+.libtile .ltring .uimg{width:60px;height:60px;object-fit:contain}.libtile .ltrar{position:absolute;top:0;right:10px;width:22px;height:22px}
+.libtile b{font-size:13px;line-height:1.1;text-align:center}.libtile small{font-size:11px;color:var(--muted);font-weight:700}
 .ogh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:800;color:var(--muted);letter-spacing:.02em}.ogh:first-child{margin-top:0}
 .umgrid .ogh{margin:2px 0 -2px;font-size:11px}
 .umgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -310,10 +319,11 @@ body[data-view] .lobby>*{display:none}
 body[data-view] .lobby>.modal:not(.hidden){display:grid}
 body[data-view="home"] .lobby>#profilePanel,body[data-view="home"] .lobby>#newsPanel{display:block}
 body[data-view]:not([data-view="home"]):not([data-view="all"]) .lobby>#viewBar{display:flex}
-body[data-view="play"] .lobby>#playPanel,body[data-view="community"] .lobby>#profilePanel,body[data-view="community"] .lobby>#socialPanel:not(.hidden),body[data-view="rank"] .lobby>#rankPanel,body[data-view="rank"] .lobby>#metaPanel,body[data-view="news"] .lobby>#newsPanel,body[data-view="admin"] .lobby>#adminPanel{display:block}
+body[data-view="play"] .lobby>#playPanel,body[data-view="community"] .lobby>#profilePanel,body[data-view="community"] .lobby>#socialPanel:not(.hidden),body[data-view="rank"] .lobby>#rankPanel,body[data-view="rank"] .lobby>#metaPanel,body[data-view="news"] .lobby>#newsPanel,body[data-view="lib"] .lobby>#libPanel,body[data-view="admin"] .lobby>#adminPanel{display:block}
 body[data-view="all"] .lobby>*{display:revert}body[data-view="all"] .lobby>.homenav,body[data-view="all"] .lobby>.viewbar{display:none}body[data-view="all"] .lobby>.hidden{display:none}
 body[data-view]:not([data-view="all"]) .lobby{grid-template-columns:minmax(0,1fr)!important;grid-template-areas:none!important;grid-template-rows:none!important;max-width:1240px;margin:0 auto}
 body[data-view]:not([data-view="all"]) .lobby>*{grid-area:auto!important}
+body[data-view]:not([data-view="all"]) .lobby{width:100%!important;box-sizing:border-box}
 /* i grandi pulsanti */
 .homenav{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .hnav{display:grid;justify-items:center;align-content:center;gap:4px;padding:14px 10px 16px;border-radius:20px;border:3px solid color-mix(in srgb,var(--ink) 18%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 92%,#fff),var(--panel));color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 22%,transparent);transition:transform .12s,box-shadow .12s}
@@ -909,6 +919,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
         <button class="hnav" data-view="community"><img src="icons/home/community.webp" alt=""><b>Community</b><small>Amici, giocatori e profili</small></button>
         <button class="hnav" data-view="rank"><img src="icons/home/classifiche.webp" alt=""><b>Classifiche e risultati</b><small>Classifiche e Meta</small></button>
         <button class="hnav" data-view="news"><img src="icons/home/news.webp" alt=""><b>News</b><small>Novità e aggiornamenti</small></button>
+        <button class="hnav" data-view="lib"><span class="hnemo" aria-hidden="true">📖</span><b>Libreria</b><small>Personaggi, ordini e modalità</small></button>
         <button class="hnav hidden" data-view="admin" id="navAdmin"><img src="icons/home/admin.webp" alt=""><b>Amministrazione</b><small>Avvisi e notizie</small></button>
         <button class="hnav hn-resume hidden" id="homeResume"><b>↩</b><small id="homeResumeT">Rientra nella partita</small></button>
       </nav>
@@ -1057,6 +1068,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <ol class="rank" id="friendList"></ol>
       <div class="pager" id="friendPager"></div>
     </div>
+    <div class="panel" id="libPanel"></div>
     <div class="panel" id="rankPanel">
       <h3>Classifica <span class="seg" role="tablist"><button class="on" data-rt="classic">Classica</button><button data-rt="fog">🌫️ Nebbia</button><button data-rt="rumble">👑 Rumble</button></span></h3>
       <ol class="rank" id="rankList"><li class="empty">Caricamento…</li></ol>
@@ -3362,7 +3374,7 @@ function renderLib(){for(const b of document.querySelectorAll('[data-lt]'))b.cla
   const q=LIBT==='pg'||LIBT==='ord'?`<div class="libq"><input id="libQ" type="search" placeholder="Cerca: nome, ruolo, parola chiave (es. volante, invisibile, Nebbia)…" aria-label="Cerca nella libreria" autocomplete="off"><span id="libN"></span></div>`:'';
   $('libBody').innerHTML=q+(LIBT==='pg'?`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
     <p class="empty" style="margin:8px 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
-    <div class="tcggrid">${ks.map(k=>`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
+    <div class="tcggrid${LIBSMALL()?' libtiles':''}">${ks.map(k=>LIBSMALL()?libTile(k):`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
    :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${ordGrouped(Object.keys(ORDERS),k=>{const o=ORDERS[k];return `<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`})}</div>`
    :`<div class="libmod">${MODES.map(m=>`<div><b>${m[0]}</b>${m[1]}</div>`).join('')}</div>`);
   const inp=$('libQ');if(inp){inp.value=LIBQ;inp.oninput=()=>{LIBQ=inp.value;libFilter()};libFilter()}}
@@ -3372,9 +3384,12 @@ const normQ=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]
 function libFilter(){const ws=normQ(LIBQ).split(/\s+/).filter(Boolean),items=[...document.querySelectorAll('#libBody .tcggrid>.tcgbtn,#libBody .ords>.ord')];let n=0;
   for(const el of items){const txt=normQ(el.textContent+' '+[...el.querySelectorAll('img[alt]')].map(i=>i.alt).join(' '));const ok=ws.every(w=>txt.includes(w));el.hidden=!ok;if(ok)n++}
   const c=$('libN');if(c)c.textContent=ws.length?(n?`${n} risultati`:'Nessun risultato'):''}
+// sul telefono le carte intere sono troppo grandi: ritratti tondi con nome, ruolo e rarità; un tocco apre la carta completa
+const LIBSMALL=()=>innerWidth<760||innerHeight<520;
+function libTile(k){const d=UNITS[k],r=roleOf(k);return `<button class="tcgbtn libtile r-${r}" data-card="${k}:1" aria-label="Scheda ${d.n}"><span class="ltring">${IC(d)}</span><img class="ltrar" src="icons/card/rar${d.t}.webp" alt="${RARITY[d.t]}"><b>${d.n}</b><small>${ROLES[r].n}</small><span class="sr">${d.tags.join(' ')} ${d.d} ${d.beats||''} ${d.loses||''}</span></button>`}
 function openLib(){renderLib();$('libModal').classList.remove('hidden')}
 function closeLib(){$('libModal').classList.add('hidden');metaBack()}
-$('libBtn').onclick=openLib;
+$('libBtn').onclick=()=>{if(!G&&!VIEWALL){setView('lib');return}if(document.querySelector('#libPanel .libbox'))$('libModal').appendChild(document.querySelector('.libbox'));openLib()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-scroll]');if(!b)return;const t=$(b.dataset.scroll);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
 $('topLogout').onclick=()=>$('logoutBtn').click();
 document.addEventListener('click',e=>{const t=e.target.closest('[data-lt]');if(t){LIBT=t.dataset.lt;renderLib();return}
@@ -3509,13 +3524,14 @@ cv.addEventListener('pointerleave',()=>tip.classList.add('hidden'));
 let RAW=null,GUEST=(()=>{try{return sessionStorage.getItem('ff-guest')==='1'}catch(e){return false}})(),DB=null,UID=null,PROFILE=null,CANWRITE=true,ONLINE='loading',roomUnsub=null,BOARD=[];
 // ---------- home da app: banner con i grandi pulsanti, poi una sezione alla volta (Gioca, Community, Classifiche, News, Amministrazione) ----------
 // Nei test automatici si vede tutto insieme (vista "all"), tranne quando si prova proprio questo (?view=1).
-const VIEWS={home:['','Home'],play:['gioca','Gioca'],community:['community','Community'],rank:['classifiche','Classifiche e risultati'],news:['news','News'],admin:['admin','Amministrazione']};
+const VIEWS={home:['','Home'],lib:['libreria','Libreria'],play:['gioca','Gioca'],community:['community','Community'],rank:['classifiche','Classifiche e risultati'],news:['news','News'],admin:['admin','Amministrazione']};
 const VIEWIC={play:'gioca',community:'community',rank:'classifiche',news:'news',admin:'admin'};
 const VIEWALL=navigator.webdriver&&!/[?&]view=1/.test(location.search);
 function setView(v,push){if(VIEWALL){document.body.dataset.view='all';return}if(!VIEWS[v]||(v==='admin'&&!ISADMIN))v='home';
   document.body.dataset.view=v;$('viewT').textContent=VIEWS[v][1];$('viewIc').src=VIEWIC[v]?`icons/home/${VIEWIC[v]}.webp`:'';
   if(v==='play'){$('playModal').classList.remove('hidden');renderPlay()}
   if(v==='rank'){try{loadMeta();renderMeta()}catch(e){}}
+  if(v==='lib'){$('libPanel').appendChild(document.querySelector('.libbox'));renderLib()}else if(document.querySelector('#libPanel .libbox'))$('libModal').appendChild(document.querySelector('.libbox'))
   const h=VIEWS[v][0];if(push!==false&&('#'+h)!==(location.hash||'#'))try{history.pushState(null,'',h?'#'+h:location.pathname+location.search)}catch(e){}
   scrollTo(0,0);syncHome()}
 function syncHome(){$('navAdmin').classList.toggle('hidden',!ISADMIN);const r=$('resumeBtn');$('homeResume').classList.toggle('hidden',r.classList.contains('hidden'));$('homeResumeT').textContent=$('resumeTxt').textContent}
