@@ -7,7 +7,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   if(f==='/firebase-config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end('window.FF_FIREBASE=null;')}
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);window.__op=(i,n)=>openProfile(i,n);');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b)await b.click().catch(()=>{})}}if(all)return;await ps[0].waitForTimeout(150)}};
@@ -29,6 +29,21 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   await P.anna.bringToFront();await P.anna.waitForFunction(()=>document.getElementById('friendList').textContent.includes('BrunoS'),null,{timeout:10000});
   await P.bruno.waitForFunction(()=>document.getElementById('friendList').textContent.includes('AnnaS'),null,{timeout:10000});
   ok(true,'Anna e Bruno sono amici, per entrambi');
+  // profili: Anna apre quello di Bruno cliccando il nome, poi sceglie avatar e privacy nel proprio
+  {await P.anna.bringToFront();await P.anna.evaluate(()=>{const c=document.querySelector('#socialPanel');if(c)c.classList.remove('hidden')});
+   await P.anna.waitForSelector('#friendList [data-pid]',{timeout:10000});await P.anna.click('#friendList [data-pid]');await P.anna.waitForSelector('#profModal:not(.hidden)');
+   await P.anna.waitForFunction(()=>document.getElementById('pfNick').textContent.includes('BrunoS'),null,{timeout:5000});
+   ok((await P.anna.textContent('#pfActs')).includes('Amico')&&(await P.anna.textContent('#pfBody')).includes('Risultati per modalità'),'cliccando il nome di Bruno si apre il suo profilo, con statistiche e azioni');
+   await P.anna.click('#pfClose');await P.anna.click('#meProf');await P.anna.waitForSelector('#pfEdit:not(.hidden)');
+   await P.anna.click('[data-av="av:gatto"]');await P.anna.click('[data-priv="friends"]');await P.anna.waitForTimeout(500);
+   const me=await P.anna.evaluate(async()=>{const u=new URLSearchParams(location.search).get('u');return JSON.parse(localStorage.getItem('mockdb:players/'+u)||'{}')});
+   ok(me.avatar==='av:gatto'&&me.privacy==='friends','Anna sceglie l\'avatar e mostra il profilo solo agli amici');await P.anna.click('#pfClose');
+   // Carla (non amica) non vede le statistiche di Anna
+   await P.carla.bringToFront();const aid=await P.anna.evaluate(()=>new URLSearchParams(location.search).get('u'));
+   await P.carla.evaluate(id=>window.__op(id,'AnnaS'),aid);await P.carla.waitForSelector('#profModal:not(.hidden) .pflock',{timeout:5000});
+   ok(true,'Carla, che non è amica di Anna, non vede le sue statistiche');
+   await P.carla.click('[data-pfa="block"]');await P.carla.waitForTimeout(500);ok((await P.carla.textContent('#pfMsg')).includes('bloccato'),'Carla può bloccare Anna');
+   await P.carla.click('[data-pfa="block"]');await P.carla.waitForTimeout(300);await P.carla.click('#pfClose')}
   // chat globale: il messaggio di Bruno arriva ad Anna con l'orario, e si rilegge anche al ritorno sulla pagina
   {const op=async p=>{if(!(await p.evaluate(()=>document.getElementById('chatDock').classList.contains('open'))))await p.click('#cdHead')};
    await P.bruno.bringToFront();await op(P.bruno);await P.bruno.fill('#cdIn','Ciao a tutti dalla globale');await P.bruno.click('#cdSend');
