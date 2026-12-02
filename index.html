@@ -2121,25 +2121,50 @@ function makePool(variant,rng,big,ex=[],force=[]){
   return pool;
 }
 const avail=(k,round)=>(UNITS[k].minRound||1)<=round&&(UNITS[k].t<3||round>=3);
-function rollUnit(rng,round){
+// ---------- equilibrio dei ruoli nel market ----------
+// Ogni giocatore ha la sua memoria di cosa gli è uscito (ladri, attacco, difesa, controllo, supporto), che sbiadisce di market in market.
+// Il ruolo che è uscito meno del giusto diventa più probabile, quello uscito troppo meno probabile; in più dopo un market
+// senza ladri il successivo ne ha sempre almeno uno, e in un market non ci sono più di 3 carte dello stesso ruolo.
+const MIXR=['thief','atk','def','ctl','sup'],MIXDECAY=.7,MIXMAX=3;
+const mixOf=p=>p&&(p.mix||(p.mix={n:0,c:{thief:0,atk:0,def:0,ctl:0,sup:0},dry:0}));
+function mixWeight(p,k,cur){const m=mixOf(p);if(!m)return 1;const r=roleOf(k);
+  if(cur&&cur.filter(t=>t&&roleOf(t)===r).length>=MIXMAX)return 0;
+  const tot=m.n+(cur?cur.filter(Boolean).length:0);if(tot<1)return 1;
+  const seen=(m.c[r]||0)+(cur?cur.filter(t=>t&&roleOf(t)===r).length:0),want=tot/MIXR.length;
+  return Math.max(.3,Math.min(3,1+1.6*(want-seen)/Math.max(1,want)))}
+function pickW(L,rng,w){const ws=L.map(w),T=ws.reduce((a,x)=>a+x,0);if(!(T>0))return L[Math.floor(rng()*L.length)];let r=rng()*T;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i]}return L[L.length-1]}
+function rollUnit(rng,round,p,cur){
+  const pk=L=>p?pickW(L,rng,k=>mixWeight(p,k,cur)):L[Math.floor(rng()*L.length)];
   const w=round<=2?[.62,.38,0]:round<=4?[.4,.42,.18]:[.3,.45,.25];
   const r=rng(); let tier=r<w[0]?1:r<w[0]+w[1]?2:3;
   let base=(G&&G.pool)||Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
   if(G&&G.rmb&&!G.rmb.noCount) base=base.filter(k=>(G.rmb.counts[k]||0)>0);
   // Principiante: tutti i personaggi del livello con la stessa probabilità (lo Spazzino è l'unico Non comune e altrimenti uscirebbe in un terzo delle carte)
-  if(G&&G.lvl===1){const all=base.filter(k=>avail(k,round));if(all.length)return all[Math.floor(rng()*all.length)]}
+  if(G&&G.lvl===1){const all=base.filter(k=>avail(k,round));if(all.length)return pk(all)}
   let pool=base.filter(k=>UNITS[k].t===tier&&avail(k,round));
   while(!pool.length&&tier>1){tier--;pool=base.filter(k=>UNITS[k].t===tier&&avail(k,round))}
   if(!pool.length) pool=base.filter(k=>avail(k,round));
-  return pool[Math.floor(rng()*pool.length)];
+  // dentro la rarità estratta si sceglie il personaggio pesando il suo ruolo; se nessun ruolo è ammesso (tutti già a 3) si torna al caso
+  return pool.length?(pool.some(k=>mixWeight(p,k,cur)>0)||!p?pk(pool):pool[Math.floor(rng()*pool.length)]):undefined;
 }
+// dopo un market senza ladri il successivo ne ha almeno uno (preso tra quelli disponibili in questo round), e si aggiorna la memoria dei ruoli
+function mixAfter(p,rng,round,fresh){const m=mixOf(p);if(!m)return;
+  if(!p.shop.some(t=>t&&roleOf(t)==='thief')&&m.dry>=1){
+    let base=(G&&G.pool)||Object.keys(UNITS).filter(k=>!UNITS[k].hidden);if(G&&G.rmb&&!G.rmb.noCount)base=base.filter(k=>(G.rmb.counts[k]||0)>0);
+    const th=base.filter(k=>roleOf(k)==='thief'&&avail(k,round));const slots=fresh.filter(i=>p.shop[i]);
+    if(th.length&&slots.length){const i=slots[Math.floor(rng()*slots.length)];p.shop[i]=th[Math.floor(rng()*th.length)];if(p.shopStar)p.shopStar[i]=1}}
+  m.dry=p.shop.some(t=>t&&roleOf(t)==='thief')?0:m.dry+1;
+  for(const r of MIXR)m.c[r]*=MIXDECAY;m.n*=MIXDECAY;
+  for(const i of fresh){const t=p.shop[i];if(t){m.c[roleOf(t)]=(m.c[roleOf(t)]||0)+1;m.n++}}}
 function rollShop(p,rng,round){
   const prevShop=p.locked&&p.shop?p.shop.slice():[];
   // market bloccato: restano le carte non comprate, si riempiono solo gli spazi vuoti, poi si sblocca
-  if(p.locked&&p.shop){const st=p.shopStar||[];p.shopStar=p.shop.map((t,i)=>t?(st[i]||1):1);p.shop=p.shop.map(t=>t||rollUnit(rng,round));p.locked=false}
-  else{p.shop=Array.from({length:5},()=>rollUnit(rng,round));p.shopStar=[1,1,1,1,1];
+  let fresh=[];
+  if(p.locked&&p.shop){const st=p.shopStar||[];p.shopStar=p.shop.map((t,i)=>t?(st[i]||1):1);const cur=p.shop.slice();for(let i=0;i<cur.length;i++)if(!cur[i]){cur[i]=rollUnit(rng,round,p,cur);fresh.push(i)}p.shop=cur;p.locked=false}
+  else{const cur=[];for(let i=0;i<5;i++)cur.push(rollUnit(rng,round,p,cur));p.shop=cur;fresh=[0,1,2,3,4];p.shopStar=[1,1,1,1,1];
     // dal round 15 una delle carte è già ★★ (costa il doppio, +2 se resta sotto 5 oro)
     if(round>=STAR2_ROUND){const i=Math.floor(rng()*5),t=p.shop[i];if(t&&!(G&&G.rmb&&!G.rmb.noCount&&(G.rmb.counts[t]||0)<3))p.shopStar[i]=2}}
+  mixAfter(p,rng,round,fresh);
   const ks=Object.keys(ORDERS).filter(k=>!ORDERS[k].duo||(G&&G.mode==='duo')); const a=ks[Math.floor(rng()*ks.length)]; let b=a;
   while(b===a) b=ks[Math.floor(rng()*ks.length)];
   p.orders=[a,b];
@@ -4404,7 +4429,7 @@ function handleRoom(d){
 const RESK='ff-resume';
 function saveResume(){if(!G||G.mode!=='pvp'||G.finished||!G.opts||G.spec)return;
   try{localStorage.setItem(RESK,JSON.stringify({opts:G.opts,round:G.round,score:G.score,lost:G.lost,bribeGold:G.bribeGold||[0,0],lastComp:G.lastComp,
-    players:G.players.map(p=>({board:p.board,gold:p.gold,shop:p.shop,shopStar:p.shopStar,orders:p.orders,locked:p.locked,uidc:p.uidc})),at:Date.now(),uid:UID}))}catch(e){}}
+    players:G.players.map(p=>({board:p.board,gold:p.gold,shop:p.shop,shopStar:p.shopStar,orders:p.orders,locked:p.locked,uidc:p.uidc,mix:p.mix})),at:Date.now(),uid:UID}))}catch(e){}}
 function clearResume(){try{localStorage.removeItem(RESK)}catch(e){}renderResume()}
 function getResume(){try{const r=JSON.parse(localStorage.getItem(RESK)||'null');if(r&&r.uid===UID&&Date.now()-r.at<3*3600e3)return r}catch(e){}return null}
 function renderResume(){const r=!G&&getResume();$('resumeBtn').classList.toggle('hidden',!r);setTimeout(syncHome,0);if(r)$('resumeTxt').textContent=`Rientra nella partita con ${r.opts.oppName||'l\'avversario'} (round ${r.round})`}
