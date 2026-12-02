@@ -232,6 +232,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .banner h2{font-size:clamp(22px,3.6vw,34px);color:#ffe27a}
 .banner p{margin:0;color:#eef0e0}
 @keyframes pulse{0%,100%{box-shadow:0 8px 0 #2f6a1a,0 0 0 0 rgba(143,211,107,.7)}50%{box-shadow:0 8px 0 #2f6a1a,0 0 0 12px rgba(143,211,107,0)}}
+.nwrfull{margin-top:8px}.nwrfull summary{cursor:pointer;font-weight:800}.nwrfull td.wrout{color:var(--bad);font-weight:800}
 .specrep{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:13px;color:#eef0e0}.specrep .btn{padding:4px 10px;font-size:13px}
 .bscore{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);margin:0 0 8px}
 .bsp{display:grid;justify-items:center;gap:4px;min-width:84px;max-width:150px}.bsp img,.bsbot{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.bsp img{border-bottom:4px solid #2f6fe0;border-radius:0 0 6px 6px;padding-bottom:2px}.bsp.r img{border-bottom-color:#d23f2d}.bsbot{border-radius:50%;background:#fff8e0;border:3px solid #2f6fe0;display:grid;place-items:center;font-size:32px}
@@ -502,7 +503,8 @@ body[data-view="play"] #playModal .playbox>.row:first-child{display:none}body[da
 .tstars{position:absolute;right:8px;bottom:6px;color:#ffd54a;font-size:16px;text-shadow:0 1px 2px rgba(0,0,0,.6);letter-spacing:1px}
 .tabil{position:absolute;left:6px;bottom:6px;display:flex;gap:3px;z-index:1}
 /* in alto sull'immagine: a sinistra la rarità, a destra modalità e round di uscita (icone: il nome compare al passaggio) */
-.trar{position:absolute;left:5px;top:5px;z-index:1;display:none}.cmbox .trar{display:block}/* la categoria è un'informazione secondaria: solo nel dettaglio della carta */.tcat{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fffaf0;border:2px solid rgba(60,40,10,.35);font-size:15px;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35)}.cmbox .trar .tcat{width:32px;height:32px;font-size:19px}.tcg.compact .trar .tcat{width:22px;height:22px;font-size:13px}.trole .trr{width:14px;height:14px;vertical-align:-2px;margin-left:4px;filter:drop-shadow(0 0 1px rgba(255,255,255,.8))}.tmode{position:absolute;right:5px;top:5px;display:flex;gap:3px;z-index:1}
+.trar{position:absolute;left:5px;top:5px;z-index:1;display:none}.cmbox .trar{display:block}/* la categoria è un'informazione secondaria: solo nel dettaglio della carta */.tpic{text-decoration:underline dotted;cursor:help}.tcatw{color:inherit}
+.tcat{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fffaf0;border:2px solid rgba(60,40,10,.35);font-size:15px;line-height:1;box-shadow:0 1px 2px rgba(0,0,0,.35)}.cmbox .trar .tcat{width:32px;height:32px;font-size:19px}.tcg.compact .trar .tcat{width:22px;height:22px;font-size:13px}.trole .trr{width:14px;height:14px;vertical-align:-2px;margin-left:4px;filter:drop-shadow(0 0 1px rgba(255,255,255,.8))}.tmode{position:absolute;right:5px;top:5px;display:flex;gap:3px;z-index:1}
 .trar img,.tmode img{width:26px;height:26px;display:block;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45))}
 .libq{display:flex;align-items:center;gap:10px;margin:10px 0}.libq input{flex:1;font:inherit;font-size:16px;padding:9px 14px;border-radius:999px;border:2px solid var(--line);background:var(--card,#fff);color:inherit}.libq span{font-size:13px;font-weight:800;color:var(--muted);white-space:nowrap}
 .tnew{align-self:center;font-size:10px;font-weight:800;background:#d23f2d;color:#fff;border-radius:99px;padding:1px 7px;box-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -1875,12 +1877,14 @@ const UNITS={
    d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
    riccio:{n:'Riccio',i:'🦔',t:1,cost:1,nuovo:true,max1:true,tags:['Animale','Piccolo'],hp:50,dmg:0,spd:35,role:'guard',ai:'riccio',spines:[0,24,45,75],
    d:"Massimo 1 in campo. Sta sopra il tuo uovo. Spine: ogni ladro che tocca l'uovo subisce 24 danni (45 a ★★, 75 a ★★★). Poi segue il ladro e, se l'uovo torna nel nido, ci risale sopra.",beats:'Topi, Faina, Lepre, Gazza ladra',loses:'Tartaruga, Ladro, Talpa, Lupo'},
-   picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:34,dmg:6,spd:88,rng:18,cd:1,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
+   picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:44,dmg:7,spd:88,rng:18,cd:1,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
    d:"Volante. Caccia le costruzioni: va prima su esche e strutture nemiche e fa loro danno ×3. Toc-toc: ogni colpo su una costruzione stordisce per un attimo i nemici entro 60. Contro i personaggi fa metà danno.",beats:'Carpentiera, Apicoltore, Mais, Spaventapasseri, Contadina',loses:'Falco, Cacciatrice, Corvo, Gatto'},
-   serpente:{n:'Serpente',i:'🐍',t:3,cost:4,nuovo:true,tags:['Animale'],hp:40,dmg:0,spd:40,rng:80,cd:1,role:'guard',ai:'serpente',invis:999,bites:3,
-   d:"Invisibile e fermo: non si può colpire. Morso: tre volte per round avvelena chi gli passa entro 80: perde il 5% della vita massima al secondo (fino a 1 di vita) e va a metà velocità. Scoperto, striscia in un altro punto e si nasconde. Immuni: Tasso e Tartaruga nel guscio.",beats:'Mucca, Asino, Montone, Toro, Cinghiale',loses:'Corvo, Gufo, Falco, Veterinario, Tasso'},
-   tasso:{n:'Tasso',i:'🦡',t:3,cost:4,nuovo:true,tags:['Animale','Scavatore'],hp:110,dmg:9,spd:70,rng:18,cd:1,role:'hunter',ai:'tasso',
-   d:"Scavatore: parte sottoterra e scava fino alla costruzione nemica più vicina, passando sotto le staccionate; sbuca sotto di lei e il primo colpo fa danno ×3. Poi attacca il nemico più vicino. Fiuta il Serpente entro 120 e lo scopre.",beats:'Carpentiera, Apicoltore, Mais, Contadina, Serpente',loses:'Corvo, Gatto, Tacchino, Lupo'},
+   serpente:{n:'Serpente',i:'🐍',t:3,cost:4,nuovo:true,tags:['Animale'],hp:85,dmg:0,spd:70,rng:80,cd:1,role:'guard',ai:'serpente',invis:999,bites:4,
+   d:"Invisibile e fermo: non si può colpire. Morso: quattro volte per round avvelena chi gli passa entro 80: perde il 5% della vita massima al secondo finché non viene curato, e va a metà velocità. Dopo ogni morso (o se lo scoprono) si vede e striscia in un altro punto a nascondersi. Immuni: Tasso e Tartaruga nel guscio.",beats:'Mucca, Asino, Montone, Toro, Cinghiale',loses:'Corvo, Gufo, Falco, Veterinario, Tasso'},
+   tasso:{n:'Tasso',i:'🦡',t:3,cost:4,nuovo:true,tags:['Animale'],hp:110,dmg:9,spd:70,rng:18,cd:1,role:'hunter',advance:true,digger:12,
+   d:"Scavatore: quando una staccionata nemica gli sbarra la strada scava una galleria (ricarica 12 s): una buca di qua, una di là, e passa sotto. Gli alleati a terra usano la galleria. Le buche sono costruzioni: se ne distruggono una, crollano tutte e due e chi è dentro subisce 20 danni e risale. Fiuta il Serpente entro 120 e lo scopre.",beats:'Carpentiera, Castoro, Serpente, Mucca',loses:'Corvo, Gatto, Lupo, Picchio, Spazzino'},
+   buca:{n:'Buca',i:'🕳️',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:70,dmg:0,spd:0,role:'static',
+   d:"Galleria del Tasso: gli alleati a terra ci passano sotto le staccionate. Se crolla, crolla anche l'altra.",beats:'',loses:''},
    cinghiale:{n:'Cinghiale',i:'🐗',t:1,cost:3,nuovo:true,tags:['Animale'],hp:90,dmg:7,spd:70,rng:18,cd:1,role:'hunter',advance:true,noLure:true,bonus:{Esca:2,Struttura:2},bonusCat:{domestico:1.25},charge:true,chargeCd:999,chargeDmg:10,chargeNoStun:true,
    d:"Testardo: ignora le esche. Danno ×2 a esche e strutture. Carica: all'inizio del round travolge il primo nemico che incontra (10 danni). Selvatico: +25% di danno ai Domestici.",beats:'Mais, Spaventapasseri, Puzzola, Apicoltore, Carpentiera, Chioccia',loses:'Cacciatrice, Lupo, Galli-co'},
    cuculo:{n:'Cuculo',i:'🐦',t:3,cost:4,nuovo:true,tags:['Animale','Volante','Ladro'],hp:30,dmg:0,spd:85,carry:.55,flying:true,role:'thief',guardDmg:4,cuckoo:[0,4,5,5],
@@ -1933,8 +1937,9 @@ const P3={
  trombettiere:{n:"Fanfara",d:"Suona la carica ogni 9 secondi.",m:{bugleRepeat:9}},
  riccio:{n:"Palla di spine",d:"Se il ladro lascia cadere l'uovo, il Riccio si appallottola, rotola fino all'uovo e lo riporta subito nel nido.",m:{rollBack:true}},
  picchio:{n:"Martello pneumatico",d:"Colpisce le costruzioni il doppio più veloce e il toc-toc arriva fino a 100.",m:{knock:100,objCd:.5}},
- serpente:{n:"Nido di vipere",d:"Morde 4 volte per round.",m:{bites:4}},
- tasso:{n:"Galleria",d:"Quando sbuca lascia una galleria: per il resto del round i ladri alleati passano sotto le staccionate nemiche.",m:{tunnel:true}},
+ serpente:{n:"Nido di vipere",d:"Morde 6 volte per round.",m:{bites:6}},
+ tasso:{n:"Rete di gallerie",d:"Scava una galleria ogni 5 s e le buche hanno il doppio della vita.",m:{digger:5,holeHp:2}},
+ buca:{n:"Galleria",d:"Solo dal Tasso.",m:{}},
  cinghiale:{n:"Pelle dura",d:"Immune ai danni ad area: nubi della Puzzola, api dell'Arnia e fumo dell'Apicoltore.",m:{thickHide:true}},
  cuculo:{n:"Covata altrui",d:"L'uovo finto si schiude dopo 4 s: nel nido nemico nasce un Pullo, ladro volante con la stessa velocità e metà della vita, che va a rubare a sua volta.",m:{hatch:4}},
  cucbaby:{n:"Covata altrui",d:"Nasce solo dalla schiusa dell'uovo finto del Cuculo ★★★.",m:{}},
@@ -2240,6 +2245,9 @@ let EVO=null;
 document.addEventListener('click',e=>{const t=e.target.closest('[data-evo]');if(!t||EVO==null)return;const p=ME(),b=p&&p.board.find(x=>x.uid===EVO);
   if(b){b.type=t.dataset.evo;delete b.evoPending;if(!G.tutorial&&!G.spec){G.myBuys=G.myBuys||{};G.myBuys[b.type]=(G.myBuys[b.type]||0)+1;G.myAch=G.myAch||{};G.myAch.goat3=(G.myAch.goat3||0)+1}// per l'avatar: quante volte la Capretta è cresciuta in Becco o Capra da latte
     toast(`La Capretta è diventata ${UNITS[b.type].n}!`)}EVO=null;$('evoModal').classList.add('hidden');renderAll()});
+// massimo 1 in campo (Riccio): una seconda copia resta in panchina
+const max1Block=(p,b)=>!!(UNITS[b.type]&&UNITS[b.type].max1&&p.board.some(x=>x!==b&&!x.bench&&x.type===b.type));
+const MAX1MSG=k=>`${UNITS[k].n}: massimo 1 in campo, l'altro resta in panchina.`;
 function buyUnit(p,i,rng){
   const type=p.shop[i]; if(!type) return 'none';
   if(type==='capretta'&&p.board.some(b=>UNITS[b.type]&&UNITS[b.type].evo)) return 'evolved';
@@ -2251,7 +2259,7 @@ function buyUnit(p,i,rng){
     if(p.board.length>=MAXB+MAXBENCH&&twos.length<2) return 'full';
     p.gold-=c;p.shop[i]=null;p.shopStar[i]=1;if(RC)G.rmb.counts[type]-=3;
     if(twos.length>=2){const k3=twos[0];k3.star=3;const rm=twos.slice(1,3);p.board=p.board.filter(b=>!rm.includes(b));evolveGoat(p,k3);return 'merged3'}
-    p.board.push({uid:++p.uidc,type,star:2,order:null,bench:onF>=MAXB,...defaultPos(type,onF,rng)});return onF>=MAXB?'bench':'ok'}
+    const bn=onF>=MAXB||max1Block(p,{type});p.board.push({uid:++p.uidc,type,star:2,order:null,bench:bn,...defaultPos(type,onF,rng)});return bn?'bench':'ok'}
   const same=p.board.filter(b=>b.type===type&&b.star===1);
   if(p.board.length>=MAXB+MAXBENCH&&same.length<2) return 'full';
   p.gold-=c; p.shop[i]=null; if(RC) G.rmb.counts[type]--;
@@ -2260,7 +2268,7 @@ function buyUnit(p,i,rng){
     if(twos.length>=3){const k3=twos[0];k3.star=3;if(!k3.order)k3.order=(twos.find(b=>b.order)||{}).order||null;const rm=twos.slice(1,3);p.board=p.board.filter(b=>!rm.includes(b));evolveGoat(p,k3);return 'merged3'}
     return 'merged'}
   const onField=p.board.filter(b=>!b.bench).length;
-  p.board.push({uid:++p.uidc,type,star:1,order:null,bench:onField>=MAXB,...defaultPos(type,onField,rng)});
+  const bn1=onField>=MAXB||max1Block(p,{type});p.board.push({uid:++p.uidc,type,star:1,order:null,bench:bn1,...defaultPos(type,onField,rng)});if(bn1&&onField<MAXB&&p.isMe)toast(MAX1MSG(type));
   return onField>=MAXB?'bench':'ok';
 }
 function sellUnit(p,uid){const b=p.board.find(x=>x.uid===uid);if(b&&G&&G.rmb&&!p.ghost)G.rmb.counts[b.type]=(G.rmb.counts[b.type]||0)+[0,1,3,9][b.star];p.board=p.board.filter(x=>x.uid!==uid);p.gold+=b?b.star||1:0}
@@ -2580,7 +2588,7 @@ function moveTo(u,tx,ty,dt,S){
       if(da>14&&da/K+dat<dd*.97){tx=a.x;ty=a.y;u.via=a.id}
       const vx=tx-u.x,vy=ty-u.y,L=Math.hypot(vx,vy)||1,cos=da>8?((a.x-u.x)*vx+(a.y-u.y)*vy)/(L*da):0;
       if(cos>.94){sp*=K;u.lb=.2;if(!u.laneC){u.laneC=1;achAdd(S,a.side,'lane')}}
-      if(a.def.laneHeal&&da<30) u.hp=Math.min(u.maxHp,u.hp+a.def.laneHeal*dt)}}
+      if(a.def.laneHeal&&da<30){u.hp=Math.min(u.maxHp,u.hp+a.def.laneHeal*dt);u.poison=0}}}
   const dx=tx-u.x,dy=ty-u.y,d=Math.hypot(dx,dy); if(d<1) return;
   const s=Math.min(d,sp*dt); u.x+=dx/d*s; u.y+=dy/d*s;
   // staccionate nemiche: chi va a terra ci gira intorno (o, se armato, le abbatte)
@@ -2591,7 +2599,7 @@ function moveTo(u,tx,ty,dt,S){
       if(bx-Math.abs(ox)<=by-Math.abs(oy)){u.x=w.x+(ox>=0?bx:-bx);
         const sg=Math.abs(ty-w.y)>by?Math.sign(ty-w.y):(oy>=0?1:-1);u.y+=sg*s*.9}
       else u.y=w.y+(oy>=0?by:-by);
-      u.wallHit=w}}
+      u.wallHit=w;tunnelEnter(u,w,S)}}
   if(Math.abs(dx)>3) u.face=dx>0?1:-1;
   u.x=clamp(u.x,14,W-14); u.y=clamp(u.y,16,H-16);
   if(S.plots&&S.plots.length&&!u.def.flying&&!u.underground) pushOut(u,S,!!u.def.swim);
@@ -2619,7 +2627,7 @@ function damage(t,amt,S,src){
   if(t.disguised&&amt>=1){t.disguised=false;fx(S,t.x,t.y-20,'Smascherata!','#fff6c4')}
   if(t.hp<=0&&t.alive){
     if(t.lives>0){t.lives--;t.hp=t.maxHp*.5;fx(S,t.x,t.y-24,'Sette vite!','#fff6c4');log(S,`${nm(t)} si rialza!`);return}
-    t.alive=false; fx(S,t.x,t.y-10,'💀');if(src&&src.type&&src.side!=null&&src.side!==t.side)achAdd(S,src.side,'k:'+src.type+':'+t.type);
+    t.alive=false; fx(S,t.x,t.y-10,'💀');if(t.type==='buca')tunnelCollapse(t,S);if(t.type==='staccionata')for(const h of S.units)if(h.alive&&h.type==='buca'&&h.fence===t.id)h.alive=false;if(src&&src.type&&src.side!=null&&src.side!==t.side)achAdd(S,src.side,'k:'+src.type+':'+t.type);
     if(src&&src.def&&src.def.fullSlow&&t.def.tags.includes('Piccolo')&&t.def.tags.includes('Animale')){src.fed=(src.fed||0)+1;fx(S,src.x,src.y-24,'sazio','#ffe6a8')}
     if(t.fake){const f=t.fake;f.state='home';f.x=f.hx;f.y=f.hy;f.carrier=null;t.fake=null}
     if(t.def.fakeEgg) for(const f of S.fakes) if(f.owner===t.id){if(f.state==='carried'){const c=S.units.find(x=>x.id===f.carrier);if(c)c.fake=null}f.state='gone'}
@@ -2781,24 +2789,34 @@ const WILDAI={
     return false},
   // Serpente: resta fermo e invisibile; morde chi gli passa vicino; se lo scoprono (o il Tasso lo fiuta) striscia altrove e si nasconde di nuovo
   serpente(u,S,dt){if(u.hid===undefined){u.hid=true;u.bitten=0}
-    if(S.units.some(x=>x.alive&&x.side!==u.side&&x.type==='tasso'&&!x.underground&&dist(x,u)<120)&&u.invis>0){u.invis=0;fx(S,u.x,u.y-20,'fiutato!','#fff6c4')}
-    if(u.invis<=0&&u.hid){u.hid=false;const a=S.rng()*6.283;u.dest={x:clamp(u.x+Math.cos(a)*140,30,W-30),y:clamp(u.y+Math.sin(a)*140,30,H-30)}}
+    if(S.units.some(x=>x.alive&&x.side!==u.side&&x.type==='tasso'&&!x.tun&&dist(x,u)<120)&&u.invis>0){u.invis=0;fx(S,u.x,u.y-20,'fiutato!','#fff6c4')}
+    if(u.invis<=0&&u.hid){u.hid=false;const a=S.rng()*6.283;u.dest={x:clamp(u.x+Math.cos(a)*60,30,W-30),y:clamp(u.y+Math.sin(a)*60,30,H-30)}}
     if(!u.hid){moveTo(u,u.dest.x,u.dest.y,dt,S);if(dist(u,u.dest)<8){u.hid=true;u.invis=999;u.dest=null;fx(S,u.x,u.y-20,'si nasconde','#d8f0a0')}return true}
     if(u.bitten<(u.def.bites||1)&&u.cd<=0){const t=S.units.find(e=>e.alive&&e.side!==u.side&&e.role!=='static'&&!e.underground&&!e.def.flying&&dist(e,u)<u.def.rng&&!poisonImmune(e)&&!(e.poison>0));
-      if(t){u.bitten++;u.cd=1;t.poison=t.maxHp*.05;u._at=performance.now();fx(S,t.x,t.y-22,'avvelenato!','#c9f07a');log(S,`${nm(u)} morde ${nm(t)}`);achAdd(S,u.side,'poison')}}
+      if(t){u.bitten++;u.cd=1;t.poison=t.maxHp*.05;u.invis=0;// dopo il morso si scopre e striscia altrove a nascondersi
+        u._at=performance.now();fx(S,t.x,t.y-22,'avvelenato!','#c9f07a');log(S,`${nm(u)} morde ${nm(t)}`);achAdd(S,u.side,'poison')}}
     return true},
-  // Tasso: parte sottoterra verso la costruzione nemica più vicina e sbuca sotto di lei; senza costruzioni combatte come gli altri
-  tasso(u,S,dt){if(u.emerged)return false;
-    const objs=S.units.filter(e=>e.alive&&e.side!==u.side&&e.role==='static'&&e.def.tags.includes('Oggetto')&&!e.def.flying);
-    let t=null,bd=1e9;for(const e of objs){const d=dist(u,e);if(d<bd){bd=d;t=e}}
-    if(!t){if(u.underground){u.underground=false;fx(S,u.x,u.y-20,'sbuca','#ffe6a8')}u.emerged=true;return false}
-    if(u.emerged===undefined){u.emerged=false;u.underground=true;fx(S,u.x,u.y-20,'scava','#ffe6a8')}
-    moveTo(u,t.x,t.y,dt,S);
-    if(dist(u,t)<20){u.underground=false;u.emerged=true;u.surprise=true;achAdd(S,u.side,'badger');fx(S,u.x,u.y-26,'SBUCA!','#ffe6a8');log(S,`${nm(u)} sbuca sotto ${nm(t)}`);
-      if(u.def.tunnel){(S.tunnel=S.tunnel||[false,false])[u.side]=true;fx(S,u.x,u.y-40,'galleria!','#ffe6a8')}}
-    return true}};
+};
 const poisonImmune=e=>e.type==='tasso'||e.shellT>0;
+// ---------- gallerie del Tasso ----------
+// Una galleria è una coppia di buche (costruzioni) ai due lati di una staccionata nemica. Chi entra resta sottoterra per un attimo e risale dall'altra parte.
+function digTunnel(u,w,S){const sg=Math.sign(u.x-w.x)||1,off=FENCE_W+26,y=clamp(u.y,24,H-24),id=S.nextId;
+  const mk=x=>{const h=spawn({type:'buca',star:1,order:null,px:u.side?W-x:x,py:y},u.side,S.nextId++);h.x=x;h.y=y;h.owner=u.id;h.maxHp=h.hp=70*(u.def.holeHp||1);S.units.push(h);return h};
+  const a=mk(w.x+sg*off),b=mk(w.x-sg*off);a.pair=b.id;b.pair=a.id;a.fence=b.fence=w.id;
+  u.digCd=u.def.digger;achAdd(S,u.side,'badger');fx(S,u.x,u.y-24,'scava una galleria!','#ffe6a8');log(S,`${nm(u)} scava una galleria sotto la staccionata`);tunnelEnter(u,w,S)}
+function tunnelEnter(u,w,S){if(u.tun||u.def.flying||u.role==='static'||u.carrying!==null&&!canCarry(u))return;
+  const hs=S.units.filter(h=>h.alive&&h.type==='buca'&&h.side===u.side&&h.fence===w.id);if(hs.length<2)return;
+  const from=hs.sort((a,b)=>dist(u,a)-dist(u,b))[0],to=S.units.find(h=>h.id===from.pair);if(!to||dist(u,from)>60)return;
+  u.tun={hole:from.id,pair:to.id,t:0,T:.8,fx:u.x,fy:u.y,tx:to.x,ty:to.y};u.underground=true}
+function tunnelTick(u,S,dt){const T=u.tun;T.t+=dt;const k=Math.min(1,T.t/T.T);u.x=T.fx+(T.tx-T.fx)*k;u.y=T.fy+(T.ty-T.fy)*k;
+  if(k>=1){u.tun=null;u.underground=false;fx(S,u.x,u.y-20,'risale','#ffe6a8')}}
+// una buca distrutta fa crollare anche l'altra; chi è nella galleria si fa male e risale dove si trova
+function tunnelCollapse(h,S){const o=S.units.find(x=>x.id===h.pair);if(o&&o.alive){o.alive=false;fx(S,o.x,o.y-14,'crolla!','#ffb0a0')}
+  for(const u of S.units)if(u.alive&&u.tun&&(u.tun.hole===h.id||u.tun.pair===h.id)){u.tun=null;u.underground=false;fx(S,u.x,u.y-22,'galleria crollata!','#ffb0a0');damage(u,20,S,{side:1-u.side,def:{n:'Crollo'},star:1})}
+  log(S,'La galleria crolla')}
 function think(u,S,dt){
+  if(u.tun){tunnelTick(u,S,dt);return}
+  if(u.digCd>0)u.digCd-=dt;
   if(u.role==='static'||u.stun>0) return;
   if(u.sleep>0){if(S.units.some(e=>e.alive&&(e.type==='oca'||e.type==='trombettiere')&&dist(e,u)<140)){u.sleep=0;fx(S,u.x,u.y-24,'sveglia!','#ffe680')}else{u.sleep-=dt;return}}
   if(u.shellT>0) return;
@@ -2809,6 +2827,7 @@ function think(u,S,dt){
     else{u.buildT=(u.buildT||0)+dt;if(!u.buildFx){u.buildFx=1;fx(S,u.x,u.y-24,'costruisce un ponte','#ffe6a8')}
       if(u.buildT<u.def.bridge)return;u.built=true;if(!S.bridges.some(b=>Math.abs(b-site.y)<2*BW+6)){S.bridges.push(site.y);log(S,`${nm(u)} costruisce un nuovo ponte`)}
       u.role='hold';u.hold=site;u.leash=120;return}}
+  {const wh=u.wallHit;if(wh&&wh.alive&&u.def.digger&&!(u.digCd>0)&&!u.tun){u.wallHit=null;digTunnel(u,wh,S);return}}
   {const wh=u.wallHit;u.wallHit=null;if(wh&&wh.alive&&u.dmg>0&&u.carrying===null&&canTarget(u,wh)){if(Math.hypot(Math.max(0,Math.abs(u.x-wh.x)-FENCE_W),Math.max(0,Math.abs(u.y-wh.y)-wh.def.wall*FENCE_L))<=u.def.rng+6){if(u.cd<=0)attack(u,wh,S)}else moveTo(u,wh.x,wh.y,dt,S);return}}
   if(u.chargeT>0&&u.chDir){moveTo(u,u.x+u.chDir.x*60,u.y+u.chDir.y*60,dt,S);return}
   if(u.wait>0){u.wait-=dt;return}
@@ -2826,7 +2845,7 @@ function think(u,S,dt){
   if(u.order==='ritirata'){
     if(u.hp<u.maxHp*.35) u.retreat=true;
     if(u.retreat){ if(u.hp>=u.maxHp*.8) u.retreat=false;
-      else{ if(dist(u,own.home)>34) moveTo(u,own.home.x,own.home.y,dt,S); else u.hp=Math.min(u.maxHp,u.hp+6*dt); return } }
+      else{ if(dist(u,own.home)>34) moveTo(u,own.home.x,own.home.y,dt,S); else{u.hp=Math.min(u.maxHp,u.hp+6*dt);u.poison=0} return } }
   }
   if(u.carrying!==null||u.fake||(canCarry(u)&&u.role==='thief')){thief(u,S,dt);return}
   // Veterinario: resta con l'animale che cura e spara la siringa solo a chi gli arriva a tiro, senza inseguire
@@ -2884,9 +2903,9 @@ function step(S,dt){
       if(u.bugleT<=0){u.bugleT=u.def.bugleRepeat||1e9;const T=u.def.bugle+(u.star===2?2:0);
         for(const a of live) if(a.alive&&a.side===u.side&&a.role!=='static'){a.boostT=Math.max(a.boostT,T);a.boostMul=Math.max(a.boostMul||1,1.35);a.bugled=true}
         (S.rings=S.rings||[]).push({x:u.x,y:u.y,r:320,t:0,col:'255,230,128'});fx(S,u.x,u.y-24,'CARICA!','#ffe680');log(S,`${nm(u)} suona la carica`)}}
-    if(u.def.milk){const M=u.def.milk;for(const a of live) if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')&&a.hp<a.maxHp&&dist(a,u)<M.r){const h=Math.min(a.maxHp-a.hp,M.heal*dt);a.hp+=h;achAdd(S,u.side,'heal:'+u.type,h)}}
+    if(u.def.milk){const M=u.def.milk;for(const a of live) if(a.alive&&a!==u&&a.side===u.side&&a.role!=='static'&&(roleOf(a.type)==='def'||a.order==='guardia')&&a.hp<a.maxHp&&dist(a,u)<M.r){const h=Math.min(a.maxHp-a.hp,M.heal*dt);a.hp+=h;a.poison=0;achAdd(S,u.side,'heal:'+u.type,h)}}
     if(u.def.heal){const r=u.def.healR||90,amt=u.def.heal*(u.star===2?1.5:1)*dt;
-      for(const a of live) if(a.alive&&a.side===u.side&&a!==u&&a.role!=='static'&&(u.def.healAll||a.def.tags.includes('Animale'))&&a.hp<a.maxHp&&dist(a,u)<r){const h=Math.min(a.maxHp-a.hp,amt);a.hp+=h;achAdd(S,u.side,'heal:'+u.type,h)}}
+      for(const a of live) if(a.alive&&a.side===u.side&&a!==u&&a.role!=='static'&&(u.def.healAll||a.def.tags.includes('Animale'))&&a.hp<a.maxHp&&dist(a,u)<r){const h=Math.min(a.maxHp-a.hp,amt);a.hp+=h;a.poison=0;achAdd(S,u.side,'heal:'+u.type,h)}}
     if(u.def.aura){for(const e of live) if(e.alive&&e.side!==u.side&&(e.role!=='static'||e.def.tags.includes('Animale'))&&!e.underground&&dist(u,e)<u.def.aura.r){if(!(u.stung=u.stung||{})[e.id]){u.stung[e.id]=1;achAdd(S,u.side,'bee')}damage(e,u.def.aura.dps*dt,S,u)}}
     if(u.def.push){for(const e of live) if(e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.role!=='static'&&!e.def.unstoppable){const d=dist(u,e);
       // spinta a colpi: 0,6 s di spinta, poi 1,2 s in cui si può passare (così l'uovo resta raggiungibile)
@@ -2954,7 +2973,8 @@ function step(S,dt){
     if(th){e.state='carried';e.recT=0;e.carrier=th.id;if(!th.def.keepDisguise)th.disguised=false;th.carrying=e.side;th.invis=th.def.reinvis||0;if(th.def.reburrow)th.underground=true;fx(S,th.x,th.y-26,'PRESO!','#ffe680');log(S,`${nm(th)} afferra l'uovo!`);if(th.def.cuckoo&&!th.cucDone)cuckooEgg(S,th,e);spines(S,th,e)}
   }
   cuckooTick(S);
-  for(const u of S.units)if(u.alive&&u.poison>0&&!poisonImmune(u)&&u.hp>1)u.hp=Math.max(1,u.hp-u.poison*dt);
+  // veleno del Serpente: letale; una cura qualsiasi lo annulla
+  for(const u of S.units)if(u.alive&&u.poison>0&&!poisonImmune(u))damage(u,u.poison*dt,S,{side:1-u.side,type:'serpente',def:{n:'Veleno',tags:[]},star:1});
   for(const f of S.fakes){
     if(f.state==='carried'){const c=S.units.find(x=>x.id===f.carrier);if(!c||!c.alive||c.fake!==f){f.state='home';f.x=f.hx;f.y=f.hy;f.carrier=null}else{f.x=c.x;f.y=c.y}continue}
     if(f.state!=='home') continue;
@@ -3536,7 +3556,7 @@ function statChips(type,star){const s=statsOf(type,star);return `<span class="st
 // rarità: quanto spesso un personaggio esce nel market (i Rari solo dal round 3); non dice quanto è forte
 const RARITY={1:'Comune',2:'Non comune',3:'Rara'};
 const ROLES={thief:{n:'Ladro',d:"Ruba l'uovo"},def:{n:'Difensore',d:"Resta vicino al tuo uovo e ferma chi lo vuole rubare"},atk:{n:'Attaccante',d:'Caccia le unità nemiche'},sup:{n:'Supporto',d:'Aiuta i compagni: cure, velocità ed esche'},ctl:{n:'Controllo',d:'Tiene una zona del campo: ostacoli, aree e trappole'}};
-const ROLEOF={riccio:'def',picchio:'atk',serpente:'ctl',tasso:'atk',cinghiale:'atk',cuculo:'thief',cucbaby:'thief',capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
+const ROLEOF={buca:'sup',riccio:'def',picchio:'atk',serpente:'ctl',tasso:'atk',cinghiale:'atk',cuculo:'thief',cucbaby:'thief',capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
   cacciatore:'atk',assassino:'atk',spazzino:'sup',mais:'sup',spaventa:'sup',coltivatore:'sup',benefattore:'sup'};
 const roleOf=k=>ROLEOF[k]||'sup';
 // ---------- categoria: Umano › Selvatico › Domestico › Umano (triangolo, introdotto piano piano con i singoli personaggi) ----------
@@ -3546,13 +3566,14 @@ const catOf=k=>{const d=UNITS[k];if(!d||d.tags.includes('Oggetto'))return null;r
 const CATS={umano:{n:'Umano',i:'🧑'},selvatico:{n:'Selvatico',i:'🌲'},domestico:{n:'Domestico',i:'🏡'}};
 const CATIMG=new Set(['umano','selvatico','domestico']);// simboli disegnati in icons/card/cat-<categoria>.webp: finché mancano si usa l'emoji
 const catIc=c=>c?(CATIMG.has(c)?`<img src="icons/card/cat-${c}.webp" alt="${CATS[c].n}" title="${CATS[c].n}">`:`<span class="tcat" title="${CATS[c].n}" role="img" aria-label="${CATS[c].n}">${CATS[c].i}</span>`):'';
+const tagsOf=(k,roleTag)=>{const d=UNITS[k],c=catOf(k);return [...(c&&c!=='umano'?[`<span class="tcatw" title="${c==='selvatico'?'Selvatico: animale selvatico':'Domestico: animale da fattoria'}">${CATS[c].n}</span>`]:[]),...d.tags.filter(t=>t!==roleTag&&t!=='Animale').map(t=>t==='Piccolo'?'<span class="tpic" title="Piccolo: il Gatto gli fa +40% di danno e lo caccia per primo; anche il Gufo lo caccia per primo">Piccolo</span>':t)].join(' · ')};
 const rarIc=t=>`<img class="trr" src="icons/card/rar${t}.webp" alt="${RARITY[t]}" title="${RARITY[t]}">`;
 function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
   const roleTag={thief:'Ladro',def:'Guardiano'}[r];
   return `<article class="tcg r-${r} s${star}${o.compact?' compact':''}${o.dense?' dense':''}">
     <header><span class="tname">${d.n}</span><span class="tcost${o.cost!=null&&o.cost!==(d.cost??COST[d.t])?' up':''}" title="Costo">${o.cost??d.cost??COST[d.t]}</span></header>
     <div class="tart"><span class="temo" aria-hidden="true">${IC(d)}</span><span class="trar">${catIc(catOf(k))}</span><span class="tmode">${d.fogOnly?'<img src="icons/card/nebbia.webp" alt="Solo Nebbia" title="Solo Nebbia">':''}${d.classicOnly?'<img src="icons/card/classica.webp" alt="Solo Classica" title="Solo Classica">':''}${d.nuovo?'<span class="tnew" title="Nuovo: per ora solo in amichevole, non in classificata">Nuovo</span>':''}${(d.minRound||1)>1?`<span class="tround" title="dal round ${d.minRound}"><img src="icons/card/round.webp" alt="dal round ${d.minRound}"><b>${d.minRound}</b></span>`:''}</span><span class="tstars">${'★'.repeat(star)}</span>${abilRow(k)}</div>
-    <div class="ttags"><span class="trole">${ROLES[r].n}${rarIc(d.t)}</span> ${[...(catOf(k)&&catOf(k)!=='umano'?[CATS[catOf(k)].n]:[]),...d.tags.filter(t=>t!=='Piccolo'&&t!==roleTag&&t!=='Animale')].join(' · ')}</div>
+    <div class="ttags"><span class="trole">${ROLES[r].n}${rarIc(d.t)}</span> ${tagsOf(k,roleTag)}</div>
     <div class="tstats">${STATDEF.map(([key,i,l])=>{const v=statVal(s,key),w=v==='mischia'?6:v==='—'?0:Math.max(4,Math.min(100,v/statMax(star,key)*100));
       return `<div class="trow" title="${l}: ${v}"><span><i aria-hidden="true">${i}</i><span class="tl"> ${l}</span></span><span class="tbar"><b style="width:${w}%"></b></span><span class="tv">${v}</span></div>`}).join('')}</div>
     ${o.compact?'':`<p class="ttext">${d.d}</p>
@@ -3633,6 +3654,7 @@ document.addEventListener('click',e=>{
   if(G.phase!=='shop'&&!t.dataset.sel) return;
   if(t.dataset.swap){const b=p.board.find(x=>x.uid===+t.dataset.swap);
     if(b.bench&&p.board.filter(x=>!x.bench).length>=MAXB){toast('Campo pieno (7): manda prima qualcuno in panchina.');return}
+    if(b.bench&&max1Block(p,b)){toast(MAX1MSG(b.type));return}
     if(b.bench){Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng))}
     b.bench=!b.bench;renderAll();return}
   if(t.dataset.sell){const sb=p.board.find(x=>x.uid===+t.dataset.sell);sellUnit(p,+t.dataset.sell);if(G.sel===+t.dataset.sell)G.sel=null;toast(`Venduta: +${sb?sb.star||1:1} oro`);renderAll();return}
@@ -3729,8 +3751,8 @@ function showTip(e){
     if(u.carrying!=null) st.push('🥚 porta l\'uovo');
     if(u.disguised) st.push('travestita'); if(u.fake) st.push('porta un uovo (finto)'); if(u.boostT>0) st.push('di corsa'); if(u.lives>0) st.push('una vita in più');
     if(u.underground) st.push('sottoterra'); if(u.invis>0) st.push('invisibile'); if(u.snare>0) st.push('in trappola');
-    if(u.stun>0) st.push('stordito'); if(u.eatT>0) st.push('distratto'); if(u.turned) st.push('ora fa il ladro'); if(u.wait>0) st.push('in attesa');
-    h=`<b class="c${u.side^G.me}">${IC(d)} ${d.n}${u.star>1?' '+'★'.repeat(u.star):''}</b> <span style="color:var(--muted)">· ${u.side===G.me?'Tuo':esc(G.oppName)}</span><br><span class="tg">${d.tags.join(' · ')}</span>`+
+    if(u.stun>0) st.push('stordito');if(u.poison>0) st.push('avvelenato');if(u.tun) st.push('nella galleria'); if(u.eatT>0) st.push('distratto'); if(u.turned) st.push('ora fa il ladro'); if(u.wait>0) st.push('in attesa');
+    h=`<b class="c${u.side^G.me}">${IC(d)} ${d.n}${u.star>1?' '+'★'.repeat(u.star):''}</b> <span style="color:var(--muted)">· ${u.side===G.me?'Tuo':esc(G.oppName)}</span><br><span class="tg">${tagsOf(u.type,null)}</span>`+
       (st.length?`<br>${st.join(' · ')}`:'')+(u.order?`<br>Ordine: ${OIC(ORDERS[u.order])} ${ORDERS[u.order].n}`:'')+
       (u.star===3&&P3[u.type]?`<br>⚡ <b>${P3[u.type].n}</b>: ${P3[u.type].d}`:'')+`<br><span style="color:var(--muted)">${d.d}</span>`}
   tip.innerHTML=h;tip.classList.remove('hidden');
@@ -3982,6 +4004,7 @@ function renderNews(){
     ${n.wr?`<div class="nwr"><div class="box"><b>Più forti</b>${n.wr.top.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>Più deboli</b>${n.wr.bottom.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>In equilibrio</b><div class="row"><span>Personaggi tra 45% e 60%</span><span>${n.wr.ok}/${n.wr.n}</span></div><div class="row"><span>Battaglie simulate</span><span>${Number(n.wr.battles).toLocaleString(LANG)}</span></div></div></div>`:''}
+    ${n.wr&&n.wr.full?`<details class="nwrfull"><summary>Studio completo: tutti i personaggi in tutte le modalità</summary><div class="scroll"><table class="metatab"><thead><tr><th>Personaggio</th><th>Classica</th><th>🌫️ Nebbia</th><th>👥 2 contro 2</th></tr></thead><tbody>${n.wr.full.filter(x=>UNITS[x[0]]).map(x=>`<tr class="mr r-${roleOf(x[0])}"><td>${IC(UNITS[x[0]])}${UNITS[x[0]].n}</td>${[1,2,3].map(i=>`<td class="${x[i]==null?'na':x[i]<45||x[i]>60?'wrout':''}">${x[i]==null?'—':x[i]+'%'}</td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="empty" style="margin:4px 0 0">Vittorie sulle battaglie decise (senza i pari). In evidenza i risultati fuori dalla fascia 45–60%. — = il personaggio non esiste in quella modalità.</p></details>`:''}
   </article>`).join(''):'<p class="empty">Nessuna novità.</p>';
   $('newsMore').classList.toggle('hidden',NEWSALL||N.length<=4);
 }
@@ -4719,6 +4742,7 @@ function endDrag(e,cancel){
   if(b&&over){
     if(over.closest('#board')&&b.bench){
       if(p.board.filter(x=>!x.bench).length>=MAXB) toast('Campo pieno (7): trascina prima qualcuno in panchina.');
+      else if(max1Block(p,b)) toast(MAX1MSG(b.type));
       else{Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng));b.bench=false}
     }else if(over.closest('#bench')&&!b.bench){
       if(p.board.filter(x=>x.bench).length>=MAXBENCH) toast('Panchina piena (5): vendi o schiera qualcuno.');
@@ -5174,8 +5198,8 @@ document.addEventListener('click',e=>{
     renderRoster();return}
   const a=e.target.closest('[data-ract]');if(!a)return;const act=a.dataset.ract;if(act==='close'){closeRoster();return}
   if(!G||G.phase!=='shop')return;const p=ME(),sel=RSEL.map(u=>p.board.find(b=>b.uid===u)).filter(Boolean);
-  if(act==='swap'){const f=sel.find(b=>!b.bench),bb=sel.find(b=>b.bench);if(!f||!bb)return;bb.px=f.px;bb.py=f.py;bb.bench=false;f.bench=true;toast(`${UNITS[bb.type].n} entra in campo al posto di ${UNITS[f.type].n}.`)}
-  if(act==='move'){const b=sel[0];if(!b)return;if(b.bench){if(p.board.filter(x=>!x.bench).length>=MAXB)return;Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng))}
+  if(act==='swap'){const f=sel.find(b=>!b.bench),bb=sel.find(b=>b.bench);if(!f||!bb)return;if(UNITS[bb.type].max1&&f.type!==bb.type&&max1Block(p,bb)){toast(MAX1MSG(bb.type));return}bb.px=f.px;bb.py=f.py;bb.bench=false;f.bench=true;toast(`${UNITS[bb.type].n} entra in campo al posto di ${UNITS[f.type].n}.`)}
+  if(act==='move'){const b=sel[0];if(!b)return;if(b.bench){if(p.board.filter(x=>!x.bench).length>=MAXB)return;if(max1Block(p,b)){toast(MAX1MSG(b.type));return}Object.assign(b,defaultPos(b.type,p.board.filter(x=>!x.bench).length,G.rng))}
     else if(p.board.filter(x=>x.bench).length>=MAXBENCH)return;b.bench=!b.bench}
   if(act==='sell'){const b=sel[0];if(!b)return;sellUnit(p,b.uid);if(G.sel===b.uid)G.sel=null;toast(`Venduta: +${b.star||1} oro`)}
   RSEL=[];renderAll();renderRoster()});
