@@ -118,6 +118,18 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   const rooms=await Promise.all([eva,fede].map(p=>p.evaluate(()=>window.__g().room)));
   ok(rooms[0]===rooms[1],'Eva e Fede trovano la partita rapida nella stessa stanza '+rooms[0]);
   ok(await eva.evaluate(()=>!window.__g().pool.some(k=>false)),'personaggi in gioco dopo i 4 ban: '+banned);
+  // rientro in partita: Bruno ricarica la pagina, il pulsante Gioca diventa Riconnettiti e lo riporta in partita
+  {for(const n of ['anna','bruno']){const p=P[n];await p.bringToFront();await p.waitForFunction(()=>window.__g().phase==='result',null,{timeout:30000}).catch(()=>{});if(await p.isVisible('#bBtn'))await p.click('#bBtn');await p.waitForFunction(()=>window.__g().round===2&&window.__g().phase==='shop',null,{timeout:10000})}
+   await P.bruno.bringToFront();await P.bruno.goto(url+'?u=bruno&view=1');await P.bruno.waitForSelector('#homeNav .hn-play.hn-reconnect',{timeout:15000});
+   ok((await P.bruno.textContent('#homeNav .hn-play')).includes('Riconnettiti'),'dopo il ricaricamento il pulsante Gioca diventa Riconnettiti');
+   await P.bruno.click('#homeNav .hn-play');await P.bruno.waitForSelector('#game:not(.hidden)',{timeout:10000});
+   ok(await P.bruno.evaluate(()=>window.__g().round===2&&window.__g().phase==='shop'),'Riconnettiti riporta Bruno in partita, al round 2');
+   // Bruno sparisce: Anna lo vede disconnesso e, finito il tempo per rientrare, vince
+   await P.bruno.evaluate(()=>{window.__hbint=1e9});
+   await P.anna.bringToFront();await P.anna.evaluate(()=>{window.__hbstale=1500;window.__dcms=3000;window.__hbint=300});
+   await P.anna.waitForSelector('#dcPill:not(.hidden)',{timeout:15000});ok((await P.anna.textContent('#dcPill')).includes('disconnesso'),'Anna vede che Bruno si è disconnesso: '+await P.anna.textContent('#dcPill'));
+   await P.anna.waitForFunction(()=>window.__g().phase==='over',null,{timeout:15000});ok(true,'Bruno non rientra entro il tempo: la partita va ad Anna');
+   await P.anna.click('#bBtn').catch(()=>{});await P.bruno.bringToFront();await P.bruno.goto(url+'?u=bruno&view=1');await P.bruno.waitForSelector('#homeNav',{state:'visible'})}
   ok(errs.length===0,errs.length?'errori: '+errs.join(' | '):'nessun errore JavaScript');
   await b.close();srv.close();
 })();
