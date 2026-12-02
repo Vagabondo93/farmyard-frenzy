@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Spine": "Púas",
+"Veleno": "Veneno",
 "Domestico": "Doméstico",
 "Selvatico": "Salvaje",
 "Uova portate a casa dal Cuculo baby": "Huevos llevados a casa por el Cuco bebé",

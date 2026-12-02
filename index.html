@@ -1934,7 +1934,7 @@ const IMG={};
 // simboli di stato e abilità (cartella icons/st/): sopra la testa in campo e in una fila sulle carte
 const STN={forza:'Più danni ai difensori vicini',stordito:'Stordisce',trappola:'Trappole',calamita:'Attira i nemici',pannocchia:'Esca per gli Animali',moneta:'Esca per gli Umani',zzz:'Pisolino',
   lumaca:'Rallenta',nube:'Nube puzzolente',ape:'Api',stivale:'Velocità',sacco:'Diventa ladro',manette:'Arresto',croce:'Cura',maschera:'Travestimento',fantasma:'Invisibile',
-  spinta:'Spinta',ali:'Vola',pala:'Scava',occhio:'Scopre i nascosti',staccionata:'Costruisce',mirino:'Spara da lontano',corazza:'Corazza',uovofinto:'Uovo finto',grido:"Grido d'allarme"};
+  spinta:'Spinta',ali:'Vola',pala:'Scava',occhio:'Scopre i nascosti',staccionata:'Costruisce',mirino:'Spara da lontano',corazza:'Corazza',uovofinto:'Uovo finto',veleno:'Veleno',spine:'Spine',grido:"Grido d'allarme"};
 const STI={};for(const k in STN){STI[k]=new Image();STI[k].src=`icons/st/${k}.webp`}
 const ABIL={tacchino:['calamita','lumaca'],gallico:['calamita','lumaca','stordito'],mucca:['spinta','lumaca'],asino:['spinta','calamita','corazza','grido'],
   cane:['sacco'],spazzino:['sacco'],trombettiere:['stivale','sacco'],oca:['grido','stivale'],avicoltore:['stivale'],toro:['stivale'],
@@ -3463,7 +3463,7 @@ const roleOf=k=>ROLEOF[k]||'sup';
 const DOMESTICI=['tacchino','cane','gallico','oca','gatto','mucca','toro','montone','asino','chioccia','capretta','becco','capralatte'];
 const catOf=k=>{const d=UNITS[k];if(!d||d.tags.includes('Oggetto'))return null;return d.tags.includes('Umano')?'umano':DOMESTICI.includes(k)?'domestico':'selvatico'};
 const CATS={umano:{n:'Umano',i:'🧑'},selvatico:{n:'Selvatico',i:'🌲'},domestico:{n:'Domestico',i:'🏡'}};
-const CATIMG=new Set([]);// simboli disegnati in icons/card/cat-<categoria>.webp: finché mancano si usa l'emoji
+const CATIMG=new Set(['umano','selvatico','domestico']);// simboli disegnati in icons/card/cat-<categoria>.webp: finché mancano si usa l'emoji
 const catIc=c=>c?(CATIMG.has(c)?`<img src="icons/card/cat-${c}.webp" alt="${CATS[c].n}" title="${CATS[c].n}">`:`<span class="tcat" title="${CATS[c].n}" role="img" aria-label="${CATS[c].n}">${CATS[c].i}</span>`):'';
 const rarIc=t=>`<img class="trr" src="icons/card/rar${t}.webp" alt="${RARITY[t]}" title="${RARITY[t]}">`;
 function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
