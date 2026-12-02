@@ -4929,7 +4929,7 @@ const COACH_STEPS=[
  {el:'#board',t:"Questa è la tua squadra: le unità che compri scendono in campo, fino a 7. Le altre vanno in panchina.",next:true},
  {el:'#field',unit:'faina',t:"Trascina la Faina sul campo un po' più avanti, verso il centro: ognuno parte da dove lo metti.",start:()=>{const f=ME().board.find(b=>b.type==='faina');COACH.px=f?f.px:0},wait:()=>{const f=ME().board.find(b=>b.type==='faina');return f&&Math.abs(f.px-COACH.px)>25},next:'Salta'},
  {el:'#readyBtn',allow:['#readyBtn'],t:"Quando sei pronto premi Pronto: le squadre si rivelano e gli automi giocano da soli.",wait:()=>G.phase!=='shop'},
- {el:'#speedBox',t:"Durante la battaglia puoi accelerare il tempo. Passa il mouse o tocca un'unità per vedere cosa sta facendo.",when:()=>G.phase==='battle',next:true},
+ {el:'#speedBox',t:"Durante la battaglia puoi accelerare il tempo. Passa il mouse o tocca un'unità per vedere cosa sta facendo.",when:()=>G.phase==='battle',pass:()=>['result','over'].includes(G.phase),next:true},
  {el:'#log',t:"Qui la cronaca racconta cosa succede. Guarda come va a finire!",wait:()=>['result','over'].includes(G.phase)},
  {el:'#bBtn',allow:['#bBtn'],t:"Round finito! Vai al market per il secondo round.",wait:()=>G.round===2&&G.phase==='shop'},
  {el:'#shop',t:"Nuovo round, nuovo oro. Vedi le due Faine? Con 3 copie uguali i personaggi si uniscono e diventano ★★, più forti. Tre ★★ fanno una ★★★ con un potere speciale.",next:true},
@@ -4949,7 +4949,8 @@ let COACH=null;
 // così non si salta un acquisto, non si vende la Faina e non si rimescola il market perdendo le carte che servono
 document.addEventListener('click',e=>{if(!COACH||!G||!G.tutorial)return;const t=e.target;if(!t.closest||!t.closest('#game,#cardModal,#rosterModal,#unitMenu,#banner'))return;
   coachTick();if(!COACH)return;
-  const st=COACH_STEPS[COACH.i]||{},ok=['#coach','#cmClose','[data-popclose]','#quickNav [data-go]','[data-speed]','#menuBtn','[data-cs]','[data-card]','[data-ract="close"]',...(st.allow||[])];
+  const st=COACH_STEPS[COACH.i]||{};if(st.when&&!st.when())return;// passaggio non ancora visibile: non blocca nulla
+  const ok=['#coach','#cmClose','[data-popclose]','#quickNav [data-go]','[data-speed]','#menuBtn','[data-cs]','[data-card]','[data-ract="close"]',...(st.allow||[])];
   const hit=ok.some(q=>t.closest(q));
   if(hit&&st.buyOnly){const b=t.closest('[data-buy]'),c=t.closest('[data-shopcard]'),i=b?+b.dataset.buy:c?+c.dataset.shopcard:null;if(i!=null&&ME().shop[i]===st.buyOnly)return}
   else if(hit)return;
@@ -4970,6 +4971,8 @@ function coachTick(){
   if(!COACH)return;if(!G||!G.tutorial){endGuided(true);return}
   let st=COACH_STEPS[COACH.i];
   if(st&&st.wait&&COACH.shown===COACH.i&&st.wait()){COACH.i++;st=COACH_STEPS[COACH.i]}
+  // passaggi legati a una fase già finita (es. la velocità, se la battaglia è terminata senza premere Avanti): si saltano da soli
+  while(st&&st.pass&&st.pass()){COACH.i++;st=COACH_STEPS[COACH.i];if(st&&st.wait&&st.wait()&&!st.allow){COACH.i++;st=COACH_STEPS[COACH.i]}}
   if(!st){PROG.tut=true;progSave();endGuided(true);return}
   const box=$('coach');
   if(st.when&&!st.when()){box.classList.add('hidden');return}

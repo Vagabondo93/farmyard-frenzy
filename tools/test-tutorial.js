@@ -27,10 +27,12 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   await next(); // squadra
   await next(); // salta il trascinamento
   await p.click('#readyBtn');
-  await p.waitForFunction(()=>window.__g().phase==='battle',null,{timeout:20000});await next();
+  // come chi guarda la battaglia senza toccare "Avanti" sul fumetto della velocità: a fine round il tutorial deve andare avanti da solo
+  await p.waitForFunction(()=>window.__g().phase==='battle',null,{timeout:20000});
   await p.click('[data-speed="4"]');
   await p.waitForFunction(()=>['result','over'].includes(window.__g().phase),null,{timeout:120000});
-  await p.waitForFunction(()=>document.getElementById('coachT').textContent.includes('secondo round'));await p.click('#bBtn');
+  ok(await p.waitForFunction(()=>document.getElementById('coachT').textContent.includes('secondo round'),null,{timeout:5000}).then(()=>true,()=>false),'senza premere Avanti durante la battaglia, a fine round il tutorial passa al market');
+  await p.click('#bBtn');await p.waitForFunction(()=>window.__g().round===2&&window.__g().phase==='shop',null,{timeout:5000});
   await next();
   await p.click('[data-shopcard="0"]');await shopBuy(p);await p.click('[data-shopcard="1"]');await shopBuy(p);
   ok(await p.evaluate(()=>window.__g().players[0].board.some(b=>b.type==='faina'&&b.star===2)),'tre Faine unite in una Faina ★★');
