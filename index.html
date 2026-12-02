@@ -1790,9 +1790,9 @@ const UNITS={
  cane:{n:'Cane',i:'🐕',t:2,cost:4,tags:['Animale','Guardiano'],hp:38,dmg:6,spd:74,rng:18,cd:.9,role:'guard',guardR:140,prio:{Ladro:4},bonus:{Ladro:1.5},carry:.7,sniff:60,
    d:"Guardia 140: insegue i ladri con danno ×2. Non vede invisibili e scavatori. Riporto: se restate senza ladri e hai una Cacciatrice, va lui a prendere l'uovo.",beats:'Faina, ladri visibili',loses:'Cacciatrice, Mais, Ladro invisibile'},
  spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:172,dmg:0,spd:0,role:'static',lure:110,lureTag:'Umano',lureNoOrder:false,slowFly:90,
-   d:"Esca 110 (Umani), anche con un ordine. Rallenta del 50% i Volanti entro 90. Paura: il Ladro che passa vicino perde 2,5 s, anche invisibile. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
+   d:"Esca 110 (Umani), anche con un ordine, per massimo 4 s a nemico. Rallenta del 50% i Volanti entro 90. Paura: il Ladro che passa vicino perde 2,5 s, anche invisibile. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
  mais:{n:'Mais',i:'🌽',t:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:120,lureTag:'Animale',
-   d:"Esca 120 (Animali). Faina e Gazza si fermano 2,5 s a mangiarlo. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Tacchino, Cane, Corvo',loses:'Umani'},
+   d:"Esca 120 (Animali), per massimo 4 s a nemico. Faina e Gazza si fermano 2,5 s a mangiarlo. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Tacchino, Cane, Corvo',loses:'Umani'},
  gallico:{n:'Galli-co',i:'🐓',t:3,cost:4,tags:['Animale','Guardiano'],hp:84,dmg:5,spd:50,rng:18,cd:.9,role:'guard',guardR:100,taunt:78,block:true,blockAll:true,blockMul:.6,stunHit:.15,
    d:"Provocazione 78. Ostacolo: rallenta tutti i ladri che gli passano accanto, Faina compresa. Ogni colpo stordisce per un attimo.",beats:'Faina, Ladro, Talpa, Assassino',loses:'Cacciatrice, Gazza, Mais'},
  ladro:{n:'Ladro',i:'🦹',t:2,tags:['Umano','Ladro'],hp:80,dmg:0,spd:66,carry:1,role:'thief',invis:7,
@@ -2532,6 +2532,9 @@ function anchorOf(u,S){
   if(u.role==='hold') return u.hold;
   return null;
 }
+// un'esca tiene occupato ogni nemico al massimo LURE_MAX secondi, poi lui la ignora per il resto del round
+const LURE_MAX=4;
+function lureOk(u,e,S){if(u.ate&&u.ate[e.id])return false;const m=u.lureAt||(u.lureAt={});if(m[e.id]==null)m[e.id]=S.t;if(S.t-m[e.id]>LURE_MAX){(u.ate=u.ate||{})[e.id]=1;return false}return true}
 function pickTarget(u,S){
   const en=S.units.filter(e=>e.alive&&e.side!==u.side),esc=u.order==='scorta';
   if(u.def.stubborn){ // l'Asino non insegue nessuno... tranne Apicoltore e Contadina nemici, che va ad aggredire ovunque siano
@@ -2540,7 +2543,7 @@ function pickTarget(u,S){
   // Scorta: resta attaccata a chi accompagna; se se ne allontana prima lo raggiunge, e non si fa distrarre da esche e provocazioni
   if(esc){const a=anchorOf(u,S);if(a&&dist(u,a)>90)return null}
   // chi è sotto l'effetto di un'esca resta sull'esca, anche se passa chi porta il nostro uovo
-  const l=!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&canTarget(u,e));if(l)return l;
+  const l=!u.def.noLure&&en.find(e=>e.def.lure&&dist(u,e)<e.def.lure&&(e.def.lureTag==='*'||u.def.tags.includes(e.def.lureTag))&&!(e.def.lureNoOrder&&u.order)&&lureOk(u,e,S)&&canTarget(u,e));if(l)return l;
   // chi porta il nostro uovo: Guardia lo insegue sempre, Presidia il centro se passa nella sua zona (poi non lo molla)
   {const c=en.find(e=>e.carrying===u.side&&canTarget(u,e));
     if(c&&(u.order==='guardia'||(u.order==='centro'&&(u.chase===c.id||Math.hypot(c.x-(W/2-(u.side?-1:1)*60),c.y-u.sy)<220)))){u.chase=c.id;return c}
@@ -2838,7 +2841,7 @@ function think(u,S,dt){
     if(t){if((u.dmg>0||u.def.pushHit)&&canTarget(u,t)){if(dist(u,t)<=u.def.rng+(u.def.ranged?0:14)+(t.def.push?20:0)){if(u.cd<=0)attack(u,t,S)}else moveTo(u,t.x,t.y,dt,S)}
       else if(dist(u,t)>40)moveTo(u,t.x,t.y,dt,S);return}}
   if(u.carrying===null&&!u.underground){
-    const b=!u.def.noLure&&S.units.find(e=>e.alive&&e.side!==u.side&&e.def.lure&&((u.dmg<=0&&!u.def.pushHit)||e.def.bribe)&&u.def.tags.includes(e.def.lureTag)&&!(e.def.lureNoOrder&&u.order)&&!(u.ate&&u.ate[e.id])&&dist(u,e)<(e.def.bribe&&(u.dmg>0||u.def.pushHit)?e.def.bribe:e.def.lure));
+    const b=!u.def.noLure&&S.units.find(e=>e.alive&&e.side!==u.side&&e.def.lure&&((u.dmg<=0&&!u.def.pushHit)||e.def.bribe)&&u.def.tags.includes(e.def.lureTag)&&!(e.def.lureNoOrder&&u.order)&&!(u.ate&&u.ate[e.id])&&dist(u,e)<(e.def.bribe&&(u.dmg>0||u.def.pushHit)?e.def.bribe:e.def.lure)&&(e.def.bribe||lureOk(u,e,S)));
     if(b){ if(dist(u,b)<26){u.eatT=b.def.eat||2.5;(u.ate=u.ate||{})[b.id]=1;
         if(b.def.bribe){const own=S.units.find(x=>x.id===b.owner);if(own&&own.star>=2)u.eatT=2.5;b.alive=false;S.bribes[b.side]=(S.bribes[b.side]||0)+1}fx(S,u.x,u.y-22,b.def.lureTag==='Animale'?'sta mangiando':b.type==='monete'?'raccoglie i soldi':'spaventato!','#ffe6a8');achAdd(S,b.side,'lure:'+b.type);log(S,`${nm(u)} si distrae con ${nm(b)}`)}
       else moveTo(u,b.x,b.y,dt,S); return }
