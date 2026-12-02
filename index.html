@@ -1854,6 +1854,8 @@ const UNITS={
    d:"Rapido. Avanza nel campo nemico. Caccia gli Umani: priorità e danno ×4.",beats:'Cacciatrice, Poliziotto, Ladro',loses:'Cane, Tacchino'},
  talpa:{n:'Talpa',i:'🦫',t:3,tags:['Animale','Ladro','Scavatore','Piccolo'],hp:112,dmg:0,spd:68,carry:.85,role:'thief',burrow:true,
    d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
+   cinghiale:{n:'Cinghiale',i:'🐗',t:1,cost:3,nuovo:true,tags:['Animale'],hp:90,dmg:7,spd:70,rng:18,cd:1,role:'hunter',advance:true,noLure:true,bonus:{Esca:2,Struttura:2},bonusCat:{domestico:1.25},charge:true,chargeCd:999,chargeDmg:10,chargeNoStun:true,
+   d:"Testardo: ignora le esche. Danno ×2 a esche e strutture. Carica: all'inizio del round travolge il primo nemico che incontra (10 danni). Selvatico: +25% di danno ai Domestici.",beats:'Mais, Spaventapasseri, Puzzola, Apicoltore, Carpentiera, Chioccia',loses:'Cacciatrice, Lupo, Galli-co'},
    cuculo:{n:'Cuculo',i:'🐦',t:3,cost:4,nuovo:true,tags:['Animale','Volante','Ladro'],hp:30,dmg:0,spd:85,carry:.55,flying:true,role:'thief',guardDmg:4,cuckoo:[0,4,5,5],
    d:"Volante. Furto silenzioso: prende l'uovo e lascia nel nido un uovo finto; per 4 s (5 s a ★★) è invisibile e i nemici non si accorgono del furto. Guardia: attacco 4.",beats:'Poliziotto, Cane, Galli-co, Oca',loses:'Corvo, Gufo, Falco, Spaventapasseri, Avicoltore'},
  cucbaby:{n:'Cuculo baby',i:'🐣',t:3,hidden:true,tags:['Animale','Volante','Ladro','Piccolo'],hp:15,dmg:0,spd:85,carry:.55,flying:true,role:'thief',
@@ -1902,6 +1904,7 @@ const P3={
  postina:{n:"Raccomandata",d:"La prima volta che la colpiscono mentre porta l'uovo, il colpo non le fa nulla.",m:{registered:true}},
  apicoltore:{n:"Sciame",d:"Piazza due arnie invece di una.",m:{spawns:{type:'arnia',every:3,max:2}}},
  trombettiere:{n:"Fanfara",d:"Suona la carica ogni 9 secondi.",m:{bugleRepeat:9}},
+ cinghiale:{n:"Pelle dura",d:"Immune ai danni ad area: nubi della Puzzola, api dell'Arnia e fumo dell'Apicoltore.",m:{thickHide:true}},
  cuculo:{n:"Covata altrui",d:"L'uovo finto si schiude dopo 4 s: nel nido nemico nasce un Cuculo baby, ladro volante con la stessa velocità e metà della vita, che va a rubare a sua volta.",m:{hatch:4}},
  cucbaby:{n:"Covata altrui",d:"Nasce solo dalla schiusa dell'uovo finto del Cuculo ★★★.",m:{}},
  talpa:{n:"Tunnel",d:"Dopo aver preso l'uovo torna sottoterra e lo porta a casa senza farsi vedere.",m:{reburrow:true}},
@@ -1934,13 +1937,13 @@ const IMG={};
 // simboli di stato e abilità (cartella icons/st/): sopra la testa in campo e in una fila sulle carte
 const STN={forza:'Più danni ai difensori vicini',stordito:'Stordisce',trappola:'Trappole',calamita:'Attira i nemici',pannocchia:'Esca per gli Animali',moneta:'Esca per gli Umani',zzz:'Pisolino',
   lumaca:'Rallenta',nube:'Nube puzzolente',ape:'Api',stivale:'Velocità',sacco:'Diventa ladro',manette:'Arresto',croce:'Cura',maschera:'Travestimento',fantasma:'Invisibile',
-  spinta:'Spinta',ali:'Vola',pala:'Scava',occhio:'Scopre i nascosti',staccionata:'Costruisce',mirino:'Spara da lontano',corazza:'Corazza',uovofinto:'Uovo finto',veleno:'Veleno',spine:'Spine',grido:"Grido d'allarme"};
+  spinta:'Spinta',ali:'Vola',pala:'Scava',occhio:'Scopre i nascosti',staccionata:'Costruisce',mirino:'Spara da lontano',corazza:'Corazza',uovofinto:'Uovo finto',veleno:'Veleno',spine:'Spine',testardo:'Ignora le esche',grido:"Grido d'allarme"};
 const STI={};for(const k in STN){STI[k]=new Image();STI[k].src=`icons/st/${k}.webp`}
 const ABIL={tacchino:['calamita','lumaca'],gallico:['calamita','lumaca','stordito'],mucca:['spinta','lumaca'],asino:['spinta','calamita','corazza','grido'],
   cane:['sacco'],spazzino:['sacco'],trombettiere:['stivale','sacco'],oca:['grido','stivale'],avicoltore:['stivale'],toro:['stivale'],
   spaventa:['calamita','lumaca'],mais:['pannocchia'],coltivatore:['pannocchia'],benefattore:['moneta'],ladro:['fantasma'],volpe:['maschera'],
   cacciatore:['mirino'],poliziotto:['mirino','manette'],bracconiere:['trappola','stordito','sacco'],corvo:['ali','occhio'],gufo:['fantasma','ali','occhio'],gazza:['ali'],falco:['ali'],
-  gatto:['occhio'],talpa:['pala'],cuculo:['ali','uovofinto','fantasma'],cucbaby:['ali'],carpentiera:['staccionata'],castoro:['staccionata'],chioccia:['uovofinto'],veterinario:['croce'],puzzola:['nube'],
+  gatto:['occhio'],talpa:['pala'],cinghiale:['testardo','spinta'],cuculo:['ali','uovofinto','fantasma'],cucbaby:['ali'],carpentiera:['staccionata'],castoro:['staccionata'],chioccia:['uovofinto'],veterinario:['croce'],puzzola:['nube'],
   apicoltore:['ape','lumaca'],lepre:['zzz'],tartaruga:['corazza'],
   capretta:['spinta','lumaca'],becco:['spinta','stordito'],capralatte:['croce','forza'],montone:['stivale','spinta','stordito']};
 // livelli per imparare (bot e amichevoli): 1 Principiante = solo Comuni, 2 Intermedio = anche Non comuni, 3 Completo = tutti
@@ -2019,6 +2022,7 @@ const ANIM={
   castoro:{h:34,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},spawn:{n:4,fw:175,fh:131,ax:.484},atk:{n:4,fw:205,fh:153,ax:.604}},
   tartaruga:{h:34,stride:8,walk:{n:4,fw:178,fh:132,ax:.5},carry:{n:4,fw:177,fh:189,ax:.5},shell:{n:4,fw:188,fh:151,ax:.519},shellc:{n:4,fw:171,fh:175,ax:.526},atk:{n:4,fw:211,fh:128,ax:.456}},
   falco:{h:36,fly:{n:4,fw:191,fh:216,ax:.542},atk:{n:4,fw:212,fh:207,ax:.515}},
+  cinghiale:{h:34,stride:8,walk:{n:4,fw:191,fh:131,ax:.5},atk:{n:4,fw:202,fh:132,ax:.49},charge:{n:4,fw:204,fh:131,ax:.5}},
   cuculo:{h:38,fly:{n:4,fw:173,fh:184,ax:.994,ox:78},carry:{n:4,fw:171,fh:183,ax:.994,ox:77},atk:{n:4,fw:168,fh:130,ax:.457}},
   cucbaby:{h:30,fly:{n:4,fw:134,fh:149,ax:.994,ox:57},carry:{n:4,fw:120,fh:143,ax:.994,ox:47}},
   gazza:{h:37,fly:{n:4,fw:157,fh:178,ax:.994,ox:66},carry:{n:4,fw:149,fh:166,ax:.994,ox:63},atk:{n:4,fw:186,fh:171,ax:.842,ox:66}},
@@ -2041,7 +2045,7 @@ function ordOK(type,k){const d=UNITS[type];if(!d||d.noOrders||!ORDERS[k])return 
 const OIC=o=>o.img?`<img class="oimg" src="${o.img}" alt="">`:o.i;
 for(const k in ARTSRC) UNITS[k].img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke-linejoin='round'>${ARTSRC[k]}</svg>`);
 // illustrazioni disegnate (cartella icons/); dove manca si usa il disegno vettoriale qui sopra
-for(const k of 'cuculo cucbaby capretta becco capralatte montone apicoltore arnia asino assassino avicoltore benefattore bracconiere cacciatore cane carpentiera castoro chioccia coltivatore corvo faina falco gallico gatto gazza germoglio gufo ladro lepre lupo mais monete mucca oca poliziotto postina procione puzzola spaventa spazzino staccionata tacchino talpa tartaruga topi toro trombettiere veterinario volpe'.split(' ')) if(UNITS[k]) UNITS[k].img='icons/'+k+'.webp';
+for(const k of 'cinghiale cuculo cucbaby capretta becco capralatte montone apicoltore arnia asino assassino avicoltore benefattore bracconiere cacciatore cane carpentiera castoro chioccia coltivatore corvo faina falco gallico gatto gazza germoglio gufo ladro lepre lupo mais monete mucca oca poliziotto postina procione puzzola spaventa spazzino staccionata tacchino talpa tartaruga topi toro trombettiere veterinario volpe'.split(' ')) if(UNITS[k]) UNITS[k].img='icons/'+k+'.webp';
 for(const k in UNITS) if(UNITS[k].img){IMG[k]=new Image();IMG[k].src=UNITS[k].img}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -2562,6 +2566,8 @@ function dropEgg(u,S){
 // imprese per le icone speciali: la simulazione segna gli eventi per lato, a fine round si sommano a quelli del giocatore
 function achAdd(S,side,k,n=1){if(side!==0&&side!==1)return;if(!S.ach)S.ach=[{},{}];const m=S.ach[side];m[k]=(m[k]||0)+n}
 function damage(t,amt,S,src){
+  // Pelle dura (Cinghiale ★★★): niente danni ad area (nubi della Puzzola, api, fumo dell'Apicoltore)
+  if(t.def.thickHide&&src&&src.def&&(src.def.aura||src.def.smoke||src.def.stink||src.def.n==='Puzzola'))return;
   if(t.def.registered&&t.carrying!==null&&!t.usedReg&&amt>0){t.usedReg=true;fx(S,t.x,t.y-22,'raccomandata!','#fff6c4');return}
   if(t.shellT>0) amt*=.2;
   if(t.def.ram&&(t.ramCd>0||t.tiredT>0)&&!t.ramOn) amt*=1.2;// il Montone che riprende fiato è più fragile
@@ -2588,6 +2594,7 @@ function attack(u,t,S){
   u.cd=u.def.cd;if(Math.abs(t.x-u.x)>1)u.face=u.aimFace=t.x>u.x?1:-1;
   let dmg=u.dmg; if(u.def.bonus) for(const tag of t.def.tags) if(u.def.bonus[tag]) dmg*=u.def.bonus[tag];
   if(u.def.bonusType&&u.def.bonusType[t.type]) dmg*=u.def.bonusType[t.type];
+  if(u.def.bonusCat){const c=catOf(t.type);if(c&&u.def.bonusCat[c])dmg*=u.def.bonusCat[c]}// triangolo Umano › Selvatico › Domestico
   // Castoro: sul suo ponte fa danno triplo (chi passa di lì lo trova a difenderlo)
   if(u.def.bridge&&u.hold&&Math.abs(t.y-u.hold.y)<BW+14&&Math.abs(t.x-RX)<RW+30){dmg*=3;if(!u.brFx||S.t-u.brFx>2){u.brFx=S.t;fx(S,t.x,t.y-26,'il mio ponte!','#ffe6a8')}}
   if(u.def.ambush&&!u.ambushed){u.ambushed=true;achAdd(S,u.side,'ambush:'+u.type);dmg*=u.def.ambush;u.invis=0;fx(S,t.x,t.y-26,'Agguato!','#fff6c4')}
@@ -2815,7 +2822,7 @@ function step(S,dt){
       if(d<PR&&d>.1&&e.pushA<.6){if(e.pushA<=.02)achAdd(S,u.side,'push:'+u.type);const k=(PR-d)*.5;e.x=clamp(e.x+(e.x-u.x)/d*k,14,W-14);e.y=clamp(e.y+(e.y-u.y)/d*k,16,H-16);
         if(u.def.pushStun&&!(e.pst>0)){e.stun=Math.max(e.stun,u.def.pushStun);e.pst=2}}}}
     if(u.chargeT>0){for(const e of live) if(e.alive&&e.side!==u.side&&!e.def.flying&&!e.underground&&e.role!=='static'&&!u.chargeHit[e.id]&&dist(u,e)<26){
-      u.chargeHit[e.id]=1;e.stun=Math.max(e.stun,1);achAdd(S,u.side,'charge:'+u.type);fx(S,e.x,e.y-22,'TRAVOLTO!','#ffb0a0');damage(e,u.def.chargeDmg||20,S,u)}}
+      u.chargeHit[e.id]=1;if(!u.def.chargeNoStun)e.stun=Math.max(e.stun,1);achAdd(S,u.side,'charge:'+u.type);fx(S,e.x,e.y-22,'TRAVOLTO!','#ffb0a0');damage(e,u.def.chargeDmg||20,S,u)}}
   }
   for(const u of live) if(u.alive&&u.def.spawns&&u.stun<=0){
     u.spT=(u.spT??1.5)-dt; if(u.spT>0) continue;
@@ -3047,7 +3054,7 @@ function drawToken1(x,y,side,type,star,order,o={}){
     if(o.carry&&ld(A.carry))sh=A.carry;
     if(o.sleep&&ld(A.sleep)){sh=o.carry&&ld(A.sleepc)?A.sleepc:A.sleep}// pisolino (Lepre), anche con l'uovo// con l'uovo in mano: corsa apposita (l'uovo è già disegnato nel foglio)
     if(o.ram&&ld(A.charge)){sh=A.charge;f=Math.floor(now*12)%sh.n}// carica del Montone
-    else if(o.charge&&ld(A.atk)){sh=A.atk;f=Math.floor(now*12)%sh.n}// carica del Toro: l'attacco in loop fino a fine corsa
+    else if(o.charge&&ld(A.charge||A.atk)){sh=ld(A.charge)?A.charge:A.atk;f=Math.floor(now*12)%sh.n}// carica del Toro: l'attacco in loop fino a fine corsa
     else if(o.tired&&ld(A.tired)&&!(o.atk!=null&&o.atk<A.atk.n*AT)){sh=A.tired;f=Math.floor(now*5)%sh.n}// riprende fiato
     else if(o.shAge!=null&&ld(A.shell)){sh=o.carry&&ld(A.shellc)?A.shellc:A.shell;f=o.shAge<.12?0:o.shAge<.25?1:o.shellT<.45?3:2}// chiusa nel guscio (Tartaruga): entra, resta chiusa, sbircia prima di uscire
     else if(ld(A.atk)&&o.atk!=null&&o.atk<A.atk.n*AT){sh=A.atk;f=Math.floor(o.atk/AT)}
@@ -3455,7 +3462,7 @@ function statChips(type,star){const s=statsOf(type,star);return `<span class="st
 // rarità: quanto spesso un personaggio esce nel market (i Rari solo dal round 3); non dice quanto è forte
 const RARITY={1:'Comune',2:'Non comune',3:'Rara'};
 const ROLES={thief:{n:'Ladro',d:"Ruba l'uovo"},def:{n:'Difensore',d:"Resta vicino al tuo uovo e ferma chi lo vuole rubare"},atk:{n:'Attaccante',d:'Caccia le unità nemiche'},sup:{n:'Supporto',d:'Aiuta i compagni: cure, velocità ed esche'},ctl:{n:'Controllo',d:'Tiene una zona del campo: ostacoli, aree e trappole'}};
-const ROLEOF={cuculo:'thief',cucbaby:'thief',capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
+const ROLEOF={cinghiale:'atk',cuculo:'thief',cucbaby:'thief',capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
   cacciatore:'atk',assassino:'atk',spazzino:'sup',mais:'sup',spaventa:'sup',coltivatore:'sup',benefattore:'sup'};
 const roleOf=k=>ROLEOF[k]||'sup';
 // ---------- categoria: Umano › Selvatico › Domestico › Umano (triangolo, introdotto piano piano con i singoli personaggi) ----------
