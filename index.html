@@ -2059,6 +2059,7 @@ const ANIM={
   castoro:{h:34,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},spawn:{n:4,fw:175,fh:131,ax:.484},atk:{n:4,fw:205,fh:153,ax:.604}},
   tartaruga:{h:34,stride:8,walk:{n:4,fw:178,fh:132,ax:.5},carry:{n:4,fw:177,fh:189,ax:.5},shell:{n:4,fw:188,fh:151,ax:.519},shellc:{n:4,fw:171,fh:175,ax:.526},atk:{n:4,fw:211,fh:128,ax:.456}},
   falco:{h:36,fly:{n:4,fw:219,fh:216,ax:.542},atk:{n:4,fw:212,fh:207,ax:.515}},
+  tasso:{h:34,stride:8,walk:{n:4,fw:193,fh:133,ax:.5},atk:{n:4,fw:192,fh:145,ax:.47},spawn:{n:4,fw:218,fh:154,ax:.5}},
   picchio:{h:30,fly:{n:4,fw:175,fh:164,ax:.994,ox:81},atk:{n:4,fw:141,fh:130,ax:.994,ox:66}},
   serpente:{h:28,idle:{n:4,fw:207,fh:135,ax:.5},atk:{n:4,fw:150,fh:130,ax:.488},fps:3},
   riccio:{h:26,stride:5,walk:{n:4,fw:150,fh:131,ax:.5},idle:{n:4,fw:155,fh:137,ax:.5},alarm:{n:4,fw:157,fh:142,ax:.542},charge:{n:4,fw:167,fh:131,ax:.5},fps:3},
@@ -2813,7 +2814,7 @@ const poisonImmune=e=>e.type==='tasso'||e.shellT>0;
 function digTunnel(u,w,S){const sg=Math.sign(u.x-w.x)||1,off=FENCE_W+26,y=clamp(u.y,24,H-24),id=S.nextId;
   const mk=x=>{const h=spawn({type:'buca',star:1,order:null,px:u.side?W-x:x,py:y},u.side,S.nextId++);h.x=x;h.y=y;h.owner=u.id;h.maxHp=h.hp=70*(u.def.holeHp||1);S.units.push(h);return h};
   const a=mk(w.x+sg*off),b=mk(w.x-sg*off);a.pair=b.id;b.pair=a.id;a.fence=b.fence=w.id;
-  u.digCd=u.def.digger;achAdd(S,u.side,'badger');fx(S,u.x,u.y-24,'scava una galleria!','#ffe6a8');log(S,`${nm(u)} scava una galleria sotto la staccionata`);tunnelEnter(u,w,S)}
+  u.digCd=u.def.digger;achAdd(S,u.side,'badger');fx(S,u.x,u.y-24,'scava una galleria!','#ffe6a8');log(S,`${nm(u)} scava una galleria sotto la staccionata`);if(typeof performance!=='undefined')u._spT=performance.now();u.digWait={w,t:.6}}
 function tunnelEnter(u,w,S){if(u.tun||u.def.flying||u.role==='static'||u.carrying!==null&&!canCarry(u))return;
   const hs=S.units.filter(h=>h.alive&&h.type==='buca'&&h.side===u.side&&h.fence===w.id);if(hs.length<2)return;
   const from=hs.sort((a,b)=>dist(u,a)-dist(u,b))[0],to=S.units.find(h=>h.id===from.pair);if(!to||dist(u,from)>60)return;
@@ -2826,6 +2827,7 @@ function tunnelCollapse(h,S){const o=S.units.find(x=>x.id===h.pair);if(o&&o.aliv
   log(S,'La galleria crolla')}
 function think(u,S,dt){
   if(u.tun){tunnelTick(u,S,dt);return}
+  if(u.digWait){u.digWait.t-=dt;if(u.digWait.t<=0){const w=u.digWait.w;u.digWait=null;if(w.alive)tunnelEnter(u,w,S)}return}
   if(u.digCd>0)u.digCd-=dt;
   if(u.role==='static'||u.stun>0) return;
   if(u.sleep>0){if(S.units.some(e=>e.alive&&(e.type==='oca'||e.type==='trombettiere')&&dist(e,u)<140)){u.sleep=0;fx(S,u.x,u.y-24,'sveglia!','#ffe680')}else{u.sleep-=dt;return}}
