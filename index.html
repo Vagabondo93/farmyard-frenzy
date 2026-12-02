@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#2f5f1a">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Farmyard Frenzy: The Golden Egg</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,7 +17,6 @@
 </head>
 <body>
 <title>Farmyard Frenzy: The Golden Egg</title>
-<link rel="icon" type="image/png" href="favicon.png">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;600;700;800&display=swap">
@@ -1009,6 +1012,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
           <select id="rlimSel"><option value="20" selected>20 (consigliato)</option><option value="30">30</option><option value="40">40</option><option value="60">60</option><option value="0">Nessun limite</option></select>
         </label>
         <p class="empty" id="rlimHint" style="margin:0">Alla fine dell'ultimo round vince chi è in vantaggio; a punteggio pari è pareggio.</p>
+        <label class="pchk" id="newRow"><input type="checkbox" id="newOpt"> 🆕 Tutti i personaggi nuovi nel pool</label>
         <label class="pchk" id="banRow"><input type="checkbox" id="banOpt"> Fase di ban e scelta (2 ban e 1 scelta a testa)</label>
         <p class="empty hidden" id="rankNote" style="margin:0">Nelle classificate c'è sempre la fase di ban a turni: 2 ban e 1 scelta a testa in 1 contro 1, 1 ban a testa nella Royal Rumble.</p>
         <p class="empty hidden" id="loginNote" style="margin:0">Per giocare online serve il profilo: iscriviti nel riquadro "Il tuo profilo".</p>
@@ -1078,6 +1082,14 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <section class="admsec"><h4>Personaggi disattivati</h4>
         <p class="empty" style="margin:0">Un personaggio disattivato non esce nel market e nelle partite nuove, e nella fase di ban compare grigio con 🚫. Le partite già iniziate non cambiano.</p>
         <div class="admoff" id="admOff"></div>
+      </section>
+      <section class="admsec"><h4>Personaggi nuovi</h4>
+        <p class="empty" style="margin:0">I nuovi (etichetta "Nuovo") si giocano contro il bot, in amichevole e nelle stanze, ma non in classificata. Tocca per mettere o togliere la condizione.</p>
+        <div class="admoff" id="admNew"></div>
+      </section>
+      <section class="admsec"><h4>Bloccati in classificata</h4>
+        <p class="empty" style="margin:0">Restano disponibili ovunque tranne che in classificata, senza l'etichetta "Nuovo".</p>
+        <div class="admoff" id="admRank"></div>
       </section>
       <section class="admsec"><h4>Nuova notizia</h4>
         <label for="admNTitle">Titolo</label><input id="admNTitle" maxlength="80">
@@ -1863,7 +1875,7 @@ const UNITS={
    d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
    riccio:{n:'Riccio',i:'🦔',t:1,cost:1,nuovo:true,max1:true,tags:['Animale','Piccolo'],hp:50,dmg:0,spd:35,role:'guard',ai:'riccio',spines:[0,24,45,75],
    d:"Massimo 1 in campo. Sta sopra il tuo uovo. Spine: ogni ladro che tocca l'uovo subisce 24 danni (45 a ★★, 75 a ★★★). Poi segue il ladro e, se l'uovo torna nel nido, ci risale sopra.",beats:'Topi, Faina, Lepre, Gazza ladra',loses:'Tartaruga, Ladro, Talpa, Lupo'},
-   picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,tags:['Animale','Volante'],hp:34,dmg:6,spd:88,rng:18,cd:1,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
+   picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:34,dmg:6,spd:88,rng:18,cd:1,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
    d:"Volante. Caccia le costruzioni: va prima su esche e strutture nemiche e fa loro danno ×3. Toc-toc: ogni colpo su una costruzione stordisce per un attimo i nemici entro 60. Contro i personaggi fa metà danno.",beats:'Carpentiera, Apicoltore, Mais, Spaventapasseri, Contadina',loses:'Falco, Cacciatrice, Corvo, Gatto'},
    serpente:{n:'Serpente',i:'🐍',t:3,cost:4,nuovo:true,tags:['Animale'],hp:40,dmg:0,spd:40,rng:80,cd:1,role:'guard',ai:'serpente',invis:999,bites:3,
    d:"Invisibile e fermo: non si può colpire. Morso: tre volte per round avvelena chi gli passa entro 80: perde il 5% della vita massima al secondo (fino a 1 di vita) e va a metà velocità. Scoperto, striscia in un altro punto e si nasconde. Immuni: Tasso e Tartaruga nel guscio.",beats:'Mucca, Asino, Montone, Toro, Cinghiale',loses:'Corvo, Gufo, Falco, Veterinario, Tasso'},
@@ -2127,7 +2139,12 @@ function ctrs(){if(CTRS)return CTRS;CTRS={};const nk={};for(const k in UNITS)nk[
 const POOLQ={thief:3,def:3,atk:3,sup:3,ctl:2},POOLQR={thief:4,def:4,atk:4,sup:3,ctl:3};
 // ex: personaggi bannati (mai nel pool); force: personaggi scelti nella fase di scelta (sempre nel pool)
 // personaggi appena usciti (nuovo:true in UNITS): si giocano in amichevole, contro i bot e nelle stanze, ma non in classificata finché non si toglie il segno
-const NEWUNITS=()=>Object.keys(UNITS).filter(k=>UNITS[k].nuovo);
+// nuovi: di base quelli segnati nuovo:true nel codice; l'amministrazione può cambiarli (site/flags.nuovo) e bloccarne altri dalla classificata (site/flags.noRank)
+const BASENEW=Object.keys(UNITS).filter(k=>UNITS[k].nuovo);let RANKOFF=[];
+function applyFlags(f){const L=f&&Array.isArray(f.nuovo)?f.nuovo:BASENEW;for(const k in UNITS)UNITS[k].nuovo=L.includes(k)||undefined;RANKOFF=f&&Array.isArray(f.noRank)?f.noRank.filter(k=>UNITS[k]):[]}
+const NEWUNITS=()=>Object.keys(UNITS).filter(k=>UNITS[k].nuovo||RANKOFF.includes(k));
+// interruttore in amichevole e contro il bot: tutti i personaggi nuovi nel pool (solo quelli che esistono in questa mappa)
+const newPicks=v=>Object.keys(UNITS).filter(k=>UNITS[k].nuovo&&!UNITS[k].hidden&&(v==='fog'?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly));
 function makePool(variant,rng,big,ex=[],force=[]){
   const ok=k=>!UNITS[k].hidden&&!UNITS[k].fogOnly&&!(variant==='fog'&&UNITS[k].noFog)&&!(variant!=='classic'&&UNITS[k].classicOnly)&&!ex.includes(k),pool=[],Q=big?POOLQR:POOLQ;
   for(const r of Object.keys(Q)){
@@ -3863,6 +3880,7 @@ let SITENEWS=[],SITEBANNER=null,ISADMIN=false,SITESUB=null,DISABLED=[];
 const offList=d=>Array.isArray(d&&d.off)?d.off.filter(k=>UNITS[k]):DISABLED;
 function startSite(db){if(SITESUB)return;SITESUB=1;startGlobal(db);
   try{db.doc('site/banner').onSnapshot(s=>{SITEBANNER=s.exists?s.data():null;renderBanner()},()=>{})}catch(e){}
+  try{db.doc('site/flags').onSnapshot(s=>{applyFlags(s.exists?s.data():null);renderAdmin()},()=>{})}catch(e){}
   try{db.doc('site/disabled').onSnapshot(s=>{const l=s.exists&&s.data()&&s.data().list;DISABLED=Array.isArray(l)?l.filter(k=>UNITS[k]):[];renderAdmin();try{renderBanner()}catch(e){}},()=>{})}catch(e){}
   try{db.collection('sitenews').orderBy('at','desc').limit(30).onSnapshot(s=>{SITENEWS=s.docs.map(d=>({id:d.id,...d.data(),manual:true})).filter(n=>n&&n.title&&n.date);renderNews();renderAdmin()},()=>{})}catch(e){}}
 // ---------- chat globale (home, stanze, ban e partita) e finestrella in basso a destra ----------
@@ -3928,12 +3946,18 @@ function renderBanner(){setTimeout(()=>{try{fitHero()}catch(e){}},0);const b=SIT
 $('uidBtn').onclick=async()=>{if(!UID)return;try{await navigator.clipboard.writeText(UID);lobbyMsg('ID copiato: '+UID)}catch(e){lobbyMsg('Il tuo ID: '+UID)}};
 $('sbClose').onclick=()=>{try{sessionStorage.setItem('ff-sbhide',String(SITEBANNER&&SITEBANNER.at))}catch(e){}$('siteBanner').classList.add('hidden')};
 function admMsg(t){$('admMsg').textContent=t}
-function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);if(ISADMIN)$('admOff').innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${DISABLED.includes(k)?' on':''}" data-admoff="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('');syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
+function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);
+  if(ISADMIN){const g=(id,attr,on)=>{$(id).innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${on(k)?' on':''}" ${attr}="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('')};
+    g('admNew','data-admnew',k=>!!UNITS[k].nuovo);g('admRank','data-admrank',k=>RANKOFF.includes(k))}if(ISADMIN)$('admOff').innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${DISABLED.includes(k)?' on':''}" data-admoff="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('');syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
   if(SITEBANNER&&document.activeElement!==$('admBText')&&!$('admBText').value){$('admBText').value=SITEBANNER.text||'';$('admBLevel').value=SITEBANNER.level||'work'}
   $('admNList').innerHTML=SITENEWS.length?'<b>Notizie pubblicate a mano</b>'+SITENEWS.map(n=>`<div class="admitem"><span data-notr>${esc(n.date)} · ${esc(n.title)}</span><button class="linkbtn" data-delnews="${esc(n.id)}">Elimina</button></div>`).join(''):''}
 $('admBSave').onclick=async()=>{const t=$('admBText').value.trim();if(!t){admMsg('Scrivi il testo dell\'avviso.');return}
   const cards=$('admBCards').value.split(',').map(x=>keyOfName(x)||x.trim().toLowerCase()).filter(k=>UNITS[k]&&!UNITS[k].hidden).slice(0,8);
   try{await DB.doc('site/banner').set({text:t.slice(0,280),level:$('admBLevel').value,on:true,at:Date.now(),cards});admMsg('Avviso pubblicato: ora lo vedono tutti.')}catch(e){admMsg('Non riesco a pubblicare l\'avviso: non hai i permessi.')}};
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-admnew],[data-admrank]');if(!b||!ISADMIN||!DB)return;
+  const nu=Object.keys(UNITS).filter(k=>UNITS[k].nuovo);let ro=RANKOFF.slice();const k=b.dataset.admnew||b.dataset.admrank;
+  const nuovo=b.dataset.admnew?(nu.includes(k)?nu.filter(x=>x!==k):[...nu,k]):nu;if(b.dataset.admrank)ro=ro.includes(k)?ro.filter(x=>x!==k):[...ro,k];
+  try{await DB.doc('site/flags').set({nuovo,noRank:ro,at:Date.now()});admMsg(b.dataset.admnew?`${UNITS[k].n}: ${nuovo.includes(k)?'ora è nuovo':'non è più nuovo'}.`:`${UNITS[k].n}: ${ro.includes(k)?'bloccato in classificata':'di nuovo in classificata'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-admoff]');if(!b||!ISADMIN||!DB)return;const k=b.dataset.admoff,list=DISABLED.includes(k)?DISABLED.filter(x=>x!==k):[...DISABLED,k];
   try{await DB.doc('site/disabled').set({list,at:Date.now()});admMsg(`${UNITS[k].n} ${list.includes(k)?'disattivato':'riattivato'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}});
 $('admBOff').onclick=async()=>{try{await DB.doc('site/banner').set({text:'',level:'info',on:false,at:Date.now()});$('admBText').value='';admMsg('Avviso tolto.')}catch(e){admMsg('Non riesco a togliere l\'avviso: non hai i permessi.')}};
@@ -4289,10 +4313,10 @@ const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 // personaggi che si possono scegliere: tutti quelli della modalità, tranne i bannati e quelli già nella pool
 // ban e scelte si fanno tra tutti i personaggi della modalità; il pool si calcola solo dopo, senza i bannati e con gli scelti
 // personaggi della fase di ban: in classificata niente personaggi nuovi (come nel resto della partita)
-const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!(d.ranked&&UNITS[k].nuovo)&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
+const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!(d.ranked&&NEWUNITS().includes(k))&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
 function pickable(d){const used=(d.bans||[]).map(b=>b.k),off=offList(d);return allChars(d).filter(k=>!used.includes(k)&&!off.includes(k))}
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
-function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl),...offList(d)])}
+function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl),...offList(d)],d.newAll&&!d.ranked?newPicks(d.variant):[])}
 function nickOf(d,uid){if(d.type==='rumble'){const p=(d.players||[]).find(x=>x.uid===uid);return p?p.nick:'?'}return uid===d.host?d.hostNick:d.guestNick}
 // ---------- testata della fase di ban (stile draft): a sinistra tu, al centro fase/turno/timer, a destra l'avversario ----------
 // sides: [{id,name,me}], order: chi agisce a ogni passo, bans: [{by,k,pick}], nBan: quanti passi sono ban (gli altri sono scelte)
@@ -4483,7 +4507,7 @@ async function createRoom(ranked){
   let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,off:DISABLED,maxR:ranked?null:rlimPick(),variant:variant(),win:variant()==='fog'?7:winTarget(),
+    await DB.doc('rooms/'+code).set({host:UID,hostNick:PROFILE.nick,hostElo:eloOf(variant()),guest:null,guestNick:null,guestElo:null,ranked,bansOn:!ranked&&$('banOpt').checked&&LVL===3,lvl:ranked?3:LVL,off:DISABLED,maxR:ranked?null:rlimPick(),newAll:!ranked&&newOn(),variant:variant(),win:variant()==='fog'?7:winTarget(),
       seed:Math.floor(Math.random()*2e9),status:'waiting',forfeit:null,created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');
@@ -4564,7 +4588,7 @@ addEventListener('pointerdown',()=>{if(!tryLandscape.t||Date.now()-tryLandscape.
 async function spectate(code){
   if(!DB||G)return;let d=null;try{d=(await DB.doc('rooms/'+code).get()).data()}catch(e){}
   if(!d||d.type||!d.guest||d.status!=='playing'||d.forfeit){toast('Questa partita non si può guardare: è finita o non è ancora iniziata.');return}
-  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
+  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll&&!d.ranked?newPicks(d.variant):[])],variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
   G.tel=null;
   document.body.classList.add('spectating');startChat(code);
   G.unsub.push(DB.collection(`rooms/${code}/turns`).onSnapshot(sn=>{if(!G||!G.spec)return;for(const x of sn.docs)G.specT[x.id]=x.data();specCheck()},()=>{}));
@@ -4595,7 +4619,7 @@ function specLeave(){if(G&&G.unsub){G.unsub.forEach(f=>f());G.unsub=[]}document.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(b){b.disabled=true;spectate(b.dataset.spec)}});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
-  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:picksOf(d),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppUid:me?d.host:d.guest,oppElo:+(me?d.hostElo:d.guestElo)||1000});
+  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll&&!d.ranked?newPicks(d.variant):[])],variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppUid:me?d.host:d.guest,oppElo:+(me?d.hostElo:d.guestElo)||1000});
   G.oppId=me?d.host:d.guest;G.startedAt=Date.now();  startChat(code);rememberOpponents([{id:me?d.host:d.guest,nick:opp}]);
   toast(`Partita ${d.ranked?'classificata':'amichevole'} contro ${opp}, a ${[1,2,3,5,7].includes(+d.win)?+d.win:3} prese. Il tuo market è privato: l'avversario vede la tua squadra solo in battaglia.`);
 }
@@ -5243,7 +5267,8 @@ function renderPlay(){
   if(!full)show('quickFriendly',false);
   if(PT==='ranked'&&!progRanked(rkm))for(const id of ['quickRanked','roomRanked','rumbleOnline'])show(id,false);
   show('lvlRow',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));show('lvlHint',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));
-  if(!tut){show('winRow',false);show('banRow',false);show('rlimRow',false);show('rlimHint',false)}
+  show('newRow',tut&&PT!=='ranked'&&!R&&!D&&LVL===3&&newPicks(variant()).length>0);
+  if(!tut){show('newRow',false);show('winRow',false);show('banRow',false);show('rlimRow',false);show('rlimHint',false)}
 }
 function openPlay(pt,pm){if(pt)PT=pt;if(pm)PM=pm;$('playModal').classList.remove('hidden');if(!VIEWALL&&document.body.dataset.view!=='play'&&!G)setView('play');renderPlay()}
 window.openPlay=openPlay;
@@ -5263,7 +5288,8 @@ $('playClose').onclick=()=>$('playModal').classList.add('hidden');
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lv]');if(v){LVL=+v.dataset.lv;try{localStorage.setItem('ff-lvl',LVL)}catch(x){}renderPlay();return}const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
 // la finestra lascia il posto alla lobby o alla partita
 
-$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),maxR:rlimPick(),lvl:LVL});
+const newOn=()=>LVL===3&&$('newOpt').checked&&!$('newRow').classList.contains('hidden');
+$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),maxR:rlimPick(),lvl:LVL,picks:newOn()?newPicks(variant()):[]});
 // carta a comparsa sui personaggi della fase di ban (mouse sopra)
 const banTip=document.createElement('div');banTip.id='banTipBox';banTip.className='hidden';document.body.appendChild(banTip);
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-tipcard]');
@@ -5277,7 +5303,7 @@ function placeBanTip(e){const w=banTip.offsetWidth||280,h=banTip.offsetHeight||3
 // ---------- ban e scelte contro il bot: stesso schema dell'1 contro 1 (2 ban a testa, poi 1 scelta a testa) ----------
 let BB=null;
 function startBotBans(){
-  const seed=Math.floor(Math.random()*2e9),v=variant(),d={variant:v,seed,bansOn:true,bans:[],lvl:LVL};
+  const seed=Math.floor(Math.random()*2e9),v=variant(),d={variant:v,seed,bansOn:true,bans:[],lvl:LVL,newAll:newOn()};
   BB={d,order:Math.random()<.5?['me','bot','me','bot','me','bot']:['bot','me','bot','me','bot','me'],nBan:4,at:Date.now(),win:winTarget(),t:setInterval(botBanTick,400)};
   $('playModal').classList.add('hidden');$('botBanModal').classList.remove('hidden');renderBotBan();
 }
@@ -5300,7 +5326,7 @@ function botBanChoice(){const d=BB.d;if(d.bans.length>=BB.nBan){const c=pickable
 function botBanDo(k){
   if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan,by=BB.order[d.bans.length];d.bans.push(pick?{by,k,pick:true}:{by,k});BB.at=Date.now();
   if(d.bans.length>=BB.order.length){const b=BB;clearInterval(b.t);BB=null;$('botBanModal').classList.add('hidden');
-    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),poolSeed:d.seed,big:true,bans:bansOf(d),picks:picksOf(d),lvl:d.lvl});return}
+    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),poolSeed:d.seed,big:true,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll?newPicks(d.variant):[])],lvl:d.lvl});return}
   renderBotBan();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB)openBanCard('bot',b.dataset.bban)});

@@ -18,7 +18,7 @@ function collRef(path,f=[],ob=null,lim=1000){
   return{path,doc:id=>docRef(path+'/'+id),where:(a,b,c)=>collRef(path,[...f,[a,b,c]],ob,lim),orderBy:(a,d)=>collRef(path,f,[a,d||'asc'],lim),limit:n=>collRef(path,f,ob,n),
    get:async()=>run(),onSnapshot(next){let last;const tick=()=>{const r=run();const s=JSON.stringify(r.docs.map(d=>d.data()));if(s!==last){last=s;next(r)}};setTimeout(tick,5);const h=setInterval(tick,150);return()=>clearInterval(h)}}}
 const uid=new URLSearchParams(location.search).get('u')||'u1';
-window.claude={use:async n=>n==='db'?{doc:docRef,collection:p=>collRef(p)}:n==='user'?{id:async()=>uid,can:async()=>true}:null};
+window.claude={use:async n=>n==='db'?{doc:docRef,collection:p=>collRef(p)}:n==='user'?{id:async()=>uid,can:async()=>true,isOwner:async()=>!!read('admins/'+uid),canEdit:async()=>false}:null};
 })();
 
 // i test non aspettano il conto alla rovescia di inizio partita
