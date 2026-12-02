@@ -4950,7 +4950,8 @@ function duoTry(){
   const D=G&&G.duo;if(!D||G.phase!=='waiting')return;
   const by={};for(const d of D.docs) if(d.round===G.round) by[d.idx]=d;
   const miss=D.P.map((p,i)=>i).filter(i=>!D.P[i].bot&&!D.P[i].left&&!by[i]);
-  if(miss.length){$('bText').textContent=`In attesa di: ${miss.map(i=>D.P[i].name).join(', ')}`;return}
+  if(miss.length&&!(G.deadline&&Date.now()>G.deadline+45000)){$('bText').textContent=`In attesa di: ${miss.map(i=>D.P[i].name).join(', ')}`;return}
+  for(const i of miss)by[i]={round:G.round,idx:i,afk:true,board:[]};
   // squadre ufficiali del round: le stesse per tutti i client
   D.P.forEach((p,i)=>{if(p.bot||p.left)return;const d=by[i];if(d.left){p.left=true;p.board=[]}else if(d.afk)p.skip=true;else p.board=cleanFull(d.board,i*100)});
   D.P[D.me].uidc=Math.max(D.P[D.me].uidc,D.me*100+50);
@@ -4997,7 +4998,8 @@ function rumbleTry(){
   const R=G&&G.rmb;if(!R||G.phase!=='waiting')return;
   const by={};for(const d of R.docs) if(d.round===G.round) by[d.idx]=d;
   const alive=R.P.map((p,i)=>i).filter(i=>!R.P[i].out),miss=alive.filter(i=>!R.P[i].bot&&!by[i]);
-  if(miss.length){$('bText').textContent=`In attesa di: ${miss.map(i=>R.P[i].name).join(', ')}`;return}
+  if(miss.length&&!(G.deadline&&Date.now()>G.deadline+45000)){$('bText').textContent=`In attesa di: ${miss.map(i=>R.P[i].name).join(', ')}`;return}
+  for(const i of miss)by[i]={round:G.round,idx:i,afk:true,board:[]};// bloccati da troppo: squadra vuota, la partita va avanti
   // squadre ufficiali del round: le stesse per tutti i client
   for(const i of alive){const d=by[i],p=R.P[i];if(p.bot)continue;if(d.left){p.left=true;p.board=[]}else if(d.afk)p.ovr=[];else p.board=cleanFull(d.board,i*100)}
   R.P[R.me].uidc=Math.max(R.P[R.me].uidc,R.me*100+50);
@@ -5406,13 +5408,15 @@ function dcTick(now){if(!G||G.mode!=='pvp'||G.spec||G.finished||!G.room||!DB)ret
   if(left<=0&&G.phase!=='over'){pill.classList.add('hidden');DB.doc('rooms/'+G.room).update({forfeit:G.oppId}).catch(()=>{});finishMatch(1,`${G.oppName} non è rientrato in tempo.`)}}
 function mpTick(){
   dcTick(Date.now());if(!G||G.finished)return;
+  if(G.phase==='waiting'&&G.deadline&&Date.now()>G.deadline+45000&&(!mpTick.t||Date.now()-mpTick.t>2000)){mpTick.t=Date.now();if(G.rmb&&G.rmb.online)rumbleTry();else if(G.duo&&G.duo.online&&typeof duoTry==='function')duoTry()}
   const now=Date.now(),left=G.deadline?Math.ceil((G.deadline-now)/1000):null,pill=$('timerPill');
   if(G.phase==='shop'&&left!=null){
     pill.classList.remove('hidden');pill.classList.toggle('urgent',left<=10);pill.textContent=`⏱ ${Math.max(0,left)} s per il Pronto`;
     if(left<=0){G.sel=null;toast('Tempo scaduto: la tua squadra parte così com\'è.');if(G.mode==='pvp')submitTurn();else if(G.duo)submitDuo();else submitRumble()}
   } else pill.classList.add('hidden');
+  if(G.phase==='waiting'&&G.deadline&&G.afkSent&&now-G.afkSent>20000)G.afkSent=false;
   if(G.phase==='waiting'&&G.deadline&&!G.afkSent&&!G.spec&&!G.oppGone&&now>G.deadline+15000){
-    G.afkSent=true;
+    G.afkSent=now;
     if(G.mode==='pvp'){if(!G.oppDoc)sendAfk(`rooms/${G.room}/turns/r${G.round}s${1-G.me}`,{})}
     else if(G.duo){const D=G.duo;D.P.forEach((p,i)=>{if(!p.bot&&!D.docs.some(d=>d.round===G.round&&d.idx===i))sendAfk(`rooms/${G.room}/dd/r${G.round}p${i}`,{round:G.round,idx:i})})}
     else{const R=G.rmb;for(const i of R.P.map((p,k)=>k).filter(k=>!R.P[k].out&&!R.P[k].bot))
