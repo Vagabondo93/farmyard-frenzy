@@ -1854,6 +1854,10 @@ const UNITS={
    d:"Rapido. Avanza nel campo nemico. Caccia gli Umani: priorità e danno ×4.",beats:'Cacciatrice, Poliziotto, Ladro',loses:'Cane, Tacchino'},
  talpa:{n:'Talpa',i:'🦫',t:3,tags:['Animale','Ladro','Scavatore','Piccolo'],hp:112,dmg:0,spd:68,carry:.85,role:'thief',burrow:true,
    d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
+   cuculo:{n:'Cuculo',i:'🐦',t:3,cost:4,nuovo:true,tags:['Animale','Volante','Ladro'],hp:30,dmg:0,spd:85,carry:.55,flying:true,role:'thief',guardDmg:4,cuckoo:[0,4,5,5],
+   d:"Volante. Furto silenzioso: prende l'uovo e lascia nel nido un uovo finto; per 4 s (5 s a ★★) è invisibile e i nemici non si accorgono del furto. Guardia: attacco 4.",beats:'Poliziotto, Cane, Galli-co, Oca',loses:'Corvo, Gufo, Falco, Spaventapasseri, Avicoltore'},
+ cucbaby:{n:'Cuculo baby',i:'🐣',t:3,hidden:true,tags:['Animale','Volante','Ladro','Piccolo'],hp:15,dmg:0,spd:85,carry:.55,flying:true,role:'thief',
+   d:"Nasce dall'uovo finto del Cuculo ★★★, nel nido nemico. Ladro volante: stessa velocità del Cuculo, metà della sua vita. Non si compra.",beats:'Poliziotto, Cane, Galli-co, Oca',loses:'Corvo, Gufo, Falco, Spaventapasseri, Avicoltore'},
 };
 const P3={
  tacchino:{n:"Muraglia",d:"Attira gli attacchi entro 160 e rallenta anche la Faina.",m:{taunt:160,blockAll:true}},
@@ -1898,6 +1902,8 @@ const P3={
  postina:{n:"Raccomandata",d:"La prima volta che la colpiscono mentre porta l'uovo, il colpo non le fa nulla.",m:{registered:true}},
  apicoltore:{n:"Sciame",d:"Piazza due arnie invece di una.",m:{spawns:{type:'arnia',every:3,max:2}}},
  trombettiere:{n:"Fanfara",d:"Suona la carica ogni 9 secondi.",m:{bugleRepeat:9}},
+ cuculo:{n:"Covata altrui",d:"L'uovo finto si schiude dopo 4 s: nel nido nemico nasce un Cuculo baby, ladro volante con la stessa velocità e metà della vita, che va a rubare a sua volta.",m:{hatch:4}},
+ cucbaby:{n:"Covata altrui",d:"Nasce solo dalla schiusa dell'uovo finto del Cuculo ★★★.",m:{}},
  talpa:{n:"Tunnel",d:"Dopo aver preso l'uovo torna sottoterra e lo porta a casa senza farsi vedere.",m:{reburrow:true}},
 };
 const ORDERS={
@@ -1934,7 +1940,7 @@ const ABIL={tacchino:['calamita','lumaca'],gallico:['calamita','lumaca','stordit
   cane:['sacco'],spazzino:['sacco'],trombettiere:['stivale','sacco'],oca:['grido','stivale'],avicoltore:['stivale'],toro:['stivale'],
   spaventa:['calamita','lumaca'],mais:['pannocchia'],coltivatore:['pannocchia'],benefattore:['moneta'],ladro:['fantasma'],volpe:['maschera'],
   cacciatore:['mirino'],poliziotto:['mirino','manette'],bracconiere:['trappola','stordito','sacco'],corvo:['ali','occhio'],gufo:['fantasma','ali','occhio'],gazza:['ali'],falco:['ali'],
-  gatto:['occhio'],talpa:['pala'],carpentiera:['staccionata'],castoro:['staccionata'],chioccia:['uovofinto'],veterinario:['croce'],puzzola:['nube'],
+  gatto:['occhio'],talpa:['pala'],cuculo:['ali','uovofinto','fantasma'],cucbaby:['ali'],carpentiera:['staccionata'],castoro:['staccionata'],chioccia:['uovofinto'],veterinario:['croce'],puzzola:['nube'],
   apicoltore:['ape','lumaca'],lepre:['zzz'],tartaruga:['corazza'],
   capretta:['spinta','lumaca'],becco:['spinta','stordito'],capralatte:['croce','forza'],montone:['stivale','spinta','stordito']};
 // livelli per imparare (bot e amichevoli): 1 Principiante = solo Comuni, 2 Intermedio = anche Non comuni, 3 Completo = tutti
@@ -2013,6 +2019,8 @@ const ANIM={
   castoro:{h:34,stride:7,walk:{n:4,fw:153,fh:131,ax:.5},spawn:{n:4,fw:175,fh:131,ax:.484},atk:{n:4,fw:205,fh:153,ax:.604}},
   tartaruga:{h:34,stride:8,walk:{n:4,fw:178,fh:132,ax:.5},carry:{n:4,fw:177,fh:189,ax:.5},shell:{n:4,fw:188,fh:151,ax:.519},shellc:{n:4,fw:171,fh:175,ax:.526},atk:{n:4,fw:211,fh:128,ax:.456}},
   falco:{h:36,fly:{n:4,fw:191,fh:216,ax:.542},atk:{n:4,fw:212,fh:207,ax:.515}},
+  cuculo:{h:38,fly:{n:4,fw:173,fh:184,ax:.994},carry:{n:4,fw:171,fh:183,ax:.994},atk:{n:4,fw:168,fh:130,ax:.502}},
+  cucbaby:{h:30,fly:{n:4,fw:134,fh:149,ax:.994},carry:{n:4,fw:120,fh:143,ax:.994}},
   gazza:{h:37,fly:{n:4,fw:157,fh:178,ax:.994,ox:66},carry:{n:4,fw:149,fh:166,ax:.994,ox:63},atk:{n:4,fw:186,fh:171,ax:.842,ox:66}},
 };
 // file: icons/anim/<personaggio>-walk|atk|fly.webp; ax = punto d'aggancio nel fotogramma (0 sinistra, 1 destra), ox = suo spostamento dal centro (px a scala 128)
@@ -2033,7 +2041,7 @@ function ordOK(type,k){const d=UNITS[type];if(!d||d.noOrders||!ORDERS[k])return 
 const OIC=o=>o.img?`<img class="oimg" src="${o.img}" alt="">`:o.i;
 for(const k in ARTSRC) UNITS[k].img='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' stroke-linejoin='round'>${ARTSRC[k]}</svg>`);
 // illustrazioni disegnate (cartella icons/); dove manca si usa il disegno vettoriale qui sopra
-for(const k of 'capretta becco capralatte montone apicoltore arnia asino assassino avicoltore benefattore bracconiere cacciatore cane carpentiera castoro chioccia coltivatore corvo faina falco gallico gatto gazza germoglio gufo ladro lepre lupo mais monete mucca oca poliziotto postina procione puzzola spaventa spazzino staccionata tacchino talpa tartaruga topi toro trombettiere veterinario volpe'.split(' ')) if(UNITS[k]) UNITS[k].img='icons/'+k+'.webp';
+for(const k of 'cuculo cucbaby capretta becco capralatte montone apicoltore arnia asino assassino avicoltore benefattore bracconiere cacciatore cane carpentiera castoro chioccia coltivatore corvo faina falco gallico gatto gazza germoglio gufo ladro lepre lupo mais monete mucca oca poliziotto postina procione puzzola spaventa spazzino staccionata tacchino talpa tartaruga topi toro trombettiere veterinario volpe'.split(' ')) if(UNITS[k]) UNITS[k].img='icons/'+k+'.webp';
 for(const k in UNITS) if(UNITS[k].img){IMG[k]=new Image();IMG[k].src=UNITS[k].img}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -2297,7 +2305,7 @@ function spawn(b,side,id){
   if(b.type==='capretta'&&b.star===3)b={...b,type:'becco'};
   if(UNITS[b.type]&&UNITS[b.type].noOrders&&b.order)b={...b,order:null}; // l'Asino fa di testa sua
   let d=b.star===3?Object.assign({},UNITS[b.type],P3[b.type].m):UNITS[b.type];const st=b.star>=2,sm=[1,1,1.8,3][b.star];
-  if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:b.type==='topi'?2:3,rng:18,cd:1});// un ladro di guardia si difende
+  if(b.order==='guardia'&&d.role==='thief'&&!(d.dmg>0))d=Object.assign({},d,{dmg:d.guardDmg||(b.type==='topi'?2:3),rng:18,cd:1});// un ladro di guardia si difende
   // i ladri crescono di più con le stelle (più vita e più velocità): a fine partita riescono a sfondare e le partite si chiudono prima
   const thf=roleOf(b.type)==='thief',TS=thiefStar(b.star);
   let hp=d.hp*(thf?TS.hp:sm)*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(thf?TS.spd:b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
@@ -2623,6 +2631,19 @@ function ramStep(u,S,dt,tg){const R=u.def.ram;
   if(tg&&S.fog&&(u.x<RX)!==(tg.x<RX)){let b=null,bd=R.len;for(const e of S.units)if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.def.flying&&!e.underground&&(e.x<RX)===(u.x<RX)&&canTarget(u,e)){const d=dist(u,e);if(d<bd){bd=d;b=e}}tg=b}// in Nebbia carica solo chi è dalla sua parte del ruscello
   if(tg&&!tg.def.flying&&!tg.underground){const d=dist(u,tg);if(d>60&&d<R.len){u.ramOn=true;u.ramD=0;u.ramDir={x:(tg.x-u.x)/d,y:(tg.y-u.y)/d};fx(S,u.x,u.y-24,'CARICA!','#ffb0a0');return true}}
   return false}
+// ---------- Cuculo: uovo finto nel nido nemico ----------
+// Quando prende l'uovo lascia al suo posto un uovo finto: per qualche secondo è invisibile (non lo inseguono e l'Oca non dà l'allarme).
+// A ★★★ l'uovo finto si schiude e nel nido nemico nasce un Cuculo baby con metà della vita, che va a rubare a sua volta.
+function cuckooEgg(S,th,e){th.cucDone=true;const T=th.def.cuckoo[th.star]||4;th.invis=Math.max(th.invis,T);
+  (S.cnest=S.cnest||[]).push({side:e.side,by:th.side,x:e.home.x,y:e.home.y,t0:S.t,end:S.t+(th.def.hatch||T),hatch:th.def.hatch?S.t+th.def.hatch:null,hp:th.maxHp/2});
+  achAdd(S,th.side,'cfake');fx(S,e.home.x,e.home.y-30,'uovo finto','#ffe6a8');log(S,`${nm(th)} lascia un uovo finto nel nido`)}
+function cuckooTick(S){if(!S.cnest)return;
+  for(const n of S.cnest){if(n.done)continue;const e=S.eggs[n.side];
+    if(e.state==='home'){n.done=true;continue}// l'uovo vero è tornato: il finto sparisce
+    if(n.hatch&&!n.hatched&&S.t>=n.hatch){n.hatched=true;n.hatchT=S.t;
+      const m=spawn({type:'cucbaby',star:1,order:null,px:n.by===0?n.x:W-n.x,py:n.y},n.by,S.nextId++);m.hp=m.maxHp=Math.max(1,Math.round(n.hp));m.x=n.x;m.y=n.y-10;m.baby=true;S.units.push(m);
+      fx(S,n.x,n.y-34,'SCHIUSO!','#ffe680');log(S,`Dall'uovo finto nasce ${nm(m)}!`)}
+    if(S.t>=n.end&&(!n.hatch||S.t>=n.hatch)){n.done=true;if(!n.hatch)fx(S,n.x,n.y-30,'era finto!','#ffb0a0')}}}
 function thief(u,S,dt){
   const foe=S.eggs[1-u.side],home=S.eggs[u.side].home;
   if(u.fake){
@@ -2851,8 +2872,9 @@ function step(S,dt){
       if((def&&e.recT>=3)||e.dropT>7){e.state='home';e.recT=0;e.x=e.home.x;e.y=e.home.y;fx(S,e.x,e.y-24,'Uovo recuperato','#fff6c4');
         log(S,def?`${nm(def)} riporta l'uovo al nido`:`L'uovo torna da solo al nido`);continue}}
     const th=S.units.find(u=>u.alive&&u.side!==e.side&&canCarry(u)&&u.carrying===null&&!u.fake&&!u.underground&&u.stun<=0&&dist(u,e)<20);
-    if(th){e.state='carried';e.recT=0;e.carrier=th.id;if(!th.def.keepDisguise)th.disguised=false;th.carrying=e.side;th.invis=th.def.reinvis||0;if(th.def.reburrow)th.underground=true;fx(S,th.x,th.y-26,'PRESO!','#ffe680');log(S,`${nm(th)} afferra l'uovo!`)}
+    if(th){e.state='carried';e.recT=0;e.carrier=th.id;if(!th.def.keepDisguise)th.disguised=false;th.carrying=e.side;th.invis=th.def.reinvis||0;if(th.def.reburrow)th.underground=true;fx(S,th.x,th.y-26,'PRESO!','#ffe680');log(S,`${nm(th)} afferra l'uovo!`);if(th.def.cuckoo&&!th.cucDone)cuckooEgg(S,th,e)}
   }
+  cuckooTick(S);
   for(const f of S.fakes){
     if(f.state==='carried'){const c=S.units.find(x=>x.id===f.carrier);if(!c||!c.alive||c.fake!==f){f.state='home';f.x=f.hx;f.y=f.hy;f.carrier=null}else{f.x=c.x;f.y=c.y}continue}
     if(f.state!=='home') continue;
@@ -2967,6 +2989,10 @@ function drawFence(){
   post(W-7,7);post(W-7,H-7);
 }
 const NESTIMG=new Image();NESTIMG.src='icons/nido-uovo.webp';
+const NESTFAKE=new Image();NESTFAKE.src='icons/nido-finto.webp';const HATCHIMG=new Image();HATCHIMG.src='icons/anim/nidofinto-hatch.webp';
+function drawCuckooNests(S,X){if(!S.cnest)return;for(const n of S.cnest){if(n.done)continue;const x=X(n.x),y=n.y-4;
+  if(n.hatch&&S.t>=n.hatch-.8&&HATCHIMG.complete&&HATCHIMG.naturalWidth){const k=Math.min(3,Math.floor((S.t-(n.hatch-.8))/.2)),fw=HATCHIMG.naturalWidth/4,fh=HATCHIMG.naturalHeight,w=54,h=w*fh/fw;ctx.drawImage(HATCHIMG,k*fw,0,fw,fh,x-w/2,y-h/2-4,w,h);continue}
+  if(NESTFAKE.complete&&NESTFAKE.naturalWidth){const z=50+Math.sin(performance.now()/250)*1.5;ctx.drawImage(NESTFAKE,x-z/2,y-z/2-4,z,z)}else drawEgg(x,y,1,true)}}
 const CLOUDIMG=new Image();CLOUDIMG.src='icons/nube.webp';
 // uovo a casa: illustrazione del nido con l'uovo (se non è ancora caricata, il disegno vettoriale)
 function drawHomeEgg(x,y){
@@ -3154,6 +3180,7 @@ function render(){
   const S=G.sim; if(!S) return;
   const F=G.me===1,X=x=>F?W-x:x,C=s=>s^G.me;
   for(const t of S.traps) if(t.armed||(t.sprT!=null&&S.t-t.sprT<1.5)) drawTrap({x:X(t.x),y:t.y,shut:!t.armed},t.side===G.me);
+  drawCuckooNests(S,X);
   for(const e of S.eggs) if(e.state!=='carried'){const blink=e.state==='dropped'&&!e.recT&&Math.floor(S.t*6)%2;if(!blink){if(e.state==='home')drawHomeEgg(X(e.x),e.y-4);else drawEgg(X(e.x),e.y-4,1,false)}
     if(e.state==='dropped'&&e.recT>0){ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(X(e.x),e.y-4,19,0,7);ctx.stroke();
       ctx.strokeStyle=SIDE[e.side^G.me].col;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(X(e.x),e.y-4,19,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,e.recT/3));ctx.stroke()}}
@@ -3428,7 +3455,7 @@ function statChips(type,star){const s=statsOf(type,star);return `<span class="st
 // rarità: quanto spesso un personaggio esce nel market (i Rari solo dal round 3); non dice quanto è forte
 const RARITY={1:'Comune',2:'Non comune',3:'Rara'};
 const ROLES={thief:{n:'Ladro',d:"Ruba l'uovo"},def:{n:'Difensore',d:"Resta vicino al tuo uovo e ferma chi lo vuole rubare"},atk:{n:'Attaccante',d:'Caccia le unità nemiche'},sup:{n:'Supporto',d:'Aiuta i compagni: cure, velocità ed esche'},ctl:{n:'Controllo',d:'Tiene una zona del campo: ostacoli, aree e trappole'}};
-const ROLEOF={capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
+const ROLEOF={cuculo:'thief',cucbaby:'thief',capretta:'def',becco:'atk',capralatte:'sup',montone:'atk',asino:'ctl',topi:'thief',volpe:'thief',procione:'thief',oca:'def',gatto:'ctl',gufo:'ctl',puzzola:'ctl',carpentiera:'ctl',castoro:'ctl',lepre:'thief',tartaruga:'thief',postina:'thief',mucca:'def',lupo:'atk',falco:'atk',toro:'atk',chioccia:'sup',veterinario:'sup',apicoltore:'ctl',trombettiere:'sup',avicoltore:'sup',faina:'thief',ladro:'thief',gazza:'thief',talpa:'thief',tacchino:'def',gallico:'def',cane:'def',poliziotto:'def',bracconiere:'ctl',corvo:'def',
   cacciatore:'atk',assassino:'atk',spazzino:'sup',mais:'sup',spaventa:'sup',coltivatore:'sup',benefattore:'sup'};
 const roleOf=k=>ROLEOF[k]||'sup';
 function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
@@ -4040,7 +4067,7 @@ function achRound(){if(!G||G.tutorial||G.spec||!G.sim||!G.sim.over)return;const 
     if(a==='cane'&&roleOf(b)==='thief')add('caneLadri',n);if(a==='cacciatore'&&b==='lupo')add('caccLupi',n);if(a==='castoro')add('castKills',n);if(a==='assassino'&&UNITS[b].tags.includes('Umano'))add('assUmani',n);if(a==='spazzino'&&UNITS[b].tags.includes('Oggetto'))add('spazzObj',n);
     if(a==='lupo'&&b==='lepre')add('lupoLepre',n);if(a==='gatto'&&b==='topi')add('gattoTopi',n);
     if(a==='falco'&&UNITS[b].tags.includes('Volante'))add('falcoVol',n);if(a==='poliziotto'&&roleOf(b)==='thief')add('poliLadri',n)}
-  if(o.winner===me&&o.by&&o.by.type){add('eggs');if(o.by.trumpEgg)add('trumpEgg');if(SPTHIEF.includes(o.by.type))add('egg:'+o.by.type)}
+  if(o.winner===me&&o.by&&o.by.type){add('eggs');if(o.by.type==='cucbaby')add('babyEgg');if(o.by.trumpEgg)add('trumpEgg');if(SPTHIEF.includes(o.by.type))add('egg:'+o.by.type)}
   const field=(ME()?ME().board:[]).filter(b=>!b.bench);
   if(o.winner!==1-me&&field.some(b=>b.type==='tacchino'))add('tacchinoRound');
   for(const b of (ME()?ME().board:[]))if(b.star>=3)A['s3:'+b.type]=1}
@@ -4050,7 +4077,7 @@ function achMatch(res){if(!G||G.tutorial||G.spec||res!==1)return;const A=G.myAch
 function achMerged(){const a={...((PROFILE&&PROFILE.ach)||{})};for(const k in (G&&G.myAch)||{}){if(k.startsWith('s3:'))a[k]=1;else a[k]=(a[k]||0)+G.myAch[k]}if(G)G.myAch={};return a}
 const AVBASE=['ragazzo','ragazza','nonno','nonna','maialino','gallo','pecora','gatto','pulcino','mucca'],AVBUY=15;
 // personaggi che hanno già il ritratto da profilo (cerchio dorato, come gli avatar di base); gli altri usano l'icona del gioco
-const PGAV=new Set(['apicoltore','asino','assassino','avicoltore','becco','benefattore','bracconiere','cacciatore','cane','capralatte','capretta','carpentiera','castoro','chioccia','coltivatore','corvo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','mucca','oca','poliziotto','postina','procione','puzzola','spaventa','spazzino','tacchino','talpa','tartaruga','topi','toro','trombettiere','veterinario','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
+const PGAV=new Set(['apicoltore','asino','assassino','avicoltore','becco','benefattore','bracconiere','cacciatore','cane','capralatte','capretta','carpentiera','castoro','chioccia','coltivatore','corvo','cuculo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','mucca','oca','poliziotto','postina','procione','puzzola','spaventa','spazzino','tacchino','talpa','tartaruga','topi','toro','trombettiere','veterinario','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
 const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));if(a.startsWith('sp:')&&SPIDS.has(a.slice(3)))return `icons/avatar/sp/${a.slice(3)}.webp`;const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
 const myBlocked=()=>((RAW&&RAW.blocked)||[]);const isBlocked=id=>myBlocked().includes(id);
 const MODEK=[['classic','Classica'],['fog','🌫️ Nebbia'],['rumble','👑 Rumble'],['duo','👥 2v2'],['bot','🤖 Bot']];
