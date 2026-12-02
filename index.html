@@ -4227,7 +4227,8 @@ function banStart(d){const rum=d.type==='rumble',sh=a=>{a=[...a];for(let i=a.len
 const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 // personaggi che si possono scegliere: tutti quelli della modalità, tranne i bannati e quelli già nella pool
 // ban e scelte si fanno tra tutti i personaggi della modalità; il pool si calcola solo dopo, senza i bannati e con gli scelti
-const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
+// personaggi della fase di ban: in classificata niente personaggi nuovi (come nel resto della partita)
+const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!(d.ranked&&UNITS[k].nuovo)&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
 function pickable(d){const used=(d.bans||[]).map(b=>b.k),off=offList(d);return allChars(d).filter(k=>!used.includes(k)&&!off.includes(k))}
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
 function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl),...offList(d)])}

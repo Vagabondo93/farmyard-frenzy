@@ -110,6 +110,8 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   const eva=await open('eva'),fede=await open('fede');
   await eva.evaluate(()=>openPlay('ranked','classic')).then(()=>eva.click('#quickRanked'));await fede.evaluate(()=>openPlay('ranked','classic')).then(()=>fede.click('#quickRanked'));
   await eva.waitForSelector('#banBox:not(.hidden)',{timeout:20000});ok(true,'la partita rapida classificata passa dalla fase di ban');
+  await eva.waitForSelector('#banPool [data-ban]',{timeout:20000});
+  {const nu=await eva.evaluate(()=>[...document.querySelectorAll('#banPool [data-ban]')].map(b=>b.dataset.ban).filter(k=>['cuculo','cinghiale'].includes(k)));ok(nu.length===0,'classificata: nella fase di ban non ci sono i personaggi nuovi'+(nu.length?' ('+nu.join(', ')+')':''))}
   await doBans([eva,fede]);
   const banned=await eva.evaluate(()=>window.__g().pool.length);
   for(const p of [eva,fede]){await p.bringToFront();await p.waitForSelector('#game:not(.hidden)',{timeout:20000})}
