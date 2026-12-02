@@ -3101,6 +3101,7 @@ function drawFence(){
   post(W-7,7);post(W-7,H-7);
 }
 const NESTIMG=new Image();NESTIMG.src='icons/nido-uovo.webp';
+const HOLEIMG=new Image();HOLEIMG.src='icons/buca.webp';
 const NESTFAKE=new Image();NESTFAKE.src='icons/nido-finto.webp';const HATCHIMG=new Image();HATCHIMG.src='icons/anim/nidofinto-hatch.webp';
 function drawCuckooNests(S,X){if(!S.cnest)return;for(const n of S.cnest){if(n.done)continue;const x=X(n.x),y=n.y-4;
   if(n.hatch&&S.t>=n.hatch-.8&&HATCHIMG.complete&&HATCHIMG.naturalWidth){const k=Math.min(3,Math.floor((S.t-(n.hatch-.8))/.2)),fw=HATCHIMG.naturalWidth/4,fh=HATCHIMG.naturalHeight,w=54,h=w*fh/fw;ctx.drawImage(HATCHIMG,k*fw,0,fw,fh,x-w/2,y-h/2-4,w,h);continue}
@@ -3294,6 +3295,10 @@ function render(){
   const F=G.me===1,X=x=>F?W-x:x,C=s=>s^G.me;
   for(const t of S.traps) if(t.armed||(t.sprT!=null&&S.t-t.sprT<1.5)) drawTrap({x:X(t.x),y:t.y,shut:!t.armed},t.side===G.me);
   drawCuckooNests(S,X);
+  // buche del Tasso: a terra, sotto i personaggi, con la barra della vita se sono danneggiate
+  for(const h of S.units)if(h.alive&&h.type==='buca'){const im=HOLEIMG;const x=X(h.x),y=h.y,w=44;
+    if(im&&im.complete&&im.naturalWidth)ctx.drawImage(im,x-w/2,y-w/2,w,w);else{ctx.fillStyle='#4a2f17';ctx.beginPath();ctx.ellipse(x,y,16,9,0,0,7);ctx.fill()}
+    const f=h.hp/h.maxHp;if(f<1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(x-14,y-22,28,4);ctx.fillStyle=SIDE[h.side^G.me].col;ctx.fillRect(x-14,y-22,28*f,4)}}
   for(const e of S.eggs) if(e.state!=='carried'){const blink=e.state==='dropped'&&!e.recT&&Math.floor(S.t*6)%2;if(!blink){if(e.state==='home')drawHomeEgg(X(e.x),e.y-4);else drawEgg(X(e.x),e.y-4,1,false)}
     if(e.state==='dropped'&&e.recT>0){ctx.lineCap='round';ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(X(e.x),e.y-4,19,0,7);ctx.stroke();
       ctx.strokeStyle=SIDE[e.side^G.me].col;ctx.lineWidth=3.5;ctx.beginPath();ctx.arc(X(e.x),e.y-4,19,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.min(1,e.recT/3));ctx.stroke()}}
@@ -3318,6 +3323,7 @@ function render(){
   const us=S.units.filter(u=>u.alive).sort((a,b)=>(a.def.flying-b.def.flying)||(a.y-b.y));
   for(const u of us){
     if((S.fog||S.mist)&&u.side!==G.me&&!S.units.some(a=>a.alive&&a.side===G.me&&sees(a,u))) continue;
+    if(u.type==='buca')continue;// le buche si disegnano a terra, sotto tutti
     if(u.def.wall){const hh=u.def.wall*FENCE_L,f=u.hp/u.maxHp;if(f<1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(X(u.x)-14,u.y-hh-11,28,5);ctx.fillStyle=SIDE[C(u.side)].col;ctx.fillRect(X(u.x)-14,u.y-hh-11,28*f,5)}continue}
     {const dd=u._lx==null?0:Math.hypot(u.x-u._lx,u.y-u._ly);u._wd=(u._wd||0)+(dd<20?dd:0);u._mv=dd>.05&&dd<20?.12:Math.max(0,(u._mv||0)-1/60);u._lx=u.x;u._ly=u.y;if(u.def.spawns){const n=S.units.filter(x=>x.owner===u.id).length;if(n>(u._psc||0))u._spT=performance.now();u._psc=n}if(u.def.traps){const n=S.traps.filter(t=>t.owner===u.id).length;if(n>(u._ptc||0))u._trT=performance.now();u._ptc=n}if(u._pu&&!u.underground)u._emT=performance.now();if(u._pu===false&&u.underground)u._buT=performance.now();if((u.stT||0)>(u._pst||0)+.5)u._at=performance.now();u._pst=u.stT||0;u._pu=!!u.underground;if(u.lunge>(u._pl||0)+.001)u._at=performance.now();u._pl=u.lunge;if(u.hit>(u._ph||0)+.001)u._ht=performance.now();u._ph=u.hit;if((u.shots||0)!==(u._ps||0))u._at=performance.now();u._ps=u.shots||0;if((u.alarmCd||0)>(u._pac||0)+.5)u._alT=performance.now();if((u.thrown||0)>(u._pth||0))u._alT=performance.now();u._pth=u.thrown||0;if(u.def.fakeEgg){const n=S.fakes.filter(f=>f.owner===u.id&&f.state==='home').length;if(n<(u._pfk??n))u._ht=performance.now();u._pfk=n;u._eggs=n}if(u.def.bridge&&((u.buildT>0&&!u.built)||(u.built&&!u._pbu))&&performance.now()-(u._spT||0)>560)u._spT=performance.now();u._pbu=!!u.built;if(u.shellT>0){if(!u._shT)u._shT=performance.now()}else u._shT=0;u._pac=u.alarmCd||0;if(u.def.bugle&&(u.bugleT||0)>(u._pbt??1)+.5)u._alT=performance.now();u._pbt=u.bugleT??1;if(u.def.lane&&performance.now()-(u._alT||0)>2500&&S.units.some(e=>e.alive&&e.side===u.side&&e.def.flying&&Math.hypot(e.x-u.x,e.y-u.y)<60))u._alT=performance.now();if(u.def.milk&&performance.now()-(u._alT||0)>2600&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&(roleOf(e.type)==='def'||e.order==='guardia')&&Math.hypot(e.x-u.x,e.y-u.y)<u.def.milk.r))u._alT=performance.now();if(u.def.heal&&performance.now()-(u._alT||0)>2000&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&e.hp<e.maxHp&&Math.hypot(e.x-u.x,e.y-u.y)<(u.def.healR||90)&&(e.def.tags.includes('Animale')||u.def.healAll)))u._alT=performance.now()}
     const perch=!!(u.def.spines&&S.eggs[u.side].state==='home'&&dist(u,S.eggs[u.side].home)<8);
