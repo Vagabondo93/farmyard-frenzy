@@ -4052,6 +4052,8 @@ const SPECIAL=[
   {id:'apicoltore_api',n:'Sciame',d:"Nemici punti dalle api dell'Apicoltore",k:'bee',need:1000},
   {id:'trombettiere_carica',n:'Fanfara della vittoria',d:'Uova portate a casa da ladri spinti dalla carica del Trombettiere',k:'trumpEgg',need:200},
   {id:'assassino_umani',n:'Collezione di cappelli',d:"Umani eliminati dai tuoi Assassini",k:'assUmani',need:200},
+  {id:'cuculo_finto',n:'Pennello d\'oro',d:'Uova finte lasciate nel nido nemico dai tuoi Cuculi',k:'cfake',need:300},
+  {id:'cucbaby_oro',n:'Covata leggendaria',d:'Uova portate a casa dal Cuculo baby',rare:true,k:'babyEgg',need:100},
   {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500}];
 const SPIDS=new Set(SPECIAL.map(x=>x.id));
 const BUYABLE=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
