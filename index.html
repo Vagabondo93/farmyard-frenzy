@@ -1789,7 +1789,7 @@ const UNITS={
    d:"Velocità molto alta. Schivata 30% (corpo a corpo). Salta il Tacchino. Con l'uovo: −40% velocità (−30% a ★★).",beats:'Tacchino, Bracconiere',loses:'Cane, Cacciatrice'},
  cane:{n:'Cane',i:'🐕',t:2,cost:4,tags:['Animale','Guardiano'],hp:38,dmg:6,spd:74,rng:18,cd:.9,role:'guard',guardR:140,prio:{Ladro:4},bonus:{Ladro:1.5},carry:.7,sniff:60,
    d:"Guardia 140: insegue i ladri con danno ×2. Non vede invisibili e scavatori. Riporto: se restate senza ladri e hai una Cacciatrice, va lui a prendere l'uovo.",beats:'Faina, ladri visibili',loses:'Cacciatrice, Mais, Ladro invisibile'},
- spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:230,dmg:0,spd:0,role:'static',lure:180,lureTag:'Umano',lureNoOrder:false,slowFly:150,
+ spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:172,dmg:0,spd:0,role:'static',lure:180,lureTag:'Umano',lureNoOrder:false,slowFly:150,
    d:"Esca 180 (Umani), anche con un ordine. Rallenta del 50% i Volanti entro 180. Paura: il Ladro che passa vicino perde 2,5 s, anche invisibile. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
  mais:{n:'Mais',i:'🌽',t:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:200,lureTag:'Animale',
    d:"Esca 200 (Animali). Faina e Gazza si fermano 2,5 s a mangiarlo. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Tacchino, Cane, Corvo',loses:'Umani'},
@@ -1877,7 +1877,7 @@ const UNITS={
    d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
    riccio:{n:'Riccio',i:'🦔',t:1,cost:1,nuovo:true,max1:true,tags:['Animale','Piccolo'],hp:50,dmg:0,spd:35,role:'guard',ai:'riccio',spines:[0,24,45,75],
    d:"Massimo 1 in campo. Sta sopra il tuo uovo. Spine: il ladro che tocca l'uovo subisce 24 danni (45 a ★★, 75 a ★★★); poi il Riccio cade dall'uovo, resta stordito 3,5 s e le spine si ricaricano in 8 s. Torna sull'uovo appena può.",beats:'Topi, Faina, Lepre, Gazza ladra',loses:'Tartaruga, Ladro, Talpa, Lupo'},
-   picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:44,dmg:7,spd:88,rng:18,cd:1,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
+   picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:44,dmg:2,spd:88,rng:18,cd:.25,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
    d:"Volante. Caccia le costruzioni: va prima su esche e strutture nemiche e fa loro danno ×3. Toc-toc: ogni colpo su una costruzione stordisce per un attimo i nemici entro 60. Contro i personaggi fa metà danno.",beats:'Carpentiera, Apicoltore, Mais, Spaventapasseri, Contadina',loses:'Falco, Cacciatrice, Corvo, Gatto'},
    serpente:{n:'Serpente',i:'🐍',t:3,cost:4,nuovo:true,tags:['Animale'],hp:85,dmg:0,spd:70,rng:80,cd:1,role:'guard',ai:'serpente',invis:999,bites:4,
    d:"Invisibile e fermo: non si può colpire. Morso: quattro volte per round avvelena chi gli passa entro 80: perde il 5% della vita massima al secondo finché non viene curato, e va a metà velocità. Dopo ogni morso (o se lo scoprono) si vede e striscia in un altro punto a nascondersi. Immuni: Tasso e Tartaruga nel guscio.",beats:'Mucca, Asino, Montone, Toro, Cinghiale',loses:'Corvo, Gufo, Falco, Veterinario, Tasso'},
@@ -2641,7 +2641,8 @@ function attack(u,t,S){
   if(u.def.bonusType&&u.def.bonusType[t.type]) dmg*=u.def.bonusType[t.type];
   if(u.def.bonusChar&&!t.def.tags.includes('Oggetto'))dmg*=u.def.bonusChar;
   if(u.surprise){dmg*=3;u.surprise=false;fx(S,t.x,t.y-26,'DA SOTTO!','#ffb0a0')}
-  if(u.def.knock&&t.def.tags.includes('Oggetto')){if(u.def.objCd)u.cd=u.def.cd*u.def.objCd;S.rings=S.rings||[];S.rings.push({x:t.x,y:t.y,r:u.def.knock,t:0,col:'255,230,160'});
+  // toc-toc: il Picchio becca velocissimo, ma lo stordimento attorno scatta al massimo una volta al secondo
+  if(u.def.knock&&t.def.tags.includes('Oggetto')&&(u.def.objCd&&(u.cd=u.def.cd*u.def.objCd),!(u.knockT>S.t))){u.knockT=S.t+.6;S.rings=S.rings||[];S.rings.push({x:t.x,y:t.y,r:u.def.knock,t:0,col:'255,230,160'});
     for(const e of S.units)if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.def.unstoppable&&dist(e,t)<u.def.knock)e.stun=Math.max(e.stun,.3)}
   if(u.def.bonusCat){const c=catOf(t.type);if(c&&u.def.bonusCat[c])dmg*=u.def.bonusCat[c]}// triangolo Umano › Selvatico › Domestico
   // Castoro: sul suo ponte fa danno triplo (chi passa di lì lo trova a difenderlo)
