@@ -1791,7 +1791,7 @@ const UNITS={
    d:"Guardia 140: insegue i ladri con danno ×2. Non vede invisibili e scavatori. Riporto: se restate senza ladri e hai una Cacciatrice, va lui a prendere l'uovo.",beats:'Faina, ladri visibili',loses:'Cacciatrice, Mais, Ladro invisibile'},
  spaventa:{n:'Spaventapasseri',i:'🌾',img:SCARE,t:1,cost:1,tags:['Oggetto','Esca'],hp:172,dmg:0,spd:0,role:'static',lure:110,lureTag:'Umano',lureNoOrder:false,slowFly:90,
    d:"Esca 110 (Umani), anche con un ordine, per massimo 4 s a nemico. Rallenta del 50% i Volanti entro 90. Paura: il Ladro che passa vicino perde 2,5 s, anche invisibile. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Corvo, Cacciatrice, Poliziotto, Assassino',loses:'Animali'},
- mais:{n:'Mais',i:'🌽',t:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:120,lureTag:'Animale',
+ mais:{n:'Mais',i:'🌽',t:1,cost:1,tags:['Oggetto','Esca'],hp:170,dmg:0,spd:0,role:'static',lure:120,lureTag:'Animale',
    d:"Esca 120 (Animali), per massimo 4 s a nemico. Faina e Gazza si fermano 2,5 s a mangiarlo. Piazzabile ovunque. Distrutto: −1 stella; senza stelle in più si perde.",beats:'Tacchino, Cane, Corvo',loses:'Umani'},
  gallico:{n:'Galli-co',i:'🐓',t:3,cost:4,tags:['Animale','Guardiano'],hp:84,dmg:5,spd:50,rng:18,cd:.9,role:'guard',guardR:100,taunt:78,block:true,blockAll:true,blockMul:.6,stunHit:.15,
    d:"Provocazione 78. Ostacolo: rallenta tutti i ladri che gli passano accanto, Faina compresa. Ogni colpo stordisce per un attimo.",beats:'Faina, Ladro, Talpa, Assassino',loses:'Cacciatrice, Gazza, Mais'},
@@ -1962,7 +1962,7 @@ const ORDERS={
  ritirata:{n:'Ritirata',i:'🩹',d:"Sotto il 35% di vita torna all'uovo e si cura fino all'80%."},
  mirinoT:{n:'Mirino: Tiratori',i:'🏹',d:"Priorità assoluta ai Tiratori: Cacciatrice, Poliziotto e gli altri che sparano da lontano.",prio:{Tiratore:5}},
  mirinoV:{n:'Mirino: Volanti',i:'🪶',d:"Priorità a chi vola, con il 40% di danno in più contro i volanti. Solo per chi può colpire chi vola.",prio:{Volante:3}},
- mirinoO:{n:'Mirino: Esche',i:'🧺',d:"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.",prio:{Esca:10}},
+ mirinoO:{n:'Mirino: Esche',i:'🧺',d:"Va per prima cosa a distruggere le esche nemiche (Mais, Germogli, Spaventapasseri e monete) e fa loro il 50% di danno in più.",prio:{Esca:10}},
  mirinoS:{n:'Mirino: Strutture',i:'🪓',d:"Va per prima cosa ad abbattere staccionate e arnie nemiche, con il 50% di danno in più contro di loro.",prio:{Struttura:10}},
  deboli:{n:'Finisci i feriti',i:'🩸',d:"Tra i nemici entro 200 sceglie quello con meno vita rimasta."},
  mimetica:{n:'Mimetica',i:'🌿',d:"Invisibile per i primi 4 secondi: nessuno può prenderla di mira."},
@@ -2359,6 +2359,7 @@ function spawn(b,side,id){
   let hp=d.hp*(thf?TS.hp:sm)*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(thf?TS.spd:b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
   if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
+  if(b.order==='mirinoO')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Esca:((d.bonus||{}).Esca||1)*1.5})});
   if(b.order==='mirinoS')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Struttura:((d.bonus||{}).Struttura||1)*1.5})});
   if(b.order==='mirinoV')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Volante:((d.bonus||{}).Volante||1)*1.4})}); if(b.order==='assalto'&&d.role!=='thief'&&d.role!=='static')dmg*=1.25;
   const prio=Object.assign({},d.prio||{}); const o=ORDERS[b.order];

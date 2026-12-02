@@ -294,7 +294,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Mirino: Tiratori": "Mira: Tiradores",
 "Priorità assoluta a Cacciatore e Poliziotto e agli altri che sparano da lontano.": "Prioridad absoluta a Cazador y Policía y a los demás que disparan de lejos.",
 "Mirino: Esche": "Mira: Cebos",
-"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.": "Va primero a destruir los cebos enemigos: Maíz, Brotes, Espantapájaros y monedas.",
+"Va per prima cosa a distruggere le esche nemiche (Mais, Germogli, Spaventapasseri e monete) e fa loro il 50% di danno in più.": "Va primero a destruir los cebos enemigos (Maíz, Brotes, Espantapájaros y monedas) y les hace un 50% más de daño.",
 "Finisci i feriti": "Remata a los heridos",
 "Tra i nemici entro 200 sceglie quello con meno vita rimasta.": "Entre los enemigos a menos de 200 elige al que tiene menos vida.",
 "Mimetica": "Camuflaje",

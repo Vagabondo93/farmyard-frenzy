@@ -294,7 +294,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Mirino: Tiratori": "Aim: Shooters",
 "Priorità assoluta a Cacciatore e Poliziotto e agli altri che sparano da lontano.": "Top priority on Hunter, Police Officer and anyone else shooting from afar.",
 "Mirino: Esche": "Aim: Baits",
-"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.": "Goes for enemy baits first: Corn, Sprouts, Scarecrows and coins.",
+"Va per prima cosa a distruggere le esche nemiche (Mais, Germogli, Spaventapasseri e monete) e fa loro il 50% di danno in più.": "Goes for enemy baits first (Corn, Sprouts, Scarecrows and coins) and deals them 50% more damage.",
 "Finisci i feriti": "Finish the wounded",
 "Tra i nemici entro 200 sceglie quello con meno vita rimasta.": "Among enemies within 200, picks the one with the least health left.",
 "Mimetica": "Camouflage",

@@ -294,7 +294,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Mirino: Tiratori": "Viseur : Tireurs",
 "Priorità assoluta a Cacciatore e Poliziotto e agli altri che sparano da lontano.": "Priorité absolue au Chasseur, au Policier et aux autres qui tirent de loin.",
 "Mirino: Esche": "Viseur : Appâts",
-"Va per prima cosa a distruggere le esche nemiche: Mais, Germogli, Spaventapasseri e monete.": "Va d'abord détruire les appâts ennemis : Maïs, Pousses, Épouvantails et pièces.",
+"Va per prima cosa a distruggere le esche nemiche (Mais, Germogli, Spaventapasseri e monete) e fa loro il 50% di danno in più.": "Va d'abord détruire les appâts ennemis (Maïs, Pousses, Épouvantails et pièces) et leur fait 50 % de dégâts en plus.",
 "Finisci i feriti": "Achève les blessés",
 "Tra i nemici entro 200 sceglie quello con meno vita rimasta.": "Parmi les ennemis à moins de 200, choisit celui qui a le moins de vie.",
 "Mimetica": "Camouflage",
