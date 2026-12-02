@@ -1876,7 +1876,7 @@ const UNITS={
  talpa:{n:'Talpa',i:'🦫',t:3,tags:['Animale','Ladro','Scavatore','Piccolo'],hp:112,dmg:0,spd:68,carry:.85,role:'thief',burrow:true,
    d:"Scavatrice: sottoterra non si vede, non si colpisce e ignora le trappole. Sbuca sotto l'uovo; con l'uovo torna in superficie, lenta.",beats:'Cane, Bracconiere, Poliziotto',loses:'Corvo, Tacchino'},
    riccio:{n:'Riccio',i:'🦔',t:1,cost:1,nuovo:true,max1:true,tags:['Animale','Piccolo'],hp:50,dmg:0,spd:35,role:'guard',ai:'riccio',spines:[0,24,45,75],
-   d:"Massimo 1 in campo. Sta sopra il tuo uovo. Spine: ogni ladro che tocca l'uovo subisce 24 danni (45 a ★★, 75 a ★★★). Poi segue il ladro e, se l'uovo torna nel nido, ci risale sopra.",beats:'Topi, Faina, Lepre, Gazza ladra',loses:'Tartaruga, Ladro, Talpa, Lupo'},
+   d:"Massimo 1 in campo. Sta sopra il tuo uovo. Spine: il ladro che tocca l'uovo subisce 24 danni (45 a ★★, 75 a ★★★); poi il Riccio cade dall'uovo, resta stordito 3,5 s e le spine si ricaricano in 8 s. Torna sull'uovo appena può.",beats:'Topi, Faina, Lepre, Gazza ladra',loses:'Tartaruga, Ladro, Talpa, Lupo'},
    picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:44,dmg:7,spd:88,rng:18,cd:1,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
    d:"Volante. Caccia le costruzioni: va prima su esche e strutture nemiche e fa loro danno ×3. Toc-toc: ogni colpo su una costruzione stordisce per un attimo i nemici entro 60. Contro i personaggi fa metà danno.",beats:'Carpentiera, Apicoltore, Mais, Spaventapasseri, Contadina',loses:'Falco, Cacciatrice, Corvo, Gatto'},
    serpente:{n:'Serpente',i:'🐍',t:3,cost:4,nuovo:true,tags:['Animale'],hp:85,dmg:0,spd:70,rng:80,cd:1,role:'guard',ai:'serpente',invis:999,bites:4,
@@ -2690,7 +2690,8 @@ function ramStep(u,S,dt,tg){const R=u.def.ram;
 // ---------- Cuculo: uovo finto nel nido nemico ----------
 // Quando prende l'uovo lascia al suo posto un uovo finto: per qualche secondo è invisibile (non lo inseguono e l'Oca non dà l'allarme).
 // A ★★★ l'uovo finto si schiude e nel nido nemico nasce un Pullo con metà della vita, che va a rubare a sua volta.
-function spines(S,th,e){for(const r of S.units)if(r.alive&&r.side===e.side&&r.def.spines&&dist(r,e)<60){const dm=r.def.spines[r.star]||34;fx(S,th.x,th.y-30,'spine!','#ffb0a0');log(S,`${nm(th)} si punge sul ${nm(r)}`);achAdd(S,r.side,'spine');damage(th,dm,S,r)}}
+// spine del Riccio: una puntura, poi il Riccio cade dall'uovo, resta stordito 3,5 s e le spine si ricaricano in 8 s
+function spines(S,th,e){for(const r of S.units)if(r.alive&&r.side===e.side&&r.def.spines&&dist(r,e)<60&&!(r.spineCd>S.t)&&!(r.stun>0)){r.spineCd=S.t+8;r.stun=Math.max(r.stun,3.5);r.x=clamp(r.x+(r.side?-1:1)*28,14,W-14);r.y=clamp(r.y+22,16,H-16);fx(S,r.x,r.y-22,'cade dall\'uovo','#fff6c4');const dm=r.def.spines[r.star]||34;fx(S,th.x,th.y-30,'spine!','#ffb0a0');log(S,`${nm(th)} si punge sul ${nm(r)}`);achAdd(S,r.side,'spine');damage(th,dm,S,r)}}
 function cuckooEgg(S,th,e){th.cucDone=true;const T=th.def.cuckoo[th.star]||4;th.invis=Math.max(th.invis,T);
   (S.cnest=S.cnest||[]).push({side:e.side,by:th.side,x:e.home.x,y:e.home.y,t0:S.t,end:S.t+(th.def.hatch||T),hatch:th.def.hatch?S.t+th.def.hatch:null,hp:th.maxHp/2});
   achAdd(S,th.side,'cfake');fx(S,e.home.x,e.home.y-30,'uovo finto','#ffe6a8');log(S,`${nm(th)} lascia un uovo finto nel nido`)}
@@ -3106,7 +3107,8 @@ function drawEgg(x,y,scale,glow){
   ctx.fillStyle=g;ctx.strokeStyle='#6d4f00';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,11,14,0,0,7);ctx.fill();ctx.stroke();ctx.restore();
 }
 // la Mucca diventa più grande a ogni stella (e spinge più lontano): ★ 1, ★★ 1,2, ★★★ 1,4
-const sizeOf=(type,star)=>type==='mucca'?1+.2*((star||1)-1):type==='becco'?1.12:type==='capralatte'?1.05:1;
+// gli Umani sono il 25% più grandi degli animali
+const sizeOf=(type,star)=>(type==='mucca'?1+.2*((star||1)-1):type==='becco'?1.12:type==='capralatte'?1.05:1)*(UNITS[type]&&UNITS[type].tags.includes('Umano')?1.25:1);
 const pushR=u=>u.def.push*(u.type==='mucca'?1+.15*((u.star||1)-1):1);
 function drawToken(x,y,side,type,star,order,o={}){const k=sizeOf(type,star)*(o.big?1.5:1);
   if(k===1)return drawToken1(x,y,side,type,star,order,o);
@@ -3189,7 +3191,7 @@ function drawToken1(x,y,side,type,star,order,o={}){
 // simboli sopra la testa, in ordine di importanza (se ne vedono al massimo due)
 function statusOf(u,S){const o=[],en=e=>e.alive&&e.side!==u.side,near=(e,r)=>Math.hypot(e.x-u.x,e.y-u.y)<r;
   if(u.stun>0)o.push(u.cuffT>S.t?'manette':'stordito');
-  if(u.snare>0)o.push('trappola');if(u.gSlowT>0&&u.gSlow>=.16)o.push('lumaca');if(u.sleep>0)o.push('zzz');
+  if(u.snare>0)o.push('trappola');if(u.poison>0&&!(u.shellT>0)&&u.type!=='tasso')o.push('veleno');if(u.gSlowT>0&&u.gSlow>=.16)o.push('lumaca');if(u.sleep>0)o.push('zzz');
   if(u.tauntT>0)o.push('calamita');
   if(u.eatT>0)o.push(u.def.tags.includes('Umano')?'moneta':'pannocchia');
   if(!u.def.unstoppable&&!u.underground){
