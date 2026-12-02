@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Domestico": "Doméstico",
+"Selvatico": "Salvaje",
 "Uova portate a casa dal Cuculo baby": "Huevos llevados a casa por el Cuco bebé",
 "Covata leggendaria": "Nidada legendaria",
 "Uova finte lasciate nel nido nemico dai tuoi Cuculi": "Huevos falsos dejados en el nido enemigo por tus Cucos",

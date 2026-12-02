@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Domestico": "Farm",
+"Selvatico": "Wild",
 "Uova portate a casa dal Cuculo baby": "Eggs brought home by the Baby Cuckoo",
 "Covata leggendaria": "Legendary Brood",
 "Uova finte lasciate nel nido nemico dai tuoi Cuculi": "Fake eggs left in the enemy nest by your Cuckoos",
