@@ -245,7 +245,7 @@ body.isadm .ptabs{grid-template-columns:repeat(4,1fr)!important}
 .pzetools,.pzesel,.pzeshop,.pzeord{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pzetools .btn,.pzesel .btn,.pzeshop .btn{padding:4px 8px;font-size:13px}.pzetools .btn.on,.pzesel .btn.on{outline:3px solid #6b4fa0}
 .pzelab{font-weight:800;font-size:12px;opacity:.7}.pzehelp{opacity:.7;width:100%}.pzecard{display:inline-flex;gap:3px;align-items:center;background:rgba(0,0,0,.05);border-radius:8px;padding:3px}
 .pzeo{border:2px solid var(--line,#c9a86a);background:#fff;border-radius:10px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;opacity:.55}.pzeo.on{opacity:1;background:#e7dcff;border-color:#6b4fa0}
-.pzebox h4{margin:4px 0 0}
+.pzebox h4{margin:4px 0 0}#pzeOut{display:flex;flex-direction:column;gap:4px}#pzeOut.hidden{display:none}#pzeTxt{width:100%;font:12px monospace;border-radius:8px;border:2px solid var(--line,#c9a86a)}
 .pzefield{position:relative;width:100%;aspect-ratio:960/540;background:linear-gradient(90deg,#7cb85a,#8cc466 50%,#7cb85a);border-radius:12px;border:3px solid #4a7a2e;overflow:hidden;touch-action:none;user-select:none}
 .pzemid{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.5)}
 .pzeriver{position:absolute;top:0;bottom:0;background:#4f9fcc}
@@ -1362,7 +1362,8 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
 </div>
 
 <div id="pzEdit" class="pzedit hidden" role="dialog" aria-label="Editor dei puzzle"><div class="pzebox">
-  <div class="pzetop"><b>✏️ Editor dei puzzle</b><span class="pzeacts"><button class="btn primary" data-pzeact="test">▶ Prova</button><button class="btn" data-pzeact="down">⬇ Scarica file</button><button class="btn" data-pzeact="up">⬆ Carica file</button><button class="btn" data-pzeact="fromlist">📋 Copia un puzzle</button><button class="btn" data-pzeact="new">🗑 Nuovo</button><button class="btn" data-pzeact="close">✕</button></span></div>
+  <div class="pzetop"><b>✏️ Editor dei puzzle</b><span class="pzeacts"><button class="btn primary" data-pzeact="test">▶ Prova</button><button class="btn" data-pzeact="down">⬇ Scarica file</button><button class="btn" data-pzeact="copy">📋 Copia testo</button><button class="btn" data-pzeact="up">⬆ Carica file</button><button class="btn" data-pzeact="fromlist">📋 Copia un puzzle</button><button class="btn" data-pzeact="new">🗑 Nuovo</button><button class="btn" data-pzeact="close">✕</button></span></div>
+  <div id="pzeOut" class="hidden"><small>Il puzzle come testo: è già copiato, incollalo dove vuoi (anche in chat). Puoi anche incollare qui un puzzle e premere Carica testo.</small><textarea id="pzeTxt" rows="6"></textarea><button class="btn" data-pzeact="paste">⬆ Carica testo</button></div>
   <input type="file" id="pzeFile" accept=".json,application/json" class="hidden">
   <div class="pzeset" id="pzeSet"></div>
   <div class="pzetools" id="pzeTools"></div>
@@ -5497,6 +5498,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pzshopadd]
   if(a==='down'){const P=pzeBuild(),bl=new Blob([JSON.stringify(P,null,1)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');
     l.href=u;l.download='puzzle-'+(P.title||'nuovo').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
   if(a==='up'){$('pzeFile').click();return}
+  if(a==='copy'){const t=JSON.stringify(pzeBuild());$('pzeOut').classList.remove('hidden');$('pzeTxt').value=t;$('pzeTxt').select();
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Puzzle copiato.'),()=>{try{document.execCommand('copy');toast('Puzzle copiato.')}catch(e){toast('Seleziona il testo e copialo.')}});return}
+  if(a==='paste'){try{const P=JSON.parse($('pzeTxt').value);pzeLoad(Array.isArray(P)?P[0]:P);toast('Puzzle caricato.')}catch(e){toast('Testo non valido.');return}}
   if(a==='fromlist'){const n=+prompt('Numero del puzzle da copiare nell\'editor (1–'+PUZ().length+')');const P=PUZ().find(x=>x.n===n);if(P)pzeLoad({...P,title:'Copia del puzzle '+n})}
   pzeSave();pzeRender()});
 document.addEventListener('change',e=>{if(e.target.id!=='pzeFile')return;const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const P=JSON.parse(t);pzeLoad(Array.isArray(P)?P[0]:P);pzeRender();toast('Puzzle caricato.')}catch(err){toast('File non valido.')}});e.target.value=''});

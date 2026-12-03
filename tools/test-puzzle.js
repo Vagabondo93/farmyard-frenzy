@@ -45,6 +45,8 @@ ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si con
   ok(E.items.length===11&&E.items.some(i=>i.k==='staccionata'&&i.hz)&&E.items.filter(i=>i.cat==='u'&&i.side===1).length===2,'editor: personaggi dei due lati, oggetti di scena, staccionata girata');
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-pzeact="down"]')]);const js=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   ok(js.enemy.length===2&&js.mine.length===1&&js.props.length===8&&js.enemy[0].px<480,'il file scaricato ha squadre, oggetti e coordinate giuste');
+  await p.click('[data-pzeact="copy"]');const tx=JSON.parse(await p.inputValue('#pzeTxt'));ok(tx.props.length===8&&tx.enemy.length===2,'Copia testo: il puzzle come testo, da incollare in chat');
+  await p.fill('#pzeTxt',JSON.stringify({...tx,title:'Incollato'}));await p.click('[data-pzeact="paste"]');ok((await p.inputValue('[data-pze="title"]'))==='Incollato','Carica testo rimette il puzzle nell\'editor');
   await p.evaluate(()=>{document.getElementById('banner').classList.add('hidden')});
   await p.click('[data-pzeact="test"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop'&&window.__g().puzzle.custom);
   await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});
