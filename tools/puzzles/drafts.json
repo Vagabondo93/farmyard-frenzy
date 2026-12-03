@@ -1,0 +1,13 @@
+[
+{"title":"L'esca giusta","goal":"steal","variant":"classic","gold":3,
+ "shop":[["spaventa",1],["mais",1],["faina",1],["postina",1]],"orders":[],
+ "enemy":[{"type":"cane","star":2,"px":150,"py":230},{"type":"cane","star":1,"px":150,"py":320}],"props":[],"seed":21,
+ "solutions":[[{"type":"mais","px":760,"py":430},{"type":"faina"}],[{"type":"mais","px":800,"py":120},{"type":"faina"}],[{"type":"spaventa","px":760,"py":430},{"type":"faina"}]]},
+{"title":"Sotto la staccionata","goal":"steal","variant":"classic","gold":4,
+ "shop":[["faina",1],["talpa",1],["lepre",1]],"orders":[],
+ "enemy":[{"type":"mucca","star":1,"px":120,"py":270},{"type":"tacchino","star":1,"px":160,"py":200},{"type":"tacchino","star":1,"px":160,"py":340}],
+ "props":[{"k":"staccionata","x":780,"y":200,"side":1},{"k":"staccionata","x":780,"y":340,"side":1},{"k":"staccionata","x":780,"y":270,"side":1}],"seed":31},
+{"title":"Occhi nel buio","goal":"defend","variant":"classic","gold":7,
+ "shop":[["lupo",1],["poliziotto",1],["cane",1],["corvo",1]],"orders":[],
+ "enemy":[{"type":"ladro","star":1,"px":120,"py":200},{"type":"ladro","star":1,"px":120,"py":340}],"props":[],"seed":51}
+]

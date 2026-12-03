@@ -1,0 +1,3 @@
+{"title":"Le spine e le ali","goal":"steal","variant":"classic","gold":7,
+ "shop":[["topi",1],["gazza",1],["riccio",2],["cinghiale",1]],"orders":[],
+ "enemy":[{"type":"cane","star":2,"px":120,"py":270},{"type":"tacchino","star":1,"px":110,"py":200},{"type":"gazza","star":1,"px":200,"py":330}],"props":[],"seed":11}

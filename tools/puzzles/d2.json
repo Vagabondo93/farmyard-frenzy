@@ -1,0 +1,12 @@
+[
+{"title":"Apri la strada A","goal":"steal","variant":"classic","gold":8,
+ "shop":[["assassino",1],["lupo",1],["faina",1],["postina",1]],"orders":[],
+ "enemy":[{"type":"cacciatore","star":2,"px":110,"py":230},{"type":"poliziotto","star":1,"px":110,"py":310}],"props":[],"seed":21},
+{"title":"Apri la strada B","goal":"steal","variant":"classic","gold":7,
+ "shop":[["assassino",1],["lupo",1],["faina",1],["postina",1]],"orders":[],
+ "enemy":[{"type":"cacciatore","star":1,"px":110,"py":230},{"type":"cacciatore","star":1,"px":110,"py":310},{"type":"bracconiere","star":1,"px":200,"py":270}],"props":[],"seed":22},
+{"title":"Corazza","goal":"steal","variant":"classic","gold":1,
+ "shop":[],"orders":["scatto","corazza","mimetica","fianco"],"mine":[{"type":"postina","star":1,"px":120,"py":270}],
+ "enemy":[{"type":"puzzola","star":1,"px":330,"py":270},{"type":"tacchino","star":1,"px":110,"py":270}],"props":[],"seed":23,
+ "solutions":[[],[]]}
+]
