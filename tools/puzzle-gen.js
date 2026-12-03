@@ -51,9 +51,9 @@ const out=await p.evaluate(()=>{
     for(let tries=0;tries<40&&!done;tries++){const nt=1+Math.floor(i/20)+(rng()<.4?1:0);const enemy=[...enemyOf(THIEF,nt,i>30?.3:0),...(i>25?enemyOf([...ATK,...SUP],1,0):[])];
       const others=DK.filter(t=>t!==key&&Math.abs(cost(t)-cost(key))<=1);if(others.length<2)continue;const o1=R(others),o2=R(others.filter(t=>t!==o1));
       const shop=[[key,1],[o1,1],[o2,1]].sort(()=>rng()-.5),gold=Math.max(...shop.map(x=>cost(x[0]))),seed=3000+i*17+tries;
-      if(!win('defend',[{type:key}],enemy,seed))continue;if(guard<60?(win('defend',[{type:o1}],enemy,seed)||win('defend',[{type:o2}],enemy,seed)):(win('defend',[{type:o1}],enemy,seed)&&win('defend',[{type:o2}],enemy,seed)))continue;
+      if(!win('defend',[{type:key}],enemy,seed))continue;if(guard<60?(win('defend',[{type:o1}],enemy,seed)||win('defend',[{type:o2}],enemy,seed)):guard<200&&(win('defend',[{type:o1}],enemy,seed)&&win('defend',[{type:o2}],enemy,seed)))continue;
       add(3,{goal:'defend',gold,shop,enemy:fix(enemy),orders:[],seed,key,tt:'def'});done=true}
-    if(!done&&guard++<200){off++;i--}}
+    if(!done&&guard++<300){off++;i--}}
   // ---- 4. Gli ordini (121–150): il ladro c'è già, serve l'ordine giusto ----
   const OK=['scatto','fianco','mimetica','corazza','attesa','ritirata'];
   off=0;guard=0;for(let i=0;i<30;i++){const ord=OK[(i+off)%OK.length];let done=false;

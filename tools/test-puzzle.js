@@ -29,7 +29,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
     await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
     await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
     ok((await p.textContent('#banner')).includes('risolto'),`puzzle ${n} (${P.goal}, ${P.key}) risolto nel gioco con la soluzione pensata`)}
-  await p.evaluate(()=>{showLobby();openPlay('puzzle')});
+  await p.click('[data-pzmenu]');
 ok(await p.isVisible('#pzBox [data-pz="2"]'),'il puzzle 2 si sblocca');
   }catch(e){ok(false,'eccezione: '+e.message)}
   ok(errs.length===0,errs.length?'errori: '+errs.join(' | '):'nessun errore JavaScript');
