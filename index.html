@@ -235,6 +235,11 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .nwrfull{margin-top:8px}.nwrfull summary{cursor:pointer;font-weight:800}.nwrfull td.wrout{color:var(--bad);font-weight:800}
 .banpool [hidden]{display:none!important}/* filtro della fase di ban: alcune regole da PC davano un display ai pulsanti e annullavano hidden */
 .rankfr{font-size:13px;padding:4px 10px;margin-left:6px}.rankfr.on{background:#e0a91c;color:#2b1d00;border-color:#b8860b}
+.playbox.pzmode>*:not(.ptabs):not(#pzBox):not(.row){display:none!important}
+.ptabs{grid-template-columns:repeat(4,1fr)!important}
+.pzhead{margin:4px 0 8px}.pzsec{margin:6px 0;border:2px solid var(--line);border-radius:12px;padding:6px 10px}.pzsec summary{cursor:pointer;font-size:16px}
+.pzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.pzb{border:2px solid var(--line);background:var(--chip);border-radius:10px;padding:8px 0;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
+.pzb.ok{background:#cfe8b8;border-color:#6aa84f}.pzb.lock{opacity:.4;cursor:not-allowed}
 .specrep{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:13px;color:#eef0e0}.specrep .btn{padding:4px 10px;font-size:13px}
 .bscore{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);margin:0 0 8px}
 .bsp{display:grid;justify-items:center;gap:4px;min-width:84px;max-width:150px}.bsp img,.bsbot{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.bsp img{border-bottom:4px solid #2f6fe0;border-radius:0 0 6px 6px;padding-bottom:2px}.bsp.r img{border-bottom-color:#d23f2d}.bsbot{border-radius:50%;background:#fff8e0;border:3px solid #2f6fe0;display:grid;place-items:center;font-size:32px}
@@ -1000,7 +1005,8 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       </div>
       <div id="playModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="playT"><div class="mbox playbox">
         <div class="row" style="align-items:center"><h2 id="playT" style="margin:0">Gioca</h2><button class="linkbtn" id="playClose">Chiudi</button></div>
-        <div class="ptabs"><button data-pt="bot">🤖<b>Contro il bot</b><small>Allenamento, non conta l'Elo</small></button><button data-pt="friendly">🤝<b>Amichevole</b><small>Con amici o giocatori a caso</small></button><button data-pt="ranked">🏆<b>Classificata</b><small>Conta l'Elo, con fase di ban</small></button></div>
+        <div class="ptabs"><button data-pt="bot">🤖<b>Contro il bot</b><small>Allenamento, non conta l'Elo</small></button><button data-pt="friendly">🤝<b>Amichevole</b><small>Con amici o giocatori a caso</small></button><button data-pt="ranked">🏆<b>Classificata</b><small>Conta l'Elo, con fase di ban</small></button><button data-pt="puzzle">🧩<b>Puzzle</b><small>Problemi da risolvere</small></button></div>
+        <div id="pzBox" class="hidden"></div>
         <div class="psec"><span class="plbl">Modalità</span><div class="seg pmodes"><button data-pm="classic">Classica</button><button data-pm="fog">🌫️ Nebbia</button><button data-pm="rumble">👑 Royal Rumble</button><button data-pm="duo">👥 2 contro 2</button></div></div>
         <select id="modeSel" class="hidden" aria-hidden="true"><option value="classic" selected>Classica</option><option value="fog">🌫️ Nebbia · 7 uova</option></select>
         <p class="empty hidden" id="modeHint" style="margin:0">Nebbia: si parte con 7 oro, servono 7 prese e al centro un bosco nasconde chi non è in linea di vista. Ha la sua classifica.</p>
@@ -1333,6 +1339,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
 </div>
 
 <script src="news.js"></script>
+<script src="puzzles.js"></script>
 <script src="tips.js"></script>
 <script src="lang/en.js"></script>
 <script src="lang/es.js"></script>
@@ -2107,7 +2114,7 @@ function newMatch(o={}){
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
-  G.tutorial=!!o.tutorial;G.opts=o;if(o.oppUid)loadOppAv(o.oppUid);if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
+  G.tutorial=!!o.tutorial;G.puzzle=o.puzzle||null;if(G.puzzle)G.tel=null;G.opts=o;if(o.oppUid)loadOppAv(o.oppUid);if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];
@@ -2255,6 +2262,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-evo]');if(
 const max1Block=(p,b)=>!!(UNITS[b.type]&&UNITS[b.type].max1&&p.board.some(x=>x!==b&&!x.bench&&x.type===b.type));
 const MAX1MSG=k=>`${UNITS[k].n}: massimo 1 in campo, l'altro resta in panchina.`;
 function buyUnit(p,i,rng){
+  if(G&&G.puzzle)rng=()=>.5;
   const type=p.shop[i]; if(!type) return 'none';
   if(type==='capretta'&&p.board.some(b=>UNITS[b.type]&&UNITS[b.type].evo)) return 'evolved';
   const RC=G&&G.rmb&&!p.ghost;
@@ -2285,11 +2293,33 @@ function sellUnit(p,uid){const b=p.board.find(x=>x.uid===uid);if(b&&G&&G.rmb&&!p
 const isMP=()=>!!(G&&(G.mode==='pvp'||(G.rmb&&G.rmb.online)||(G.duo&&G.duo.online)));
 const turnLimit=r=>Math.min(90,30+5*(Math.max(1,r)-1));
 function setDeadline(at){const T=turnLimit(G.round);if(T&&at&&(!G.deadline||at+T*1000<G.deadline))G.deadline=at+T*1000}
+// ---------- modalità Puzzle: un solo round, market e squadra avversaria fissi (puzzles.js) ----------
+const PZK='ff-puzzle';let PZ=(()=>{try{return JSON.parse(localStorage.getItem(PZK)||'{}')}catch(e){return{}}})();PZ.solved=PZ.solved||{};
+const pzSave=()=>{try{localStorage.setItem(PZK,JSON.stringify(PZ))}catch(e){}};
+const PUZ=()=>window.FF_PUZZLES||[];
+const pzUnlocked=n=>n<=1||PZ.solved[n-1]||PZ.solved[n]||Object.keys(PZ.solved).length>=n-1;
+const PZSEC={1:['Primi passi',"Un ladro e poche difese: impara a rubare l'uovo."],2:['I ladri',"Ogni ladro ha il suo punto di forza: trova quello giusto contro questa difesa."],3:['Difendi il nido',"Resisti senza farti rubare l'uovo: scegli il difensore giusto."],4:['Gli ordini',"Il ladro è già in squadra: dagli l'ordine giusto."],5:['Stelle e poteri',"Carte ★★ nel market e personaggi ★★★ già in squadra: scopri i poteri."],6:['Maestri',"Difese enormi e poche soluzioni: allenati sul serio."]};
+const pzHint=P=>P.tt==='order'&&ORDERS[P.key]?`Suggerimento: l'ordine giusto è ${ORDERS[P.key].n}.`:P.key&&UNITS[P.key]?`Suggerimento: il personaggio giusto è ${UNITS[P.key].n}.`:'Suggerimento: prova combinazioni diverse, a volte servono meno personaggi di quanti puoi comprare.';
+const pzWin=P=>P.tt==='order'&&ORDERS[P.key]?`${ORDERS[P.key].i} ${ORDERS[P.key].n}: ${ORDERS[P.key].d}`:P.key&&UNITS[P.key]?`${UNITS[P.key].i} ${UNITS[P.key].n}: ${UNITS[P.key].d}`:'Ottimo: hai trovato la soluzione.';
+const pzMk=(list,base)=>(list||[]).map((b,i)=>({uid:base+i+1,type:b.type,star:b.star||1,order:b.order||null,bench:false,px:b.px,py:b.py}));
+function startPuzzle(n){const P=PUZ().find(x=>x.n===n);if(!P)return;$('playModal').classList.add('hidden');
+  newMatch({mode:'bot',variant:'classic',win:1,maxR:1,lvl:3,puzzle:P})}
+function puzzleShop(){const P=G.puzzle,me=ME(),op=G.players[1-G.me];
+  me.gold=P.gold;me.shop=P.shop.map(x=>x[0]);me.shopStar=P.shop.map(x=>x[1]||1);me.orders=[];me.locked=false;
+  me.board=pzMk(P.mine,0);me.uidc=50;op.board=pzMk(P.enemy,100);op.gold=0;op.shop=[];
+  hideBanner();toast(`Puzzle ${P.n}: ${P.goal==='defend'?'resisti senza farti rubare l\'uovo':'ruba l\'uovo'} con ${P.gold} oro.`);renderAll()}
+function puzzleEnd(o){const P=G.puzzle,ok=P.goal==='defend'?o.winner!==1-G.me:o.winner===G.me;G.phase='over';G.finished=true;
+  if(ok){PZ.solved[P.n]=Math.min(PZ.solved[P.n]||9,ME().board.length)}else{PZ.fail=PZ.fail||{};PZ.fail[P.n]=(PZ.fail[P.n]||0)+1}pzSave()
+  const nx=PUZ().find(x=>x.n===P.n+1);
+  showBanner(ok?`✅ Puzzle ${P.n} risolto!`:`❌ Non ancora`,ok?pzWin(P):(o.reason?o.reason+' ':'')+(PZ.fail&&PZ.fail[P.n]>=2?pzHint(P):'Riprova cambiando squadra, posizioni o ordini.'),ok&&nx?'Prossimo ▶':'Riprova ↺',()=>{const k=ok&&nx?nx.n:P.n;startPuzzle(k)});
+  $('bText').insertAdjacentHTML('afterend','<div id="specRep" class="specrep"><button class="btn" data-pzmenu>🧩 Elenco puzzle</button>'+(ok?`<button class="btn" data-pzagain>↺ Rifai</button>`:'')+'</div>');renderAll()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-pzmenu]')){showLobby();openPlay('puzzle')}if(e.target.closest('[data-pzagain]')&&G&&G.puzzle)startPuzzle(G.puzzle.n)});
 function startShop(){
   if(G.spec){specWait();return}
   G.phase='shop';G.deadline=null;G.oppDoc=null;G.myAt=null;G.afkSent=false;for(const p of G.players)p.ovr=null;
   if(G.mode==='rumble'){rumbleShop();return}
   if(G.mode==='duo'){duoShop();return}
+  if(G.puzzle){puzzleShop();return}
   for(let s=0;s<2;s++){const p=G.players[s];p.gold=Math.min(10,(G.variant==='fog'?6:3)+G.round)+(G.lost[s]?1:0)+((G.bribeGold||[])[s]||0);rollShop(p,s?G.brng:G.rng,G.round)}
   if(G.tutorial) tutorialShop(); else if(G.mode!=='pvp') botTurn(G.players[1],G.brng,G.lastComp[0]); else pvpWatch();
   hideBanner(); if(G.round===lastRound()){toast(`Ultimo round (${G.round}/${G.round}): alla fine vince chi è in vantaggio, a punteggio pari è pareggio.`)}else if(G.round===STAR2_ROUND){toast('Dal round 15 nel market compaiono anche carte ★★ già pronte.')}else toast(G.round===1?'Hai 4 oro: compra due unità da 2. Un ladro per attaccare e un guardiano per difendere è un buon inizio.':'');
@@ -3400,7 +3430,7 @@ function startBattle(){
   wakeOn();
   if(G.tel)G.telField=ME().board.filter(b=>!b.bench).map(b=>({t:b.type,o:b.order||null,s:b.star||1,u:b.uid}));
   G.lastComp=[0,1].map(s=>G.players[s].board.filter(b=>!b.bench).map(b=>({...b})));
-  G.sim=makeSim(G.mode==='pvp'||(G.duo&&G.duo.online)?((G.seedBase*31+G.round*7919)>>>0):G.mode==='rumble'?G.rmb.mySeed:Math.floor(G.rng()*1e9));G.phase='reveal';G.revealT=1.8;G.acc=0;G.logN=0;
+  G.sim=makeSim(G.puzzle?G.puzzle.seed:G.mode==='pvp'||(G.duo&&G.duo.online)?((G.seedBase*31+G.round*7919)>>>0):G.mode==='rumble'?G.rmb.mySeed:Math.floor(G.rng()*1e9));G.phase='reveal';G.revealT=1.8;G.acc=0;G.logN=0;
   $('log').innerHTML='';
   showBanner(`Round ${G.round}`,`Rivelazione delle squadre… Durata: ${G.sim.T} secondi.`,null);
   renderAll();
@@ -3409,6 +3439,7 @@ function endRound(){
   achRound();telRound(G.sim&&G.sim.over);telSave();wakeOff();
   {const o=G.sim&&G.sim.over;if(o&&o.winner!=null)buzz(o.winner===G.me?[30,50,70]:90)}
   if(G.mode==='rumble'){rumbleEnd();return}
+  if(G.puzzle){puzzleEnd(G.sim.over);return}
   const S=G.sim,o=S.over;G.phase='result';
   G.lost=[false,false];G.bribeGold=[0,1].map(s=>Math.min(3,S.bribes[s]||0));
   const me=G.me;let title,text;
@@ -3528,7 +3559,7 @@ function renderAll0(){
       <span class="si-ring">${d.img?IC(d):`<span class="si-emo">${d.i}</span>`}</span><span class="si-cost${c!==(d.cost??COST[d.t])?' up':''}">${c}</span>
       ${two?'<span class="si-st">★★</span>':n?`<span class="si-have" title="Copie che hai già">${n}/3</span>`:''}<span class="si-name">${d.n}</span></div>`}).join('');
   $('ordHint').textContent=selU?`Ordine per ${UNITS[selU.type].n}${selU.order?` (ora: ${ORDERS[selU.order].n})`:''}: tocca un ordine per comprarlo.`:'Tocca prima una tua unità, poi l\'ordine che vuoi darle. Ogni unità tiene un ordine alla volta. Sul campo puoi anche cliccarla (o tenerla premuta da telefono) per il menu rapido.';
-  $('orders').innerHTML=ordGrouped(Object.keys(ORDERS).filter(k=>!selU||ordOK(selU.type,k)),k=>{const d=ORDERS[k];return `<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
+  $('orders').innerHTML=ordGrouped(Object.keys(ORDERS).filter(k=>(!selU||ordOK(selU.type,k))&&(!G.puzzle||(G.puzzle.orders||[]).includes(k))),k=>{const d=ORDERS[k];return `<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
       <span class="cost">${ORDER_COST}</span><span class="ic">${OIC(d)}</span>
       <span class="nm">${d.n}</span><span class="ds">${d.d}</span></button>`});
   const field=p.board.filter(b=>!b.bench),bench=p.board.filter(b=>b.bench);
@@ -3691,7 +3722,7 @@ document.addEventListener('click',e=>{
   if(t.dataset.sel){G.sel=G.sel===+t.dataset.sel?null:+t.dataset.sel;renderAll()}
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-sel]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.click()}});
-$('rerollBtn').onclick=()=>{if(!G)return;const p=ME();if(G.phase!=='shop'||p.gold<REROLL)return;p.gold-=REROLL;p.locked=false;rollShop(p,G.rng,G.round);renderAll()};
+$('rerollBtn').onclick=()=>{if(!G||G.puzzle){if(G&&G.puzzle)toast('Nei puzzle il market è fisso.');return}const p=ME();if(G.phase!=='shop'||p.gold<REROLL)return;p.gold-=REROLL;p.locked=false;rollShop(p,G.rng,G.round);renderAll()};
 $('lockBtn').onclick=()=>{if(!G||G.phase!=='shop')return;const p=ME();p.locked=!p.locked;toast(p.locked?'Market bloccato: al prossimo round ritrovi queste carte.':'Market sbloccato.');renderAll()};
 $('readyBtn').onclick=()=>{
   if(!G||G.phase!=='shop')return;setPop(null);
@@ -4220,7 +4251,7 @@ function s3Chars(a){const L=BUYABLE(),ok=k=>a['s3:'+k]||(k==='capretta'&&(a['s3:
 function pgUnlocked(){const buy=(PROFILE&&PROFILE.buy)||{},L=[...BUYABLE(),...Object.keys(AVEVO)];return{done:L.filter(k=>(buy[k]||0)>=(AVEVO[k]||AVBUY)).length,all:L.length}}
 function spProg(x,a){const v=x.v?x.v(a):(a[x.k]||0),need=x.needF?x.needF(a):x.need;return{v:Math.min(v,need),need,ok:v>=need}}
 // a fine round: eliminazioni, trappole, uova portate a casa, round senza prese subite con il Tacchino, personaggi a ★★★
-function achRound(){if(!G||G.tutorial||G.spec||!G.sim||!G.sim.over)return;const S=G.sim,o=S.over,me=G.me;
+function achRound(){if(!G||G.tutorial||G.puzzle||G.spec||!G.sim||!G.sim.over)return;const S=G.sim,o=S.over,me=G.me;
   const A=G.myAch||(G.myAch={}),add=(k,n=1)=>{A[k]=(A[k]||0)+n};
   for(const [k,n] of Object.entries(((S.ach||[])[me])||{})){
     if(!k.startsWith('k:')){add(k,Math.round(n));continue}const [,a,b]=k.split(':');if(!UNITS[b])continue;
@@ -5295,6 +5326,13 @@ function progPop(k){if(PROG.seen[k])return;PROG.seen[k]=1;progSave();
   const m=k.startsWith('rk_')&&k.slice(3),t=m?[`🏆 Classificata ${MODEN[m]} sbloccata!`,`Hai giocato ${PR} amichevoli complete in ${MODEN[m]}: ora puoi sfidare giocatori di Elo simile e salire in classifica.`]:T[k];if(!t)return;
   $('unlockT').textContent=t[0];$('unlockP').textContent=t[1];$('unlockModal').classList.remove('hidden')}
 let PT='bot',PM='classic',LVL=(()=>{try{return +localStorage.getItem('ff-lvl')||3}catch(e){return 3}})();
+function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;const done=Object.keys(PZ.solved).length;
+  if(!L.length){box.innerHTML='<p class="empty">I puzzle stanno arrivando.</p>';return}
+  const secs=[];for(const x of L){let sc=secs.find(z=>z.n===x.sec);if(!sc)secs.push(sc={n:x.sec,t:x.sec+'. '+(PZSEC[x.sec]||['',''])[0],d:(PZSEC[x.sec]||['',''])[1],l:[]});sc.l.push(x)}
+  box.innerHTML=`<p class="pzhead"><b>${done}/${L.length}</b> risolti. Ogni puzzle è un solo round con un market fisso: scegli chi comprare, dove metterli e quali ordini dare.</p>`+
+   secs.map(sc=>`<details class="pzsec" ${sc.l.some(x=>!PZ.solved[x.n]&&pzUnlocked(x.n))?'open':''}><summary><b>${sc.t}</b> <small>${sc.l.filter(x=>PZ.solved[x.n]).length}/${sc.l.length}</small></summary><p class="empty" style="margin:2px 0 6px">${sc.d}</p><div class="pzgrid">${
+     sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':''}${x.n}${ok?' ✓':''}</button>`}).join('')}</div></details>`).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(b)startPuzzle(+b.dataset.pz)});
 function renderPlay(){
   // sblocchi: prima del tutorial solo il tutorial; poi i livelli uno alla volta; Nebbia, Rumble, 2v2, partita rapida e classificate dopo l'Intermedio
   const full=progFull(),tut=progTut();
@@ -5311,6 +5349,7 @@ function renderPlay(){
     else if(PT==='ranked'&&!progRanked(rkm))h=`<b>🔒 Classificata ${MODEN[rkm]}:</b> si sblocca dopo ${PR} amichevoli complete in ${MODEN[rkm]}, contro il bot o online <span class="pbar"><i style="width:${(PROG.f[rkm]||0)/PR*100}%"></i></span> ${PROG.f[rkm]||0}/${PR}`;
     box.innerHTML=h;box.classList.toggle('hidden',!h)}
   for(const b of document.querySelectorAll('[data-pt]'))b.classList.toggle('on',b.dataset.pt===PT);
+  document.querySelector('#playModal .playbox').classList.toggle('pzmode',PT==='puzzle');$('pzBox').classList.toggle('hidden',PT!=='puzzle');if(PT==='puzzle')renderPuzzles();
   for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('on',b.dataset.pm===PM);
   $('modeSel').value=PM==='fog'?'fog':'classic';$('modeSel').onchange();
   const R=PM==='rumble',D=PM==='duo',show=(id,on)=>$(id).classList.toggle('hidden',!on),online=PT!=='bot';

@@ -47,6 +47,7 @@ const PRECACHE=[
  "./",
  "index.html",
  "news.js",
+ "puzzles.js",
  "tips.js",
  "lang/en.js",
  "lang/es.js",
