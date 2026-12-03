@@ -54,6 +54,11 @@ const out=await p.evaluate(()=>{
       if(!win('defend',[{type:key}],enemy,seed))continue;if(guard<60?(win('defend',[{type:o1}],enemy,seed)||win('defend',[{type:o2}],enemy,seed)):guard<200&&(win('defend',[{type:o1}],enemy,seed)&&win('defend',[{type:o2}],enemy,seed)))continue;
       add(3,{goal:'defend',gold,shop,enemy:fix(enemy),orders:[],seed,key,tt:'def'});done=true}
     if(!done&&guard++<300){off++;i--}}
+  // ripiego: se mancano puzzle di difesa, due difensori da scegliere tra quattro carte
+  for(let t=0;P.filter(x=>x.sec===3).length<50&&t<400;t++){const enemy=[...enemyOf(THIEF,2+(rng()<.5),.3),...enemyOf([...ATK,...SUP],1,0)];
+    const shop=Array.from({length:4},()=>[R(DK),1]),gold=Math.max(...shop.map(x=>cost(x[0])))+2,seed=3900+t;
+    const subs=subsets(shop,gold),w=subs.filter(l=>win('defend',l,enemy,seed));if(!w.length||w.length>subs.length*.4)continue;
+    add(3,{goal:'defend',gold,shop,enemy:fix(enemy),orders:[],seed,tt:'def'})}
   // ---- 4. Gli ordini (121–150): il ladro c'è già, serve l'ordine giusto ----
   const OK=['scatto','fianco','mimetica','corazza','attesa','ritirata'];
   off=0;guard=0;for(let i=0;i<30;i++){const ord=OK[(i+off)%OK.length];let done=false;
