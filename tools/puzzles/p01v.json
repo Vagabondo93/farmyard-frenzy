@@ -1,0 +1,6 @@
+[{"title":"A: riccio 1 stella, 4 oro","goal":"steal","variant":"classic","gold":4,
+ "shop":[["topi",1],["gazza",1],["riccio",1],["cinghiale",1]],"orders":[],
+ "enemy":[{"type":"gatto","star":1,"px":300,"py":270},{"type":"gazza","star":1,"px":200,"py":330}],"props":[],"seed":11},
+{"title":"B: riccio 2 stelle, 7 oro","goal":"steal","variant":"classic","gold":7,
+ "shop":[["topi",1],["gazza",1],["riccio",2],["cinghiale",1]],"orders":[],
+ "enemy":[{"type":"gatto","star":1,"px":300,"py":270},{"type":"gazza","star":1,"px":200,"py":330}],"props":[],"seed":11}]
