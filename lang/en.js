@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Nessun amico in questa classifica: aggiungi amici dalla Community.": "No friends in this leaderboard: add friends from the Community.",
+"👥 Solo amici": "👥 Friends only",
 "Gallerie scavate dai tuoi Tassi": "Tunnels dug by your Badgers",
 "Talpa onoraria": "Honorary Mole",
 "Nemici avvelenati dai tuoi Serpenti": "Enemies poisoned by your Snakes",

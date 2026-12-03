@@ -234,6 +234,7 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 @keyframes pulse{0%,100%{box-shadow:0 8px 0 #2f6a1a,0 0 0 0 rgba(143,211,107,.7)}50%{box-shadow:0 8px 0 #2f6a1a,0 0 0 12px rgba(143,211,107,0)}}
 .nwrfull{margin-top:8px}.nwrfull summary{cursor:pointer;font-weight:800}.nwrfull td.wrout{color:var(--bad);font-weight:800}
 .banpool [hidden]{display:none!important}/* filtro della fase di ban: alcune regole da PC davano un display ai pulsanti e annullavano hidden */
+.rankfr{font-size:13px;padding:4px 10px;margin-left:6px}.rankfr.on{background:#e0a91c;color:#2b1d00;border-color:#b8860b}
 .specrep{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:13px;color:#eef0e0}.specrep .btn{padding:4px 10px;font-size:13px}
 .bscore{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);margin:0 0 8px}
 .bsp{display:grid;justify-items:center;gap:4px;min-width:84px;max-width:150px}.bsp img,.bsbot{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.bsp img{border-bottom:4px solid #2f6fe0;border-radius:0 0 6px 6px;padding-bottom:2px}.bsp.r img{border-bottom-color:#d23f2d}.bsbot{border-radius:50%;background:#fff8e0;border:3px solid #2f6fe0;display:grid;place-items:center;font-size:32px}
@@ -1124,7 +1125,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     </div>
     <div class="panel" id="libPanel"></div>
     <div class="panel" id="rankPanel">
-      <h3>Classifica <span class="seg" role="tablist"><button class="on" data-rt="classic">Classica</button><button data-rt="fog">🌫️ Nebbia</button><button data-rt="rumble">👑 Rumble</button></span></h3>
+      <h3>Classifica <span class="seg" role="tablist"><button class="on" data-rt="classic">Classica</button><button data-rt="fog">🌫️ Nebbia</button><button data-rt="rumble">👑 Rumble</button></span> <button class="btn rankfr" id="rankFr" aria-pressed="false">👥 Solo amici</button></h3>
       <ol class="rank" id="rankList"><li class="empty">Caricamento…</li></ol>
     </div>
   </section>
@@ -3825,6 +3826,12 @@ function renderTop(){$('eloPill').textContent=PROFILE?PROFILE.nick:'Ospite';$('e
 function variant(){return $('modeSel').value==='fog'?'fog':'classic'}
 function eloOf(v){return PROFILE?Math.round(v==='fog'?(PROFILE.eloFog??1000):v==='rumble'?(PROFILE.eloRumble??1000):PROFILE.elo):1000}
 let RANKTAB='classic',BOARDF=[],BOARDR=[];
+// classifica solo amici: si leggono i profili degli amici (più il proprio), al massimo ogni 30 s
+let RANKFR=false,FRBOARD=[],FRBT=0;
+async function loadFrBoard(force){if(!DB||!PROFILE)return;if(!force&&Date.now()-FRBT<30000)return;FRBT=Date.now();
+  const ids=[...new Set([UID,...myFriends().map(f=>f.id)])].slice(0,100);
+  const docs=await Promise.all(ids.map(id=>DB.doc('players/'+id).get().then(s=>s.exists?{id,...s.data()}:null).catch(()=>null)));
+  FRBOARD=docs.filter(Boolean);renderLobby()}
 function lobbyMsg(m){$('lobbyMsg').textContent=m;const b=$('lobbyMsg2');if(b)b.textContent=m}
 function renderLobby(){try{renderResume()}catch(e){}
   renderTop();renderNews();loadMeta();renderMeta();
@@ -3846,13 +3853,15 @@ function renderLobby(){try{renderResume()}catch(e){}
     !reg?'Scegli un nickname: ti serve per giocare online e comparire in classifica.':'Crea una stanza e manda il codice, oppure entra con il codice di un amico.';
   const ol=$('rankList');
   if(ONLINE!=='ok'){ol.innerHTML=`<li class="empty">${ONLINE==='loading'?'Caricamento…':'Classifica non disponibile in questa vista.'}</li>`;return}
-  const fog=RANKTAB==='fog',rum=RANKTAB==='rumble',L=(fog?BOARDF:rum?BOARDR:BOARD).filter(p=>fog?p.eloFog!=null:rum?p.eloRumble!=null:true);
-  const ef=fog?'eloFog':rum?'eloRumble':'elo',myE=PROFILE&&PROFILE[ef]!=null?+PROFILE[ef]:null,inTop=L.slice(0,15).some(p=>p.id===UID);
+  const fog=RANKTAB==='fog',rum=RANKTAB==='rumble',ef0=fog?'eloFog':rum?'eloRumble':'elo';
+  if(RANKFR)loadFrBoard();
+  const L=(RANKFR?FRBOARD.filter(p=>p[ef0]!=null).sort((a,b)=>(+b[ef0])-(+a[ef0])):(fog?BOARDF:rum?BOARDR:BOARD).filter(p=>fog?p.eloFog!=null:rum?p.eloRumble!=null:true));
+  const ef=fog?'eloFog':rum?'eloRumble':'elo',myE=PROFILE&&PROFILE[ef]!=null?+PROFILE[ef]:null,inTop=RANKFR||L.slice(0,15).some(p=>p.id===UID);
   let extra='';if(PROFILE&&!inTop&&myE!=null){const k=RANKTAB+':'+Math.round(myE);if(MYRANK.k!==k&&Date.now()-MYRANK.t>30000){MYRANK.k=k;MYRANK.t=Date.now();
       DB.collection('players').where(ef,'>',myE).get().then(sn=>{MYRANK.n=(sn.docs?sn.docs.length:sn.size)+1;MYRANK.for=k;renderLobby()}).catch(()=>{})}
     if(MYRANK.for===k)extra=`<li class="me rankme"><span class="pos">${MYRANK.n}</span><span>${esc(PROFILE.nick)} (tu)</span><span class="wl">${rum?`${+PROFILE.winsRumble||0} vinte su ${+PROFILE.gamesRumble||0}`:`${+(fog?PROFILE.winsFog:PROFILE.wins)||0}V ${+(fog?PROFILE.lossesFog:PROFILE.losses)||0}S`}</span><b>${Math.round(myE)}</b></li>`}
   ol.innerHTML=L.length?L.slice(0,15).map((p,i)=>`<li class="${p.id===UID?'me':''}"><span class="pos">${i+1}</span><span class="pname" data-pid="${esc(p.id)}" data-pnick="${esc(p.nick)}">${esc(p.nick)}</span><span class="wl">${rum?`${+p.winsRumble||0} vinte su ${+p.gamesRumble||0}`:`${+(fog?p.winsFog:p.wins)||0}V ${+(fog?p.lossesFog:p.losses)||0}S`}</span><b>${Math.round(+(fog?p.eloFog:rum?p.eloRumble:p.elo)||0)}</b></li>`).join(''):
-    '<li class="empty">Nessun giocatore ancora. Iscriviti per primo!</li>';
+    (RANKFR?'<li class="empty">Nessun amico in questa classifica: aggiungi amici dalla Community.</li>':'<li class="empty">Nessun giocatore ancora. Iscriviti per primo!</li>');
   if(L.length&&extra)ol.innerHTML+=extra;
 }
 var MYRANK={k:null,t:0,n:0,for:null};
@@ -5391,6 +5400,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-bconf]');i
   CM.ban=null;closeCard();if(src==='room')doBan(LOBBY.code,k,false);else botBanDo(k)});
 $('botBanClose').onclick=()=>{if(BB)clearInterval(BB.t);BB=null;$('botBanModal').classList.add('hidden')};
 $('modeSel').onchange=()=>{const f=variant()==='fog';$('winSel').disabled=f;if(f)$('winSel').value='7';$('modeHint').classList.toggle('hidden',!f)};
+document.addEventListener('click',e=>{if(e.target.closest('#rankFr')){RANKFR=!RANKFR;const b=$('rankFr');b.classList.toggle('on',RANKFR);b.setAttribute('aria-pressed',RANKFR);if(RANKFR)loadFrBoard(true);renderLobby()}});
 document.addEventListener('click',e=>{const t=e.target.closest('[data-rt]');if(!t)return;RANKTAB=t.dataset.rt;document.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b===t));renderLobby()});
 function rlimPick(){const v=rlimOf($('rlimSel').value);return v==null?20:v}
 function winTarget(){const v=+$('winSel').value;return [1,2,3,5,7].includes(v)?v:3}

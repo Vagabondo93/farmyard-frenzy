@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Nessun amico in questa classifica: aggiungi amici dalla Community.": "Aucun ami dans ce classement : ajoute des amis depuis la Communauté.",
+"👥 Solo amici": "👥 Amis seulement",
 "Gallerie scavate dai tuoi Tassi": "Galeries creusées par tes Blaireaux",
 "Talpa onoraria": "Taupe d'honneur",
 "Nemici avvelenati dai tuoi Serpenti": "Ennemis empoisonnés par tes Serpents",

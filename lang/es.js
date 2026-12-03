@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Nessun amico in questa classifica: aggiungi amici dalla Community.": "Ningún amigo en esta clasificación: añade amigos desde la Comunidad.",
+"👥 Solo amici": "👥 Solo amigos",
 "Gallerie scavate dai tuoi Tassi": "Galerías cavadas por tus Tejones",
 "Talpa onoraria": "Topo honorario",
 "Nemici avvelenati dai tuoi Serpenti": "Enemigos envenenados por tus Serpientes",

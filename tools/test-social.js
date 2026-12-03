@@ -28,6 +28,9 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   await P.bruno.bringToFront();await P.bruno.waitForSelector('#reqList [data-accept]',{timeout:10000});await P.bruno.click('#reqList [data-accept]');
   await P.anna.bringToFront();await P.anna.waitForFunction(()=>document.getElementById('friendList').textContent.includes('BrunoS'),null,{timeout:10000});
   await P.bruno.waitForFunction(()=>document.getElementById('friendList').textContent.includes('AnnaS'),null,{timeout:10000});
+  {await P.anna.bringToFront();await P.anna.click('#rankFr');await P.anna.waitForFunction(()=>document.getElementById('rankList').textContent.includes('BrunoS'),null,{timeout:10000});
+   const t=await P.anna.textContent('#rankList');ok(t.includes('AnnaS')&&t.includes('BrunoS')&&!t.includes('CarlaS'),'classifica "Solo amici": Anna vede sé stessa e Bruno, non Carla');
+   await P.anna.click('#rankFr')}
   ok(true,'Anna e Bruno sono amici, per entrambi');
   // profili: Anna apre quello di Bruno cliccando il nome, poi sceglie avatar e privacy nel proprio
   {await P.anna.bringToFront();await P.anna.evaluate(()=>{const c=document.querySelector('#socialPanel');if(c)c.classList.remove('hidden')});
