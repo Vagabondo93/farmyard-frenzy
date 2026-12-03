@@ -245,7 +245,7 @@ body.isadm .ptabs{grid-template-columns:repeat(4,1fr)!important}
 .pzetools,.pzesel,.pzeshop,.pzeord{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pzetools .btn,.pzesel .btn,.pzeshop .btn{padding:4px 8px;font-size:13px}.pzetools .btn.on,.pzesel .btn.on{outline:3px solid #6b4fa0}
 .pzelab{font-weight:800;font-size:12px;opacity:.7}.pzehelp{opacity:.7;width:100%}.pzecard{display:inline-flex;gap:3px;align-items:center;background:rgba(0,0,0,.05);border-radius:8px;padding:3px}
 .pzeo{border:2px solid var(--line,#c9a86a);background:#fff;border-radius:10px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;opacity:.55}.pzeo.on{opacity:1;background:#e7dcff;border-color:#6b4fa0}
-.pzebox h4{margin:4px 0 0}#pzeOut{display:flex;flex-direction:column;gap:4px}#pzeOut.hidden{display:none}#pzeTxt{width:100%;font:12px monospace;border-radius:8px;border:2px solid var(--line,#c9a86a)}
+.pzebox h4{margin:4px 0 0}#pzEdit .pzegold{background:#ffe9a8;border-radius:10px;padding:4px 8px}#pzEdit .pzegold input{font-size:18px;font-weight:800}#pzeOut{display:flex;flex-direction:column;gap:4px}#pzeOut.hidden{display:none}#pzeTxt{width:100%;font:12px monospace;border-radius:8px;border:2px solid var(--line,#c9a86a)}
 .pzefield{position:relative;width:100%;aspect-ratio:960/540;background:linear-gradient(90deg,#7cb85a,#8cc466 50%,#7cb85a);border-radius:12px;border:3px solid #4a7a2e;overflow:hidden;touch-action:none;user-select:none}
 .pzemid{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.5)}
 .pzeriver{position:absolute;top:0;bottom:0;background:#4f9fcc}
@@ -1369,7 +1369,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   <div class="pzetools" id="pzeTools"></div>
   <div class="pzefield" id="pzeField"></div>
   <div class="pzesel" id="pzeSel"></div>
-  <h4>🛒 Market del giocatore</h4><div class="pzeshop" id="pzeShop"></div>
+  <h4>🛒 Market del giocatore <small>(con l'oro di partenza scelto sopra)</small></h4><div class="pzeshop" id="pzeShop"></div>
   <h4>📜 Ordini che il giocatore può dare <small>(agli ordini del bot pensi tu, toccando i suoi personaggi)</small></h4><div class="pzeord" id="pzeOrd"></div>
 </div></div>
 <script src="news.js"></script>
@@ -2342,7 +2342,7 @@ function startPuzzle(n){const P=typeof n==='object'?n:PUZ().find(x=>x.n===n);if(
 function puzzleShop(){const P=G.puzzle,me=ME(),op=G.players[1-G.me];
   me.gold=P.gold;me.shop=P.shop.map(x=>x[0]);me.shopStar=P.shop.map(x=>x[1]||1);me.orders=[];me.locked=false;
   me.board=pzMk(P.mine,0);me.uidc=50;op.board=pzMk(P.enemy,100);op.gold=0;op.shop=[];
-  hideBanner();toast(P.desc?P.desc:`Puzzle ${P.n}: ${P.goal==='defend'?'resisti senza farti rubare l\'uovo':'ruba l\'uovo'} con ${P.gold} oro.`);renderAll()}
+  hideBanner();toast(P.desc?P.desc+` Hai ${P.gold} oro.`:`Puzzle ${P.n}: ${P.goal==='defend'?'resisti senza farti rubare l\'uovo':'ruba l\'uovo'} con ${P.gold} oro.`);renderAll()}
 function puzzleEnd(o){const P=G.puzzle,ok=P.goal==='defend'?o.winner!==1-G.me:o.winner===G.me;G.phase='over';G.finished=true;
   if(P.custom){P.tries=(P.tries||0)+1}else{if(ok){PZ.solved[P.n]=Math.min(PZ.solved[P.n]||9,ME().board.length)}else{PZ.fail=PZ.fail||{};PZ.fail[P.n]=(PZ.fail[P.n]||0)+1}pzSave()}
   const nx=!P.custom&&PUZ().find(x=>x.n===P.n+1);
@@ -5440,10 +5440,10 @@ function pzeLoad(P){const items=[];let id=1;
 function openPzEdit(){if(!ISADMIN)return;$('playModal').classList.add('hidden');$('pzEdit').classList.remove('hidden');pzeRender()}
 function pzeRender(){const E=PZE,box=$('pzEdit');if(!box)return;
   const unitOpts=sel=>PZUN().map(k=>`<option value="${k}"${k===sel?' selected':''}>${UNITS[k].i} ${UNITS[k].n}</option>`).join('');
-  $('pzeSet').innerHTML=`<label>Titolo <input data-pze="title" value="${esc(E.title)}"></label>
+  $('pzeSet').innerHTML=`<label class="pzegold">💰 Oro di partenza del giocatore <input type="number" min="0" max="30" data-pze="gold" value="${E.gold}"></label><label>Titolo <input data-pze="title" value="${esc(E.title)}"></label>
    <label>Obiettivo <select data-pze="goal"><option value="steal"${E.goal==='steal'?' selected':''}>Ruba l'uovo</option><option value="defend"${E.goal==='defend'?' selected':''}>Difendi l'uovo</option></select></label>
    <label>Mappa <select data-pze="variant"><option value="classic"${E.variant!=='fog'?' selected':''}>Classica</option><option value="fog"${E.variant==='fog'?' selected':''}>Nebbia</option></select></label>
-   <label>Oro <input type="number" min="0" max="30" data-pze="gold" value="${E.gold}"></label>
+
    <label class="wide">Testo d'inizio <input data-pze="desc" value="${esc(E.desc)}" placeholder="es. Il nemico non ha difese contro i volanti…"></label>
    <label class="wide">Suggerimento (dopo 2 tentativi) <input data-pze="hint" value="${esc(E.hint)}"></label>
    <label class="wide">Spiegazione a puzzle risolto <input data-pze="win" value="${esc(E.win)}"></label>`;

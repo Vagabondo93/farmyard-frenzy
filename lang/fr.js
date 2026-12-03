@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Hai {0} oro.": "Tu as {0} or.",
 "Puzzle: {0}": "Puzzle : {0}",
 "Medaglia: {0}": "Médaille : {0}",
 "Puzzle risolti nella sezione {0}": "Puzzles résolus dans la section {0}",

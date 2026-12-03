@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Hai {0} oro.": "You have {0} gold.",
 "Puzzle: {0}": "Puzzle: {0}",
 "Medaglia: {0}": "Medal: {0}",
 "Puzzle risolti nella sezione {0}": "Puzzles solved in the {0} section",
