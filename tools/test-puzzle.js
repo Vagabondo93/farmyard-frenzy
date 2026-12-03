@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs'),os=require('os');
 const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1};
 (async()=>{const ROOT=path.join(__dirname,'..');
-  const tmp=path.join(ROOT,'.test-puzzle.html');fs.writeFileSync(tmp,fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('let G;','let G;window.__g=()=>G;window.__pz=n=>startPuzzle(n);window.__buy=(p,i)=>{const r=buyUnit(p,i);renderAll();return r};'));
+  const tmp=path.join(ROOT,'.test-puzzle.html');fs.writeFileSync(tmp,fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('let G;','let G;window.__g=()=>G;window.__pz=n=>startPuzzle(n);window.__adm=v=>{ISADMIN=v;renderPlay()};window.__pze=()=>PZE;window.__buy=(p,i)=>{const r=buyUnit(p,i);renderAll();return r};'));
   const b=await chromium.launch(),errs=[];const p=await (await b.newContext({locale:'it-IT',viewport:{width:1280,height:800}})).newPage();p.on('pageerror',e=>errs.push(e.message));
   try{
   await p.goto('file://'+tmp);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ff-prog',JSON.stringify({tut:true,b:5,i:5,f:{},all:true,seen:{}}))});await p.reload();if(await p.isVisible('#tutSkip'))await p.click('#tutSkip');
@@ -11,6 +11,8 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   ok(L.length===250&&L.every((x,i)=>x.n===i+1),'250 puzzle numerati');
   ok([1,2,3,4,5,6].every(s=>L.some(x=>x.sec===s))&&L.some(x=>x.goal==='defend'),'6 sezioni, con puzzle di difesa');
   await p.evaluate(()=>openPlay('puzzle'));
+  ok(await p.isHidden('[data-pt="puzzle"]')&&await p.isHidden('#pzBox'),'senza admin la scheda Puzzle non si vede');
+  await p.evaluate(()=>{window.__adm(true);openPlay('puzzle')});
   ok(await p.isVisible('#pzBox [data-pz="1"]')&&await p.isDisabled('#pzBox .pzb[title]:nth-child(2)')&&await p.isHidden('#botBtn'),'Gioca → Puzzle: elenco, il 2 è bloccato');
   ok((await p.textContent('#pzBox')).includes('Primi passi'),'titoli delle sezioni');
   await p.click('[data-pz="1"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop');
@@ -23,7 +25,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
   ok((await p.textContent('#banner')).includes('risolto'),'puzzle 1 risolto con il personaggio chiave');
   // alcuni puzzle per sezione: la soluzione pensata funziona anche nel gioco vero (non solo nel generatore)
-  for(const n of await p.evaluate(()=>[2,3].map(s=>window.FF_PUZZLES.filter(x=>x.sec===s&&x.key)).flatMap(l=>[l[0],l[l.length-1]]).concat(window.FF_PUZZLES.filter(x=>x.sec===4).slice(0,2)).map(x=>x.n))){
+  for(const n of process.env.QUICK?[]:await p.evaluate(()=>[2,3].map(s=>window.FF_PUZZLES.filter(x=>x.sec===s&&x.key)).flatMap(l=>[l[0],l[l.length-1]]).concat(window.FF_PUZZLES.filter(x=>x.sec===4).slice(0,2)).map(x=>x.n))){
     await p.evaluate(n=>{document.getElementById('banner').classList.add('hidden');window.__pz(n)},n);await p.waitForFunction(()=>window.__g().phase==='shop');
     const P=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me],P=G.puzzle;if(P.tt==='order')me.board[0].order=P.key;else window.__buy(me,me.shop.indexOf(P.key));return P});
     await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
@@ -31,6 +33,26 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
     ok((await p.textContent('#banner')).includes('risolto'),`puzzle ${n} (${P.goal}, ${P.key}) risolto nel gioco con la soluzione pensata`)}
   await p.click('[data-pzmenu]');
 ok(await p.isVisible('#pzBox [data-pz="2"]'),'il puzzle 2 si sblocca');
+  // editor: piazza personaggi e oggetti, prova il puzzle, scarica il file
+  await p.click('[data-pzeact="open"]');ok(await p.isVisible('#pzEdit'),'l\'editor si apre dall\'elenco');
+  await p.click('[data-pzeact="new"]').catch(()=>{});
+  const at=async(x,y)=>{await p.$eval('#pzeField',e=>e.scrollIntoView({block:'center'}));const box=await p.$('#pzeField').then(e=>e.boundingBox());await p.mouse.click(box.x+x/960*box.width,box.y+y/540*box.height)};
+  await p.selectOption('#pzeUnit','gazza');await p.click('[data-pztool="u0"]');await at(200,270);
+  await p.selectOption('#pzeUnit','cane');await p.click('[data-pztool="u1"]');await at(800,270);await at(760,200);await p.click('[data-pzsel="star2"]');
+  for(const [k,x,y] of [['muro',600,270],['fango',500,150],['rampa',700,380],['cespuglio',450,420],['staccionata',820,330],['arnia',860,180],['nido',880,420],['trappola',650,200]]){await p.click(`[data-pztool="p:${k}"]`);await at(x,y);await p.click(`[data-pztool="p:${k}"]`)}
+  await at(820,330);await p.click('[data-pzsel="rot"]');
+  const E=await p.evaluate(()=>window.__pze());
+  ok(E.items.length===11&&E.items.some(i=>i.k==='staccionata'&&i.hz)&&E.items.filter(i=>i.cat==='u'&&i.side===1).length===2,'editor: personaggi dei due lati, oggetti di scena, staccionata girata');
+  const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-pzeact="down"]')]);const js=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
+  ok(js.enemy.length===2&&js.mine.length===1&&js.props.length===8&&js.enemy[0].px<480,'il file scaricato ha squadre, oggetti e coordinate giuste');
+  await p.evaluate(()=>{document.getElementById('banner').classList.add('hidden')});
+  await p.click('[data-pzeact="test"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop'&&window.__g().puzzle.custom);
+  await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});
+  ok(await p.evaluate(()=>{const S=window.__g().sim;return S.plots.length===1&&S.muds.length===1&&S.ramps.length===1&&S.mist&&S.units.some(u=>u.type==='staccionata'&&u.hz)&&S.units.some(u=>u.type==='arnia')&&S.fakes.length===1&&S.traps.length===1}),'in battaglia ci sono tutti gli oggetti di scena');
+  if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
+  await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
+  ok(await p.isVisible('[data-pzedback]'),'a fine prova si torna all\'editor');await p.click('[data-pzedback]');ok(await p.isVisible('#pzEdit'),'di nuovo nell\'editor');
+  await p.screenshot({path:path.join(os.tmpdir(),'pzedit.png')});
   }catch(e){ok(false,'eccezione: '+e.message)}
   ok(errs.length===0,errs.length?'errori: '+errs.join(' | '):'nessun errore JavaScript');
   await b.close();fs.unlinkSync(tmp)})();
