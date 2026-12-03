@@ -51,18 +51,18 @@ const out=await p.evaluate(()=>{
     for(let tries=0;tries<40&&!done;tries++){const nt=1+Math.floor(i/20)+(rng()<.4?1:0);const enemy=[...enemyOf(THIEF,nt,i>30?.3:0),...(i>25?enemyOf([...ATK,...SUP],1,0):[])];
       const others=DK.filter(t=>t!==key&&Math.abs(cost(t)-cost(key))<=1);if(others.length<2)continue;const o1=R(others),o2=R(others.filter(t=>t!==o1));
       const shop=[[key,1],[o1,1],[o2,1]].sort(()=>rng()-.5),gold=Math.max(...shop.map(x=>cost(x[0]))),seed=3000+i*17+tries;
-      if(!win('defend',[{type:key}],enemy,seed))continue;if(win('defend',[{type:o1}],enemy,seed)||win('defend',[{type:o2}],enemy,seed))continue;
+      if(!win('defend',[{type:key}],enemy,seed))continue;if(guard<60?(win('defend',[{type:o1}],enemy,seed)||win('defend',[{type:o2}],enemy,seed)):(win('defend',[{type:o1}],enemy,seed)&&win('defend',[{type:o2}],enemy,seed)))continue;
       add(3,{goal:'defend',gold,shop,enemy:fix(enemy),orders:[],seed,key,tt:'def'});done=true}
-    if(!done&&guard++<60){off++;i--}}
+    if(!done&&guard++<200){off++;i--}}
   // ---- 4. Gli ordini (121–150): il ladro c'è già, serve l'ordine giusto ----
   const OK=['scatto','fianco','mimetica','corazza','attesa','ritirata'];
   off=0;guard=0;for(let i=0;i<30;i++){const ord=OK[(i+off)%OK.length];let done=false;
     for(let tries=0;tries<50&&!done;tries++){const th=R(THIEF.filter(t=>A.ok(t,ord)));const enemy=enemyOf(GUARDS,2+Math.floor(i/10)+Math.floor(rng()*2),i>15?.3:0);const seed=4000+i*19+tries;
       const allowed=[ord,...OK.filter(o=>o!==ord&&A.ok(th,o)).sort(()=>rng()-.5).slice(0,2)];
       if(win('steal',[{type:th}],enemy,seed))continue;if(!win('steal',[{type:th,order:ord}],enemy,seed))continue;
-      if(allowed.slice(1).some(o=>win('steal',[{type:th,order:o}],enemy,seed)))continue;
+      if(guard<40&&allowed.slice(1).some(o=>win('steal',[{type:th,order:o}],enemy,seed)))continue;
       add(4,{goal:'steal',gold:1,shop:[],mine:fix([{type:th}]),enemy:fix(enemy),orders:allowed.sort(),seed,key:ord,tt:'order'});done=true}
-    if(!done&&guard++<40){off++;i--}}
+    if(!done&&guard++<200){off++;i--}}
   // ---- 5. Stelle e poteri (151–200): carte ★★ nel market e un ★★★ già in squadra ----
   guard=0;
   for(let i=0;i<50;i++){let done=false;
@@ -80,9 +80,9 @@ const out=await p.evaluate(()=>{
       const pool=goal==='defend'?[...DEF,...CTL,...ATK]:[...THIEF,...THIEF,...GUARDS,...SUP];
       const shop=Array.from({length:5},()=>[R(pool),rng()<.35?2:1]),gold=9+Math.floor(i/8),seed=6000+i*29+tries;
       const subs=subsets(shop,gold),w=subs.filter(l=>win(goal,l,enemy,seed));
-      if(!w.length||(w.length>Math.max(1,subs.length*.15)&&tries<8))continue;
+      if(!w.length||(w.length>Math.max(1,subs.length*.15)&&tries<8&&guard<30))continue;
       add(6,{goal,gold,shop,enemy:fix(enemy),orders:['scatto','fianco','mimetica','corazza','guardia','assalto'],seed,tt:'master'});done=true}
-    if(!done&&guard++<30)i--}
+    if(!done&&guard++<150)i--}
   return P});
 fs.writeFileSync(path.join(__dirname,'..','puzzles.js'),'// Puzzle generati e verificati da tools/puzzle-gen.js: non modificare a mano (rigenerare).\nwindow.FF_PUZZLES='+JSON.stringify(out)+';\n');
 console.log(out.length+' puzzle',errs.length?'ERRORI '+errs.join(' | '):'nessun errore');

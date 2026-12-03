@@ -3,3 +3,4 @@ node_modules/
 *.log
 *.zip
 farmyard-frenzy-immagini.zip
+.test-puzzle.html
