@@ -2301,6 +2301,7 @@ const pzUnlocked=n=>n<=1||PZ.solved[n-1]||PZ.solved[n]||Object.keys(PZ.solved).l
 const PZSEC={1:['Primi passi',"Un ladro e poche difese: impara a rubare l'uovo."],2:['I ladri',"Ogni ladro ha il suo punto di forza: trova quello giusto contro questa difesa."],3:['Difendi il nido',"Resisti senza farti rubare l'uovo: scegli il difensore giusto."],4:['Gli ordini',"Il ladro è già in squadra: dagli l'ordine giusto."],5:['Stelle e poteri',"Carte ★★ nel market e personaggi ★★★ già in squadra: scopri i poteri."],6:['Maestri',"Difese enormi e poche soluzioni: allenati sul serio."]};
 const pzHint=P=>P.tt==='order'&&ORDERS[P.key]?`Suggerimento: l'ordine giusto è ${ORDERS[P.key].n}.`:P.key&&UNITS[P.key]?`Suggerimento: il personaggio giusto è ${UNITS[P.key].n}.`:'Suggerimento: prova combinazioni diverse, a volte servono meno personaggi di quanti puoi comprare.';
 const pzWin=P=>P.tt==='order'&&ORDERS[P.key]?`${ORDERS[P.key].i} ${ORDERS[P.key].n}: ${ORDERS[P.key].d}`:P.key&&UNITS[P.key]?`${UNITS[P.key].i} ${UNITS[P.key].n}: ${UNITS[P.key].d}`:'Ottimo: hai trovato la soluzione.';
+const pzSec=k=>PUZ().filter(x=>x.sec===k&&PZ.solved[x.n]).length,pzSecN=k=>Math.max(1,PUZ().filter(x=>x.sec===k).length);
 const pzMk=(list,base)=>(list||[]).map((b,i)=>({uid:base+i+1,type:b.type,star:b.star||1,order:b.order||null,bench:false,px:b.px,py:b.py}));
 function startPuzzle(n){const P=PUZ().find(x=>x.n===n);if(!P)return;$('playModal').classList.add('hidden');
   newMatch({mode:'bot',variant:'classic',win:1,maxR:1,lvl:3,puzzle:P})}
@@ -4243,7 +4244,19 @@ const SPECIAL=[
   {id:'picchio_toc',n:'Toc toc',d:'Esche e strutture abbattute dai tuoi Picchi',k:'picchObj',need:300},
   {id:'serpente_veleno',n:'Morso velenoso',d:'Nemici avvelenati dai tuoi Serpenti',k:'poison',need:300},
   {id:'tasso_gallerie',n:'Talpa onoraria',d:'Gallerie scavate dai tuoi Tassi',k:'badger',need:100},
-  {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500}];
+  {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500},
+  {id:'pz1',n:'Puzzle: Primi passi',d:'Puzzle risolti nella sezione Primi passi',v:()=>pzSec(1),needF:()=>pzSecN(1)},
+  {id:'pzm1',n:'Medaglia: Primi passi',d:'Puzzle risolti nella sezione Primi passi',rare:true,v:()=>pzSec(1),needF:()=>pzSecN(1)},
+  {id:'pz2',n:'Puzzle: I ladri',d:'Puzzle risolti nella sezione I ladri',v:()=>pzSec(2),needF:()=>pzSecN(2)},
+  {id:'pzm2',n:'Medaglia: I ladri',d:'Puzzle risolti nella sezione I ladri',rare:true,v:()=>pzSec(2),needF:()=>pzSecN(2)},
+  {id:'pz3',n:'Puzzle: Difendi il nido',d:'Puzzle risolti nella sezione Difendi il nido',v:()=>pzSec(3),needF:()=>pzSecN(3)},
+  {id:'pzm3',n:'Medaglia: Difendi il nido',d:'Puzzle risolti nella sezione Difendi il nido',rare:true,v:()=>pzSec(3),needF:()=>pzSecN(3)},
+  {id:'pz4',n:'Puzzle: Gli ordini',d:'Puzzle risolti nella sezione Gli ordini',v:()=>pzSec(4),needF:()=>pzSecN(4)},
+  {id:'pzm4',n:'Medaglia: Gli ordini',d:'Puzzle risolti nella sezione Gli ordini',rare:true,v:()=>pzSec(4),needF:()=>pzSecN(4)},
+  {id:'pz5',n:'Puzzle: Stelle e poteri',d:'Puzzle risolti nella sezione Stelle e poteri',v:()=>pzSec(5),needF:()=>pzSecN(5)},
+  {id:'pzm5',n:'Medaglia: Stelle e poteri',d:'Puzzle risolti nella sezione Stelle e poteri',rare:true,v:()=>pzSec(5),needF:()=>pzSecN(5)},
+  {id:'pz6',n:'Puzzle: Maestri',d:'Puzzle risolti nella sezione Maestri',v:()=>pzSec(6),needF:()=>pzSecN(6)},
+  {id:'pzm6',n:'Medaglia: Maestri',d:'Puzzle risolti nella sezione Maestri',rare:true,v:()=>pzSec(6),needF:()=>pzSecN(6)}];
 const SPIDS=new Set(SPECIAL.map(x=>x.id));
 const BUYABLE=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
 // ★★★: la Capretta conta anche quando cresce in Becco o Capra da latte

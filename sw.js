@@ -48,6 +48,7 @@ const PRECACHE=[
  "index.html",
  "news.js",
  "puzzles.js",
+ "icons/avatar/sp/pz1.webp","icons/avatar/sp/pz2.webp","icons/avatar/sp/pz3.webp","icons/avatar/sp/pz4.webp","icons/avatar/sp/pz5.webp","icons/avatar/sp/pz6.webp","icons/avatar/sp/pzm1.webp","icons/avatar/sp/pzm2.webp","icons/avatar/sp/pzm3.webp","icons/avatar/sp/pzm4.webp","icons/avatar/sp/pzm5.webp","icons/avatar/sp/pzm6.webp",
  "tips.js",
  "lang/en.js",
  "lang/es.js",
