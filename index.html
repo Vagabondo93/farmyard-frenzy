@@ -1881,7 +1881,7 @@ const UNITS={
    picchio:{n:'Picchio',i:'🐦',t:2,cost:3,nuovo:true,classicOnly:true,tags:['Animale','Volante'],hp:44,dmg:2,spd:88,rng:18,cd:.25,flying:true,role:'hunter',advance:true,prio:{Esca:6,Struttura:6},bonus:{Esca:3,Struttura:3},bonusChar:.5,knock:60,
    d:"Volante. Caccia le costruzioni: va prima su esche e strutture nemiche e fa loro danno ×3. Toc-toc: ogni colpo su una costruzione stordisce per un attimo i nemici entro 60. Contro i personaggi fa metà danno.",beats:'Carpentiera, Apicoltore, Mais, Spaventapasseri, Contadina',loses:'Falco, Cacciatrice, Corvo, Gatto'},
    serpente:{n:'Serpente',i:'🐍',t:3,cost:4,nuovo:true,tags:['Animale'],hp:85,dmg:0,spd:70,rng:80,cd:1,role:'guard',ai:'serpente',invis:999,bites:4,
-   d:"Invisibile e fermo: non si può colpire. Morso: quattro volte per round avvelena chi gli passa entro 80: perde il 5% della vita massima al secondo finché non viene curato, e va a metà velocità. Dopo ogni morso (o se lo scoprono) si vede e striscia in un altro punto a nascondersi. Immuni: Tasso e Tartaruga nel guscio.",beats:'Mucca, Asino, Montone, Toro, Cinghiale',loses:'Corvo, Gufo, Falco, Veterinario, Tasso'},
+   d:"Invisibile e fermo: non si può colpire. Morso: quattro volte per round avvelena chi gli passa entro 80: perde il 5% della vita massima al secondo finché non viene curato, e va a metà velocità. Dopo ogni morso (o se lo scoprono) si vede e striscia via a nascondersi: può mordere di nuovo solo quando è di nuovo in agguato. Immuni: Tasso e Tartaruga nel guscio.",beats:'Mucca, Asino, Montone, Toro, Cinghiale',loses:'Corvo, Gufo, Falco, Veterinario, Tasso'},
    tasso:{n:'Tasso',i:'🦡',t:3,cost:4,nuovo:true,tags:['Animale'],hp:110,dmg:9,spd:70,rng:18,cd:1,role:'hunter',advance:true,digger:12,
    d:"Scavatore: quando una staccionata nemica gli sbarra la strada scava una galleria (ricarica 12 s): una buca di qua, una di là, e passa sotto. Gli alleati a terra usano la galleria. Le buche sono costruzioni: se ne distruggono una, crollano tutte e due e chi è dentro subisce 20 danni e risale. Fiuta il Serpente entro 120 e lo scopre.",beats:'Carpentiera, Castoro, Serpente, Mucca',loses:'Corvo, Gatto, Lupo, Picchio, Spazzino'},
    buca:{n:'Buca',i:'🕳️',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:70,dmg:0,spd:0,role:'static',
@@ -2801,10 +2801,11 @@ const WILDAI={
   // Serpente: resta fermo e invisibile; morde chi gli passa vicino; se lo scoprono (o il Tasso lo fiuta) striscia altrove e si nasconde di nuovo
   serpente(u,S,dt){if(u.hid===undefined){u.hid=true;u.bitten=0}
     if(S.units.some(x=>x.alive&&x.side!==u.side&&x.type==='tasso'&&!x.tun&&dist(x,u)<120)&&u.invis>0){u.invis=0;fx(S,u.x,u.y-20,'fiutato!','#fff6c4')}
-    if(u.invis<=0&&u.hid){u.hid=false;const a=S.rng()*6.283;u.dest={x:clamp(u.x+Math.cos(a)*60,30,W-30),y:clamp(u.y+Math.sin(a)*60,30,H-30)}}
-    if(!u.hid){moveTo(u,u.dest.x,u.dest.y,dt,S);if(dist(u,u.dest)<8){u.hid=true;u.invis=999;u.dest=null;fx(S,u.x,u.y-20,'si nasconde','#d8f0a0')}return true}
-    if(u.bitten<(u.def.bites||1)&&u.cd<=0){const t=S.units.find(e=>e.alive&&e.side!==u.side&&e.role!=='static'&&!e.underground&&!e.def.flying&&dist(e,u)<u.def.rng&&!poisonImmune(e)&&!(e.poison>0));
-      if(t){u.bitten++;u.cd=1;t.poison=t.maxHp*.05;u.invis=0;// dopo il morso si scopre e striscia altrove a nascondersi
+    if(u.invis<=0&&u.hid){u.hid=false;// si allontana da chi ha morso (o in una direzione a caso) prima di potersi rimettere in agguato
+      const v=u.lastBit&&S.units.find(x=>x.id===u.lastBit&&x.alive),a=v?Math.atan2(u.y-v.y,u.x-v.x)+(S.rng()-.5):S.rng()*6.283;u.dest={x:clamp(u.x+Math.cos(a)*120,30,W-30),y:clamp(u.y+Math.sin(a)*120,30,H-30)}}
+    if(!u.hid){moveTo(u,u.dest.x,u.dest.y,dt,S);if(dist(u,u.dest)<8){u.hid=true;u.invis=999;u.dest=null;u.readyAt=S.t+1.5;fx(S,u.x,u.y-20,'si nasconde','#d8f0a0')}return true}
+    if(u.bitten<(u.def.bites||1)&&u.cd<=0&&!(u.readyAt>S.t)){const t=S.units.find(e=>e.alive&&e.side!==u.side&&e.role!=='static'&&!e.underground&&!e.def.flying&&dist(e,u)<u.def.rng&&!poisonImmune(e)&&!(e.poison>0));
+      if(t){u.bitten++;u.cd=1;u.lastBit=t.id;t.poison=t.maxHp*.05;u.invis=0;// dopo il morso si scopre e striscia altrove a nascondersi
         u._at=performance.now();fx(S,t.x,t.y-22,'avvelenato!','#c9f07a');log(S,`${nm(u)} morde ${nm(t)}`);achAdd(S,u.side,'poison')}}
     return true},
 };
