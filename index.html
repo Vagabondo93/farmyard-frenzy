@@ -3121,7 +3121,7 @@ function drawEgg(x,y,scale,glow){
 }
 // la Mucca diventa più grande a ogni stella (e spinge più lontano): ★ 1, ★★ 1,2, ★★★ 1,4
 // gli Umani sono il 25% più grandi degli animali
-const sizeOf=(type,star)=>(type==='mucca'?1+.2*((star||1)-1):type==='becco'?1.12:type==='capralatte'?1.05:1)*(UNITS[type]&&UNITS[type].tags.includes('Umano')?1.25:1);
+const sizeOf=(type,star)=>(type==='mucca'?1+.2*((star||1)-1):type==='becco'?1.12:type==='capralatte'?1.05:type==='gatto'?1.12:type==='topi'?.88:1)*(UNITS[type]&&UNITS[type].tags.includes('Umano')?1.25:1);
 const pushR=u=>u.def.push*(u.type==='mucca'?1+.15*((u.star||1)-1):1);
 function drawToken(x,y,side,type,star,order,o={}){const k=sizeOf(type,star)*(o.big?1.5:1);
   if(k===1)return drawToken1(x,y,side,type,star,order,o);
