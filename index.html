@@ -5523,7 +5523,7 @@ function pzeSelPanel(){const i=PZE.items.find(x=>x.id===PZSEL),b=$('pzeSel');if(
   h+=`<button class="btn" data-pzsel="dup">⧉ Copia</button><button class="btn" data-pzsel="del">🗑 Togli</button>`;b.innerHTML=h}
 function pzeAdd(x,y){const t=PZTOOL;if(!t)return;const E=PZE,it={id:E.nid++,x:Math.round(x),y:Math.round(y)};
   if(t.cat==='u')Object.assign(it,{cat:'u',side:t.side,type:$('pzeUnit').value,star:1,order:null});
-  else{Object.assign(it,{cat:'p',k:t.k,side:0});if(t.k==='muro')Object.assign(it,{w:16,h:120});if(t.k==='acqua')Object.assign(it,{w:90,h:70});if(['fango','rampa','cespuglio'].includes(t.k))it.r=t.k==='rampa'?30:50;if(t.k==='ponte')it.x=RX}
+  else{Object.assign(it,{cat:'p',k:t.k,side:PZSIDED.includes(t.k)&&x>W/2?1:0});if(t.k==='muro')Object.assign(it,{w:16,h:120});if(t.k==='acqua')Object.assign(it,{w:90,h:70});if(['fango','rampa','cespuglio'].includes(t.k))it.r=t.k==='rampa'?30:50;if(t.k==='ponte')it.x=RX}
   E.items.push(it);PZSEL=it.id;pzeSave();pzeField();pzeSelPanel()}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pze){PZE[t.dataset.pze]=t.type==='number'?+t.value:t.value;pzeSave();if(t.dataset.pze==='variant')pzeRender()}
   if(t.dataset.pzshop!=null){PZE.shop[+t.dataset.pzshop][0]=t.value;pzeSave()}if(t.dataset.pzstar!=null){PZE.shop[+t.dataset.pzstar][1]=+t.value;pzeSave()}
