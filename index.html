@@ -2127,6 +2127,8 @@ for(const k in ANIM)for(const m of ['walk','atk','fly','st','carry','hit','alarm
 const OIMG={};
 for(const k in ORDERS){if(ORDERS[k].noImg)continue;ORDERS[k].img='icons/ord-'+k+'.webp';const im=new Image();im.src=ORDERS[k].img;OIMG[k]=im}
 // ordini che hanno un effetto su quel personaggio (gli altri non si possono comprare)
+// nei puzzle si possono dare solo gli ordini scelti nell'editor (nessuno se l'elenco è vuoto)
+const ordPz=k=>!G||!G.puzzle||(G.puzzle.orders||[]).includes(k);
 function ordOK(type,k){const d=UNITS[type];if(!d||d.noOrders||!ORDERS[k])return false;
   const stat=d.role==='static'||!(d.spd>0),thief=d.role==='thief',atk=d.dmg>0,air=!!(d.ranged||d.flying||d.hitAir);
   if(stat)return k==='corazza';
@@ -2691,6 +2693,9 @@ function moveTo(u,tx,ty,dt,S){
   // se la strada passa per una staccionata nemica sotto cui c'è una nostra galleria, si va dritti all'ingresso e si passa sotto
   if(!u.tun&&!u.underground&&!u.def.flying&&u.role!=='static'&&u.type!=='buca'&&S.units.some(h=>h.type==='buca'&&h.alive&&h.side===u.side)){const h=routeHole(u,tx,ty,S);
     if(h){if(dist(u,h)<16){tunnelGo(u,h,S);return}tx=h.x;ty=h.y}}
+  // chi scava (Tasso) non aspetta di toccare la staccionata, che magari è già occupata dagli alleati: se è a pochi passi e ci deve passare, scava subito
+  if(u.def.digger&&!(u.digCd>0)&&!u.tun&&!u.underground&&!u.digWait&&u.carrying===null&&!tunRest(u,S)){const w=crossFences(u,tx,ty,S)[0];
+    if(w&&fenceDist(w,u.x,u.y)<45&&!myHole(u,w,S)){digTunnel(u,w,S);return}}
   let sp=u.spd; if(u.order==='fianco')sp*=1.1; if(u.gSlowT>0)sp*=1-(u.gSlow||0);
   if(u.order==='scorta'&&u.role==='escort'){const a=allyThief(u,S);if(a&&dist(u,a)<160)sp=Math.max(sp,a.spd*.95)}// la scorta tiene il passo del ladro
   if(u.carrying!==null||u.fake) sp*=(u.star===2&&u.def.carry2)||u.def.carry||1;
@@ -2949,16 +2954,20 @@ function tunnelEnter(u,w,S){if(tunRest(u,S)||u.tun||u.def.flying||u.role==='stat
 // una galleria della mia squadra sotto questa staccionata (o sotto una della stessa fila), con l'ingresso dalla mia parte: la preferisco ad abbatterla
 function myHole(u,w,S){if(u.def.flying||u.role==='static'||u.carrying!==null&&!canCarry(u))return null;let best=null,bd=230;
   for(const h of S.units){if(!h.alive||h.type!=='buca'||h.side!==u.side)continue;const o=S.units.find(x=>x.id===h.pair);if(!o||!o.alive)continue;
-    const fw=S.units.find(x=>x.id===h.fence);if(!fw)continue;if(fw!==w&&dist(fw,w)>(w.def.wall||1)*FENCE_L*2+(fw.def.wall||1)*FENCE_L*2+30)continue;
-    if(Math.sign(fenceLoc(fw,u.x,u.y)[0])!==Math.sign(fenceLoc(fw,h.x,h.y)[0]))continue;const d=dist(u,h);if(d<bd){bd=d;best=h}}
+    const fw=S.units.find(x=>x.id===h.fence);if(!fw||!sameLine(fw,w))continue;
+    // l'ingresso è dalla mia parte e l'uscita dall'altra parte di QUESTA staccionata
+    const su=Math.sign(fenceLoc(w,u.x,u.y)[0]);if(su!==Math.sign(fenceLoc(w,h.x,h.y)[0])||su===Math.sign(fenceLoc(w,o.x,o.y)[0]))continue;const d=dist(u,h);if(d<bd){bd=d;best=h}}
   return best}
-function tunneled(w,side,S){return S.units.some(h=>h.alive&&h.type==='buca'&&h.side===side&&S.units.some(o=>o.id===h.pair&&o.alive)&&(()=>{const fw=S.units.find(x=>x.id===h.fence);return fw&&(fw===w||dist(fw,w)<=(w.def.wall||1)*FENCE_L*2+(fw.def.wall||1)*FENCE_L*2+30)})())}
+// due staccionate sulla stessa fila: allineate (una nel prolungamento dell'altra) ed entro 260. Quelle di una colonna accanto non contano
+function sameLine(a,b){if(a===b)return true;const [lx,ly]=fenceLoc(a,b.x,b.y);return Math.abs(lx)<FENCE_W*2+6&&Math.abs(ly)<=260&&Math.abs(((a.ang||0)-(b.ang||0))%Math.PI)<.2}
+function tunneled(w,side,S){return S.units.some(h=>h.alive&&h.type==='buca'&&h.side===side&&S.units.some(o=>o.id===h.pair&&o.alive)&&(()=>{const fw=S.units.find(x=>x.id===h.fence);return fw&&sameLine(fw,w)})())}
 // la galleria da usare per andare da u a (tx,ty), se il tragitto attraversa una staccionata nemica che ne ha una nostra
-function routeHole(u,tx,ty,S){for(const w of S.units){if(!w.alive||!w.def.wall||w.side===u.side)continue;
+// le staccionate nemiche che il tragitto da u a (tx,ty) attraversa, dalla più vicina
+function crossFences(u,tx,ty,S){const L=[];for(const w of S.units){if(!w.alive||!w.def.wall||w.side===u.side)continue;
     const [ax,ay]=fenceLoc(w,u.x,u.y),[bx,by]=fenceLoc(w,tx,ty);if(Math.sign(ax)===Math.sign(bx)||Math.abs(ax)<FENCE_W-2&&Math.abs(bx)<FENCE_W-2)continue;
-    const yc=ay+(by-ay)*(ax/(ax-bx)),reach=w.def.wall*FENCE_L+14;if(Math.abs(yc)>reach)continue;
-    const h=myHole(u,w,S);if(h)return h}
-  return null}
+    const yc=ay+(by-ay)*(ax/(ax-bx)),reach=w.def.wall*FENCE_L+14;if(Math.abs(yc)>reach)continue;L.push(w)}
+  return L.sort((a,b)=>fenceDist(a,u.x,u.y)-fenceDist(b,u.x,u.y))}
+function routeHole(u,tx,ty,S){for(const w of crossFences(u,tx,ty,S)){const h=myHole(u,w,S);if(h)return h}return null}
 function tunnelGo(u,h,S){const o=S.units.find(x=>x.id===h.pair);if(!o||tunRest(u,S))return;u.tunGo=null;u.tun={hole:h.id,pair:o.id,t:0,T:.8,fx:u.x,fy:u.y,tx:o.x,ty:o.y};u.underground=true}
 function tunnelTick(u,S,dt){const T=u.tun;T.t+=dt;const k=Math.min(1,T.t/T.T);u.x=T.fx+(T.tx-T.fx)*k;u.y=T.fy+(T.ty-T.fy)*k;
   if(k>=1){u.tun=null;u.underground=false;u.tunOut=S.t;fx(S,u.x,u.y-20,'risale','#ffe6a8')}}
@@ -3853,7 +3862,7 @@ document.addEventListener('click',e=>{
     if(!u){toast('Tocca prima una tua unità (sul campo o nella squadra), poi l\'ordine.');return}
     if(UNITS[u.type].noOrders){toast('L\'Asino fa di testa sua: non prende ordini.');return}
     if(p.gold<ORDER_COST){toast('Oro insufficiente.');return}
-    const k=t.dataset.ord;if(!ORDERS[k])return;if(!ordOK(u.type,k)){toast('Questo ordine non ha effetto su questo personaggio.');return}if(u.order===k){toast('Ha già questo ordine.');return}u.order=k;p.gold-=ORDER_COST;toast(`${UNITS[u.type].n} ora ha l'ordine ${ORDERS[u.order].n}.`);renderAll();return}
+    const k=t.dataset.ord;if(!ORDERS[k])return;if(!ordPz(k)){toast('In questo puzzle questo ordine non si può dare.');return}if(!ordOK(u.type,k)){toast('Questo ordine non ha effetto su questo personaggio.');return}if(u.order===k){toast('Ha già questo ordine.');return}u.order=k;p.gold-=ORDER_COST;toast(`${UNITS[u.type].n} ora ha l'ordine ${ORDERS[u.order].n}.`);renderAll();return}
   if(t.dataset.sel){G.sel=G.sel===+t.dataset.sel?null:+t.dataset.sel;renderAll()}
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-sel]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.click()}});
@@ -3897,11 +3906,11 @@ function closeUnitMenu(){UM=null;UMO=null;$('unitMenu').classList.add('hidden')}
 function renderUnitMenu(){const el=$('unitMenu');
   if(!G||UM==null||G.phase!=='shop'||$('game').classList.contains('hidden')){el.classList.add('hidden');UM=null;return}
   const p=ME(),b=p.board.find(x=>x.uid===UM&&!x.bench);if(!b){closeUnitMenu();return}
-  const d=UNITS[b.type],o=UMO&&ORDERS[UMO];
+  const d=UNITS[b.type],o=UMO&&ordPz(UMO)&&ORDERS[UMO],oks=Object.keys(ORDERS).filter(k=>ordOK(b.type,k)&&ordPz(k)),noO=d.noOrders||!oks.length;
   el.innerHTML=`<div class="umh">${IC(d)}<b>${d.n}</b><span class="st">${'★'.repeat(b.star)}</span><span class="pill gold">Oro ${p.gold}</span><button class="umx" data-umclose aria-label="Chiudi">✕</button></div>
     <p class="umsub">${b.order?`Ordine attuale: ${OIC(ORDERS[b.order])} ${ORDERS[b.order].n}`:'Nessun ordine'} · ogni ordine costa ${ORDER_COST} oro</p>
-    ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':''}<div class="umgrid${d.noOrders?' hidden':''}">${ordGrouped(Object.keys(ORDERS).filter(k=>ordOK(b.type,k)),k=>{const x=ORDERS[k];return `<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`})}</div>
-    <p class="umdesc${d.noOrders?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
+    ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':!oks.length?'<p class="umdesc">In questo puzzle non si possono dare ordini: conta solo chi compri e dove lo metti.</p>':''}<div class="umgrid${noO?' hidden':''}">${ordGrouped(oks,k=>{const x=ORDERS[k];return `<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`})}</div>
+    <p class="umdesc${noO?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
       <button class="btn" data-card="${b.type}:${b.star}">📖 Scheda</button><button class="btn" data-swap="${b.uid}"><img class="rhic" style="width:22px;height:22px" src="icons/nav/panchina.webp" alt=""> In panchina</button><button class="btn sell" data-sell="${b.uid}">Vendi +${b.star||1}</button></div>`;
   el.classList.remove('hidden');

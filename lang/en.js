@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"In questo puzzle questo ordine non si può dare.": "This order can't be given in this puzzle.",
+"In questo puzzle non si possono dare ordini: conta solo chi compri e dove lo metti.": "No orders in this puzzle: all that matters is who you buy and where you place them.",
 "secondi agli altri per finire": "seconds left for the others",
 "secondi per premere Pronto": "seconds to press Ready",
 "🧩 Puzzle di prova": "🧩 Test puzzle",

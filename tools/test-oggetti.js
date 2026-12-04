@@ -33,6 +33,10 @@ const r=await p.evaluate(()=>{const A=window.__api,out={};
   {let fast=0,max=0;for(const o of ['scorta','assalto']){const ent={};run({props:[150,220,290,360].map(y=>({k:'staccionata',x:600,y,side:1}))},[{type:'tasso',px:200,py:200,order:o},{type:'faina',px:150,py:250},{type:'tasso',px:220,py:330}],[{type:'cane',px:200,py:300},{type:'lepre',px:100,py:200}],
     S=>{for(const u of S.units){if(u.tun&&!u._in){u._in=1;ent[u.id]=(ent[u.id]||0)+1;if(u._out!=null&&S.t-u._out<1)fast++}if(!u.tun&&u._in){u._in=0;u._out=S.t}}});max=Math.max(max,...Object.values(ent))}
     out.loop={fast,max}}
+  // 1g. due colonne di staccionate (il puzzle dell'admin): un Tasso scava sotto la prima, l'altro ci passa e scava sotto la seconda; la Tartaruga ruba
+  {const props=[];for(const x of [500,590])for(const y of [21,86,156,224,292,360,429,500])props.push({k:'staccionata',x,y,side:1});
+    const S=run({props},[{type:'tasso',px:241,py:110},{type:'tartaruga',px:361,py:190},{type:'tasso',px:241,py:270}],[{type:'tacchino',px:40,py:60}]);
+    const hs=S.units.filter(u=>u.type==='buca');out.cols={dug:S.log.filter(l=>/scava una galleria/.test(l)).length,first:hs.filter(h=>h.x<545).length,second:hs.filter(h=>h.x>545).length,stole:S.log.some(l=>/nel nido/.test(l)),t:Math.round(S.t)}}
   // 2. copertura: il tiro a terra oltre il muretto non passa, quello verso un Volante sì
   {A.setG({me:0,variant:'classic',mode:'bot',round:1,puzzle:{props:[]},players:[{board:[]},{board:[]}]});const S=A.makeSim(1);S.cover=[{x:190,y:200,w:20,h:140}];
     const a={x:100,y:270,def:{ranged:true}},t={x:300,y:270,def:{}},f={x:300,y:270,def:{flying:true}};out.cover=[A.cover(a,t,S),A.cover(a,f,S),A.cover(a,{x:300,y:100,def:{}},S)]}
@@ -54,6 +58,7 @@ ok(r.tasso.alive===3&&r.tasso.minHp>=100&&r.tasso.dug>=1&&r.tasso.stole,`Tassi: 
 ok(r.route.used===3&&r.route.fences===4&&r.route.bumped<=1&&r.route.dug===1,`un Tasso scava, Tartaruga e l'altro Tasso vanno alla buca e passano sotto (${JSON.stringify(r.route)})`);
 ok(r.cd.killed&&r.cd.hitCd>0&&r.cd.hitFree===0&&r.cd.dug>=2,`Tasso: con la galleria distrutta picchia la staccionata solo durante la ricarica, poi scava di nuovo (${JSON.stringify(r.cd)})`);
 ok(r.loop.fast===0&&r.loop.max<=6,`gallerie: nessuno rimbalza avanti e indietro sottoterra (${JSON.stringify(r.loop)})`);
+ok(r.cols.first===2&&r.cols.second===2&&r.cols.stole,`due colonne: una galleria per colonna (un Tasso ciascuno), la Tartaruga passa e ruba (${JSON.stringify(r.cols)})`);
 ok(r.cover[0]===true&&r.cover[1]===false&&r.cover[2]===false,'muretto: copre dai tiri a terra, non verso i Volanti né di lato');
 ok(r.neutral.n===2&&r.neutral.ghost===1&&r.neutral.twin&&r.neutral.mineSide==='0,1'&&r.neutral.hit===0,'staccionata neutra: due gemelle (una per squadra), la mia Faina non la attraversa');
 ok(Math.abs(r.ramp[0]-155*1.3)<.01&&r.ramp[1]===155,'altura: chi spara da lassù tira il 30% più lontano');

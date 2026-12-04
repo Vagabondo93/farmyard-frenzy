@@ -3,7 +3,7 @@
 const {chromium}=require('playwright');const path=require('path'),fs=require('fs'),os=require('os');
 const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1};
 (async()=>{const ROOT=path.join(__dirname,'..');
-  const tmp=path.join(ROOT,'.test-puzzle.html');fs.writeFileSync(tmp,fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('let G;','let G;window.__g=()=>G;window.__pz=n=>startPuzzle(n);window.__adm=v=>{ISADMIN=v;renderPlay()};window.__pze=()=>PZE;window.__buy=(p,i)=>{const r=buyUnit(p,i);renderAll();return r};'));
+  const tmp=path.join(ROOT,'.test-puzzle.html');fs.writeFileSync(tmp,fs.readFileSync(path.join(ROOT,'index.html'),'utf8').replace('let G;','let G;window.__g=()=>G;window.__pz=n=>startPuzzle(n);window.__adm=v=>{ISADMIN=v;renderPlay()};window.__pze=()=>PZE;window.__buy=(p,i)=>{const r=buyUnit(p,i);renderAll();return r};window.__um=u=>openUnitMenu(u);'));
   const b=await chromium.launch(),errs=[];const p=await (await b.newContext({locale:'it-IT',viewport:{width:1280,height:800}})).newPage();p.on('pageerror',e=>errs.push(e.message));
   try{
   await p.goto('file://'+tmp);await p.evaluate(()=>{localStorage.clear();localStorage.setItem('ff-prog',JSON.stringify({tut:true,b:5,i:5,f:{},all:true,seen:{}}))});await p.reload();if(await p.isVisible('#tutSkip'))await p.click('#tutSkip');
@@ -18,6 +18,11 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   await p.click('[data-pz="1"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop');
   const st=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];return{gold:me.gold,shop:me.shop.length,P:G.puzzle}});
   ok(st.gold===st.P.gold&&st.shop===st.P.shop.length,'market e oro fissi del puzzle');
+  {const r=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];window.__buy(me,0);const b=me.board.find(x=>!x.bench);window.__um(b.uid);
+    const el=document.getElementById('unitMenu');const n=el.querySelectorAll('[data-umo]').length;const txt=el.textContent;const g0=me.gold;
+    const fake=document.createElement('button');fake.dataset.ord='assalto';el.appendChild(fake);fake.click();const ord=b.order;
+    me.board=me.board.filter(x=>x!==b);me.gold=G.puzzle.gold;me.shop=G.puzzle.shop.map(x=>x[0]);document.querySelector('[data-umclose]')?.click();return{n,txt:txt.includes('non si possono dare ordini'),ord,gold:me.gold===G.puzzle.gold}});
+    ok(r.n===0&&r.txt&&!r.ord,`puzzle senza ordini: la scheda del personaggio non ne offre nessuno e non si possono comprare (${JSON.stringify(r)})`)}
   ok(await p.isVisible('#pzGoal')&&(await p.textContent('#pzGoal')).includes('Obiettivo: ruba')&&(await p.textContent('#pzBox')).includes('🎯1'),'obiettivo del puzzle ben visibile sul campo e nell\'elenco');
   // compra la carta chiave
   await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];for(const i of G.puzzle.sol)window.__buy(me,i);return me.board.length});

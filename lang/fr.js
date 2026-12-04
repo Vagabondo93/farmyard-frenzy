@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"In questo puzzle questo ordine non si può dare.": "Cet ordre ne peut pas être donné dans ce puzzle.",
+"In questo puzzle non si possono dare ordini: conta solo chi compri e dove lo metti.": "Pas d'ordres dans ce puzzle : seuls comptent ceux que tu achètes et où tu les places.",
 "secondi agli altri per finire": "secondes pour que les autres finissent",
 "secondi per premere Pronto": "secondes pour appuyer sur Prêt",
 "🧩 Puzzle di prova": "🧩 Puzzle d'essai",
