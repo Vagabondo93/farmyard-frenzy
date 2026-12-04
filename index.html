@@ -2473,7 +2473,7 @@ function makeSim(seed){
   return S;
 }
 // ---------- oggetti di scena dei puzzle (editor admin): coordinate assolute, il giocatore è a sinistra ----------
-// muro {x,y,w,h} invalicabile a terra · acqua {x,y,w,h} solo chi nuota · fango {x,y,r} dimezza la velocità a terra
+// muro {x,y,w,h} invalicabile per tutti (anche Volanti e scavatori) · acqua {x,y,w,h} solo chi nuota · fango {x,y,r} dimezza la velocità a terra
 // rampa {x,y,r} chi sta a terra lì sopra colpisce i Volanti · cespuglio {x,y,r} nasconde come la nebbia
 // staccionata/arnia/nido/trappola {x,y,side}: come quelle dei personaggi; staccionata con hz=orizzontale
 function pzProps(S,P,nid){const L=P.props||[];if(!L.length&&!P.bridges)return;
@@ -2525,6 +2525,8 @@ const DUO_H=760,PLOTS=[
 // zone di nebbia: chi ci sta dentro si vede solo da vicino (come il bosco della modalità Nebbia)
 const DUO_MIST=[{x:330,y:388,r:70},{x:630,y:388,r:70},{x:225,y:668,r:84},{x:735,y:668,r:84},{x:400,y:640,r:62},{x:560,y:640,r:62}];
 const PLOT_R=12;
+// il muretto dei puzzle ferma tutti, anche Volanti e scavatori; l'acqua la superano chi nuota, chi vola e chi sta sottoterra
+const skipW=u=>!!(u.def.swim||u.def.flying||u.underground),plotBlk=(u,S)=>!!(S.cover&&S.cover.length)||(!u.def.flying&&!u.underground);
 function inPlot(x,y,S,m=PLOT_R,sw=false){for(const p of S.plots)if(!(sw&&p.water)&&x>p.x-m&&x<p.x+p.w+m&&y>p.y-m&&y<p.y+p.h+m)return p;return null}
 // spinge fuori dal campo arato verso il bordo più vicino
 // margini: dentro se più vicino di 12 al campo, il percorso passa ad almeno 13, chi viene spinto fuori finisce a 14,5
@@ -2545,7 +2547,7 @@ function navGraph(S,sw){const key=sw?'navSw':'nav';if(S[key])return S[key];const
   const E=N.map((a,i)=>N.map((b,j)=>i!==j&&!segHit(a.x,a.y,b.x,b.y,S,sw)?Math.hypot(a.x-b.x,a.y-b.y):0));
   return S[key]={N,E}}
 // prossimo punto verso cui andare per raggiungere (tx,ty) a piedi
-function plotNav(u,tx,ty,S){const sw=!!u.def.swim;
+function plotNav(u,tx,ty,S){const sw=skipW(u);
   if(inPlot(tx,ty,S,PLOT_R,sw)){const o={x:tx,y:ty};pushOut(o,S,sw);tx=o.x;ty=o.y}
   if(!segHit(u.x,u.y,tx,ty,S,sw)){u.nav=null;return{x:tx,y:ty}}
     // rete di sicurezza: se mentre aggira un ostacolo non avanza per 1,2 s, scarta per 2 s la tappa su cui è incastrata
@@ -2702,7 +2704,7 @@ function moveTo(u,tx,ty,dt,S){
     const w=riverStep(u,tx,ty);if(w){tx=w.x;ty=w.y}
     if(u.reburrow&&Math.abs(u.x-RX)>RW+30&&u.carrying===null&&!u.fake){u.underground=true;u.reburrow=false}}
   // campi arati del 2 contro 2: chi va a piedi ci gira intorno
-  if(S.plots&&S.plots.length&&!u.def.flying&&!u.underground){const w=plotNav(u,tx,ty,S);tx=w.x;ty=w.y}
+  if(S.plots&&S.plots.length&&plotBlk(u,S)){const w=plotNav(u,tx,ty,S);tx=w.x;ty=w.y}
   if(u.def.flying){const a=laneOf(u,S);u.via=null;
     if(a){const K=a.def.lane+(a.star===2?.5:0),da=dist(u,a),dd=Math.hypot(tx-u.x,ty-u.y),dat=Math.hypot(tx-a.x,ty-a.y);
       // conviene passare dall'Avicoltore? si confrontano i tempi: verso di lui si vola K volte più veloci
@@ -2723,7 +2725,7 @@ function moveTo(u,tx,ty,dt,S){
       u.wallHit=w;tunnelEnter(u,w,S)}}
   if(Math.abs(dx)>3) u.face=dx>0?1:-1;
   u.x=clamp(u.x,14,W-14); u.y=clamp(u.y,16,H-16);
-  if(S.plots&&S.plots.length&&!u.def.flying&&!u.underground) pushOut(u,S,!!u.def.swim);
+  if(S.plots&&S.plots.length&&plotBlk(u,S)) pushOut(u,S,skipW(u));
 }
 function dropEgg(u,S){
   const e=S.eggs[u.carrying]; e.state='dropped';e.dropT=0;e.recT=0;e.x=u.x;e.y=u.y;e.carrier=null;u.carrying=null;
@@ -2994,7 +2996,7 @@ function step(S,dt){
   CUR=S;S.t+=dt;
   const live=S.units.filter(u=>u.alive);
   // nessuno resta dentro un campo arato (spinte, uscite dal tunnel, unità piazzate lì sopra); nemmeno l'uovo caduto
-  if(S.plots&&S.plots.length){for(const u of live) if(!u.def.flying&&!u.underground) pushOut(u,S,!!u.def.swim);for(const e of S.eggs) if(e.state==='dropped') pushOut(e,S)}
+  if(S.plots&&S.plots.length){for(const u of live) if(plotBlk(u,S)) pushOut(u,S,skipW(u));for(const e of S.eggs) if(e.state==='dropped') pushOut(e,S)}
   for(const u of live){if(u.def.unstoppable){u.stun=0;u.snare=0}if(u.shellT>0)u.shellT-=dt;if(u.shellCd>0)u.shellCd-=dt;u.cd=Math.max(0,u.cd-dt);if(u.boostT>0)u.boostT-=dt;if(u.chargeT>0)u.chargeT-=dt;if(u.chargeCd>0)u.chargeCd-=dt;if(u.gSlowT>0){u.gSlowT-=dt;if(u.gSlowT<=0)u.gSlow=0}if(u.ramCd>0)u.ramCd-=dt;if(u.pst>0)u.pst-=dt;if(u.stunCd>0)u.stunCd-=dt;if(u.stun>0)u.stun-=dt;if(u.snare>0)u.snare-=dt;if(u.invis>0){u.invis-=dt;if(u.invis<=0)fx(S,u.x,u.y-20,'visibile','#fff6c4')}
     if(u.hit>0)u.hit-=dt;if(u.lunge>0)u.lunge-=dt;if(u.lb>0)u.lb-=dt}
   for(const u of live){ if(!(u.underground||u.invis>0||u.disguised)) continue;
@@ -5455,7 +5457,7 @@ function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;const done=
      sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':'🎯'}${x.n}${ok?' ✓':''}</button>`}).join('')}</div></details>`).join('')}
 // ---------- editor dei puzzle (solo admin): campo, market, ordini, squadre, oggetti di scena; prova e scarica il file ----------
 const PZEK='ff-pzedit';
-const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile. Nessuno lo attraversa a piedi, di entrambe le squadre; i Volanti ci passano sopra e gli scavatori sotto. Copertura: chi spara a terra non colpisce chi sta dietro.'],
+const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile e invalicabile per tutti, di entrambe le squadre: né a piedi, né in volo, né sottoterra. Si aggira. Copertura: chi spara a terra non colpisce chi sta dietro.'],
  acqua:['💧','Pozza d\'acqua','Ci passa solo chi nuota (Oca, più lenta); i Volanti sopra, gli scavatori sotto. Nessuno la distrugge.'],
  fango:['🟤','Fango','Chi cammina va a metà velocità; non rallenta Volanti, scavatori sottoterra e inarrestabili (Tartaruga).'],
  rampa:['⛰️','Altura','Chi sta lassù a terra colpisce anche i Volanti; chi spara da lassù tira il 30% più lontano.'],
@@ -5468,7 +5470,10 @@ const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile. Nessuno lo attra
  ponte:['🌉','Ponte','Solo mappa Nebbia: il passaggio sul ruscello.']};
 const PZSIDED=['staccionata','arnia','nido','trappola','barile'];const PZROT=['muro','acqua','staccionata'];
 const pzeNew=()=>({title:'Nuovo puzzle',desc:'',hint:'',win:'',goal:'steal',variant:'classic',gold:3,shop:[['faina',1]],orders:[],items:[],nid:1});
-let PZE=(()=>{try{const v=JSON.parse(localStorage.getItem(PZEK)||'null');if(v&&v.items)return v}catch(e){}return pzeNew()})(),PZSEL=null,PZTOOL=null;
+let PZE=(()=>{try{const v=JSON.parse(localStorage.getItem(PZEK)||'null');if(v&&v.items)return v}catch(e){}return pzeNew()})(),PZSEL=null,PZTOOL=null,PZOWN=0;
+// di chi è un oggetto: decide chi blocca e chi lo può distruggere
+const PZOWNS=[['🙂 Mio','blocca solo il bot; lo può distruggere solo il bot'],['🤖 Bot','blocca solo i tuoi; lo possono distruggere solo i tuoi'],['⚪ Neutra','solo staccionate: blocca tutti e la possono distruggere tutti']];
+const pzOwnBtns=(cur,attr,neu)=>PZOWNS.map((o,k)=>k===2&&!neu?'':`<button class="btn${cur===k?' on':''}" ${attr}="${k}" title="${o[1]}">${o[0]}</button>`).join('');
 const pzeSave=()=>{try{localStorage.setItem(PZEK,JSON.stringify(PZE))}catch(e){}};
 const PZUN=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
 function pzeBuild(){const E=PZE,U=E.items.filter(i=>i.cat==='u'),mk=i=>({type:i.type,star:i.star||1,order:i.order||null,px:Math.round(i.side?W-i.x:i.x),py:Math.round(i.y)});
@@ -5496,6 +5501,7 @@ function pzeRender(){const E=PZE,box=$('pzEdit');if(!box)return;
   $('pzeOrd').innerHTML=Object.keys(ORDERS).map(k=>`<button class="pzeo${E.orders.includes(k)?' on':''}" data-pzord="${k}" title="${esc(ORDERS[k].d)}">${ORDERS[k].i} ${ORDERS[k].n}</button>`).join('');
   $('pzeTools').innerHTML=`<span class="pzelab">Personaggio</span><select id="pzeUnit">${unitOpts(PZTOOL&&PZTOOL.type)}</select>
     <button class="btn${PZTOOL&&PZTOOL.cat==='u'&&!PZTOOL.side?' on':''}" data-pztool="u0">＋ Mio</button><button class="btn${PZTOOL&&PZTOOL.cat==='u'&&PZTOOL.side?' on':''}" data-pztool="u1">＋ Bot</button>
+    <span class="pzelab">Di chi è l'oggetto</span>${pzOwnBtns(PZOWN,'data-pzown',true)}<small class="pzehelp">${PZOWNS[PZOWN][1]}</small>
     <span class="pzelab">Oggetti</span>`+Object.entries(PZPROPS).filter(([k])=>k!=='ponte'||E.variant==='fog').map(([k,v])=>`<button class="btn${PZTOOL&&PZTOOL.k===k?' on':''}" data-pztool="p:${k}" title="${v[2]}">${v[0]} ${v[1]}</button>`).join('')+
     `<small class="pzehelp">${PZTOOL?'Tocca il campo per piazzare. Tocca di nuovo lo strumento per smettere.':'Scegli uno strumento, poi tocca il campo. Trascina per spostare, tocca per modificare.'}</small>`;
   $('pzeRules').innerHTML=Object.values(PZPROPS).map(v=>`<p><b>${v[0]} ${v[1]}</b>: ${v[2]}</p>`).join('');
@@ -5514,7 +5520,8 @@ function pzeField(){const E=PZE,f=$('pzeField'),pc=(v,t)=>v/t*100+'%';
   f.innerHTML=h}
 function pzeSelPanel(){const i=PZE.items.find(x=>x.id===PZSEL),b=$('pzeSel');if(!i){b.innerHTML='<small class="pzehelp">Niente di selezionato.</small>';return}
   let h=`<b>${i.cat==='u'?UNITS[i.type].i+' '+UNITS[i.type].n:PZPROPS[i.k][0]+' '+PZPROPS[i.k][1]}</b> `;
-  if(i.cat==='u'||PZSIDED.includes(i.k))h+=`<button class="btn" data-pzsel="side">${i.side===2?'⚪ Neutra':i.side?'🤖 Bot':'🙂 Mio'} ⇄</button>`;
+  if(i.cat==='u')h+=`<button class="btn" data-pzsel="side">${i.side?'🤖 Bot':'🙂 Mio'} ⇄</button>`;
+  else if(PZSIDED.includes(i.k))h+=`<span class="pzelab">Di chi è</span>${pzOwnBtns(i.side||0,'data-pzselown',i.k==='staccionata')}<small class="pzehelp">${PZOWNS[i.side||0][1]}</small>`;
   if(i.cat==='u'){h+=[1,2,3].map(s=>`<button class="btn${i.star===s?' on':''}" data-pzsel="star${s}">${'★'.repeat(s)}</button>`).join('');
     h+=`<select data-pzselord><option value="">Nessun ordine</option>${Object.keys(ORDERS).filter(k=>ordOK(i.type,k)).map(k=>`<option value="${k}"${i.order===k?' selected':''}>${ORDERS[k].i} ${ORDERS[k].n}</option>`).join('')}</select>`}
   if(PZROT.includes(i.k))h+=`<button class="btn" data-pzsel="rot">⟳ Ruota ${pzRot(i)}°</button>`;
@@ -5523,15 +5530,17 @@ function pzeSelPanel(){const i=PZE.items.find(x=>x.id===PZSEL),b=$('pzeSel');if(
   h+=`<button class="btn" data-pzsel="dup">⧉ Copia</button><button class="btn" data-pzsel="del">🗑 Togli</button>`;b.innerHTML=h}
 function pzeAdd(x,y){const t=PZTOOL;if(!t)return;const E=PZE,it={id:E.nid++,x:Math.round(x),y:Math.round(y)};
   if(t.cat==='u')Object.assign(it,{cat:'u',side:t.side,type:$('pzeUnit').value,star:1,order:null});
-  else{Object.assign(it,{cat:'p',k:t.k,side:PZSIDED.includes(t.k)&&x>W/2?1:0});if(t.k==='muro')Object.assign(it,{w:16,h:120});if(t.k==='acqua')Object.assign(it,{w:90,h:70});if(['fango','rampa','cespuglio'].includes(t.k))it.r=t.k==='rampa'?30:50;if(t.k==='ponte')it.x=RX}
+  else{Object.assign(it,{cat:'p',k:t.k,side:PZSIDED.includes(t.k)?(PZOWN===2&&t.k!=='staccionata'?0:PZOWN):0});if(t.k==='muro')Object.assign(it,{w:16,h:120});if(t.k==='acqua')Object.assign(it,{w:90,h:70});if(['fango','rampa','cespuglio'].includes(t.k))it.r=t.k==='rampa'?30:50;if(t.k==='ponte')it.x=RX}
   E.items.push(it);PZSEL=it.id;pzeSave();pzeField();pzeSelPanel()}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pze){PZE[t.dataset.pze]=t.type==='number'?+t.value:t.value;pzeSave();if(t.dataset.pze==='variant')pzeRender()}
   if(t.dataset.pzshop!=null){PZE.shop[+t.dataset.pzshop][0]=t.value;pzeSave()}if(t.dataset.pzstar!=null){PZE.shop[+t.dataset.pzstar][1]=+t.value;pzeSave()}
   if(t.dataset.pzselord!=null){const i=PZE.items.find(x=>x.id===PZSEL);if(i){i.order=t.value||null;pzeSave();pzeField()}}});
-document.addEventListener('click',e=>{const t=e.target.closest('[data-pzshopadd],[data-pzshopdel],[data-pzord],[data-pztool],[data-pzsel],[data-pzeact]');if(!t||!$('pzEdit').contains(t))return;const E=PZE;
+document.addEventListener('click',e=>{const t=e.target.closest('[data-pzshopadd],[data-pzshopdel],[data-pzord],[data-pztool],[data-pzsel],[data-pzeact],[data-pzown],[data-pzselown]');if(!t||!$('pzEdit').contains(t))return;const E=PZE;
   if(t.dataset.pzshopadd!=null)E.shop.push(['faina',1]);
   if(t.dataset.pzshopdel!=null)E.shop.splice(+t.dataset.pzshopdel,1);
   if(t.dataset.pzord){const k=t.dataset.pzord;E.orders=E.orders.includes(k)?E.orders.filter(x=>x!==k):[...E.orders,k]}
+  if(t.dataset.pzown!=null){PZOWN=+t.dataset.pzown;pzeRender();return}
+  if(t.dataset.pzselown!=null){const i=PZE.items.find(x=>x.id===PZSEL);if(i){i.side=+t.dataset.pzselown;pzeSave();pzeField();pzeSelPanel()}return}
   if(t.dataset.pztool){const v=t.dataset.pztool,nt=v[0]==='u'?{cat:'u',side:+v[1],type:$('pzeUnit').value}:{cat:'p',k:v.slice(2)};PZTOOL=PZTOOL&&PZTOOL.cat===nt.cat&&PZTOOL.k===nt.k&&PZTOOL.side===nt.side?null:nt}
   if(t.dataset.pzsel){const i=E.items.find(x=>x.id===PZSEL),a=t.dataset.pzsel;if(i){
     if(a==='side')i.side=i.k==='staccionata'?((i.side||0)+1)%3:i.side?0:1;if(a.startsWith('star'))i.star=+a[4];
@@ -5559,6 +5568,20 @@ document.addEventListener('change',e=>{if(e.target.id!=='pzeFile')return;const f
     if(PZTOOL)pzeAdd(p.x,p.y);else{PZSEL=null;pzeField();pzeSelPanel()}});
   document.addEventListener('pointermove',e=>{if(!drag)return;const p=pt(e),i=drag.i;i.y=Math.round(clamp(p.y+drag.dy,10,H-10));if(i.k!=='ponte')i.x=Math.round(clamp(p.x+drag.dx,10,W-10));drag.moved=true;pzeField()});
   document.addEventListener('pointerup',()=>{if(drag){drag=null;pzeSave()}})}
+// tastiera nell'editor: Canc elimina, Ctrl+C copia, Ctrl+X taglia, Ctrl+V incolla (dove sta il puntatore sul campo, o accanto all'originale)
+{let clip=null,at=null,pasteN=0;
+  document.addEventListener('pointermove',e=>{const f=$('pzeField');if(!f||!f.offsetParent)return;const r=f.getBoundingClientRect();
+    at=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom?{x:clamp((e.clientX-r.left)/r.width*W,10,W-10),y:clamp((e.clientY-r.top)/r.height*H,10,H-10)}:null});
+  document.addEventListener('keydown',e=>{const box=$('pzEdit');if(!box||box.classList.contains('hidden')||!box.offsetParent)return;
+    const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
+    const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,sel=PZE.items.find(x=>x.id===PZSEL);
+    if((k==='delete'||k==='backspace')&&!mod&&sel){PZE.items=PZE.items.filter(x=>x!==sel);PZSEL=null}
+    else if(mod&&(k==='c'||k==='x')&&sel){clip=JSON.parse(JSON.stringify(sel));pasteN=0;if(k==='x'){PZE.items=PZE.items.filter(x=>x!==sel);PZSEL=null}toast(k==='x'?'Tagliato: Ctrl+V per incollare.':'Copiato: Ctrl+V per incollare.')}
+    else if(mod&&k==='v'&&clip){const it={...JSON.parse(JSON.stringify(clip)),id:PZE.nid++};pasteN++;
+      if(at){it.x=Math.round(at.x);it.y=Math.round(at.y)}else{it.x=Math.round(clamp(clip.x+24*pasteN,10,W-10));it.y=Math.round(clamp(clip.y+24*pasteN,10,H-10))}
+      if(it.k==='ponte')it.x=RX;PZE.items.push(it);PZSEL=it.id}
+    else return;
+    e.preventDefault();pzeSave();pzeField();pzeSelPanel()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(b)startPuzzle(+b.dataset.pz);if(e.target.closest('[data-pzeact="open"]'))openPzEdit()});
 function renderPlay(){
   // sblocchi: prima del tutorial solo il tutorial; poi i livelli uno alla volta; Nebbia, Rumble, 2v2, partita rapida e classificate dopo l'Intermedio

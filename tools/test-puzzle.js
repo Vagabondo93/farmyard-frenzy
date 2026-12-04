@@ -40,11 +40,13 @@ ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si con
   const at=async(x,y)=>{await p.$eval('#pzeField',e=>e.scrollIntoView({block:'center'}));const box=await p.$('#pzeField').then(e=>e.boundingBox());await p.mouse.click(box.x+x/960*box.width,box.y+y/540*box.height)};
   await p.selectOption('#pzeUnit','gazza');await p.click('[data-pztool="u0"]');await at(200,270);
   await p.selectOption('#pzeUnit','cane');await p.click('[data-pztool="u1"]');await at(800,270);await at(760,200);await p.click('[data-pzsel="star2"]');
+  await p.click('[data-pzown="1"]');
   for(const [k,x,y] of [['muro',600,270],['fango',500,150],['rampa',700,380],['cespuglio',450,420],['staccionata',820,330],['arnia',860,180],['nido',880,420],['trappola',650,200]]){await p.click(`[data-pztool="p:${k}"]`);await at(x,y);await p.click(`[data-pztool="p:${k}"]`)}
   await at(820,330);for(let k=0;k<3;k++)await p.click('[data-pzsel="rot"]');
   const E=await p.evaluate(()=>window.__pze());
   ok(E.items.length===11&&E.items.some(i=>i.k==='staccionata'&&i.rot===90)&&E.items.filter(i=>i.cat==='u'&&i.side===1).length===2,'editor: personaggi dei due lati, oggetti di scena, staccionata girata di 90° in tre scatti da 30°');
-  ok(E.items.find(i=>i.k==='staccionata').side===1&&E.items.find(i=>i.k==='arnia').side===1,'staccionata e arnia messe nella metà del bot sono del bot');
+  ok(E.items.find(i=>i.k==='staccionata').side===1&&E.items.find(i=>i.k==='arnia').side===1,'con «Di chi è: Bot» staccionata e arnia sono del bot');
+  await at(820,330);await p.click('[data-pzselown="2"]');ok((await p.evaluate(()=>window.__pze())).items.find(i=>i.k==='staccionata').side===2,'la staccionata selezionata si può rendere neutra');await p.click('[data-pzselown="1"]');
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-pzeact="down"]')]);const js=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   ok(js.enemy.length===2&&js.mine.length===1&&js.props.length===8&&js.enemy[0].px<480,'il file scaricato ha squadre, oggetti e coordinate giuste');
   await p.click('[data-pzeact="copy"]');const tx=JSON.parse(await p.inputValue('#pzeTxt'));ok(tx.props.length===8&&tx.enemy.length===2,'Copia testo: il puzzle come testo, da incollare in chat');

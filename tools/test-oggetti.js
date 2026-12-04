@@ -13,6 +13,10 @@ const r=await p.evaluate(()=>{const A=window.__api,out={};
   {const o={k:'muro',x:480,y:270,w:20,h:300,rot:30},B=A.boxes(o);let inside=0;
     const S=run({props:[o]},[{type:'faina',px:120,py:270}],[{type:'tacchino',px:100,py:270}],S=>{const f=S.units.find(u=>u.type==='faina'&&u.alive);if(f&&B.some(q=>f.x>q.x+1&&f.x<q.x+q.w-1&&f.y>q.y+1&&f.y<q.y+q.h-1))inside++});
     out.wall={n:B.length,inside,stole:S.log.some(l=>/afferra/.test(l))}}
+  // 1b. il muretto ferma anche chi vola e chi scava
+  for(const t of ['gazza','talpa']){const o={k:'muro',x:480,y:270,w:20,h:300,rot:0},B=A.boxes(o);let inside=0;
+    const S=run({props:[o]},[{type:t,px:120,py:270}],[{type:'tacchino',px:100,py:270}],S=>{const f=S.units.find(u=>u.type===t&&u.alive);if(f&&B.some(q=>f.x>q.x+1&&f.x<q.x+q.w-1&&f.y>q.y+1&&f.y<q.y+q.h-1))inside++});
+    out['w_'+t]={inside,stole:S.log.some(l=>/afferra/.test(l))}}
   // 2. copertura: il tiro a terra oltre il muretto non passa, quello verso un Volante sì
   {A.setG({me:0,variant:'classic',mode:'bot',round:1,puzzle:{props:[]},players:[{board:[]},{board:[]}]});const S=A.makeSim(1);S.cover=[{x:190,y:200,w:20,h:140}];
     const a={x:100,y:270,def:{ranged:true}},t={x:300,y:270,def:{}},f={x:300,y:270,def:{flying:true}};out.cover=[A.cover(a,t,S),A.cover(a,f,S),A.cover(a,{x:300,y:100,def:{}},S)]}
@@ -27,6 +31,9 @@ const r=await p.evaluate(()=>{const A=window.__api,out={};
     const u={x:100,y:100,def:{rng:155,ranged:true}};out.ramp=[A.rng(u,S),A.rng({...u,x:300},S)]}
   return out});
 ok(r.wall.n>=3&&r.wall.inside===0,`muretto girato di 30° (${r.wall.n} blocchi): la Faina ci gira intorno senza attraversarlo`);
+ok(r.w_gazza.inside===0&&r.w_gazza.stole,'muretto: la Gazza non ci vola sopra, lo aggira e ruba lo stesso');
+ok(r.w_talpa.inside===0&&r.w_talpa.stole,'muretto: la Talpa non ci scava sotto, lo aggira e ruba lo stesso');
+ok(r.barrel.boom&&r.barrel.dogsHurt,'barile esplosivo: distrutto scoppia e ferisce chi è vicino');
 ok(r.cover[0]===true&&r.cover[1]===false&&r.cover[2]===false,'muretto: copre dai tiri a terra, non verso i Volanti né di lato');
 ok(r.neutral.n===2&&r.neutral.ghost===1&&r.neutral.twin&&r.neutral.mineSide==='0,1'&&r.neutral.hit===0,'staccionata neutra: due gemelle (una per squadra), la mia Faina non la attraversa');
 ok(Math.abs(r.ramp[0]-155*1.3)<.01&&r.ramp[1]===155,'altura: chi spara da lassù tira il 30% più lontano');
