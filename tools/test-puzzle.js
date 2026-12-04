@@ -47,6 +47,11 @@ ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si con
   ok(E.items.length===11&&E.items.some(i=>i.k==='staccionata'&&i.rot===90)&&E.items.filter(i=>i.cat==='u'&&i.side===1).length===2,'editor: personaggi dei due lati, oggetti di scena, staccionata girata di 90° in tre scatti da 30°');
   ok(E.items.find(i=>i.k==='staccionata').side===1&&E.items.find(i=>i.k==='arnia').side===1,'con «Di chi è: Bot» staccionata e arnia sono del bot');
   await at(820,330);await p.click('[data-pzselown="2"]');ok((await p.evaluate(()=>window.__pze())).items.find(i=>i.k==='staccionata').side===2,'la staccionata selezionata si può rendere neutra');await p.click('[data-pzselown="1"]');
+  {const n=async()=>(await p.evaluate(()=>window.__pze())).items.length,n0=await n();await p.mouse.move(5,5);
+    await p.keyboard.press('Control+c');await p.keyboard.press('Control+v');const n1=await n();const cp=(await p.evaluate(()=>window.__pze())).items.slice(-1)[0];
+    await p.keyboard.press('Delete');const n2=await n();await at(820,330);await p.keyboard.press('Control+x');const n3=await n();await p.keyboard.press('Control+v');const n4=await n();
+    const back=(await p.evaluate(()=>window.__pze())).items.find(i=>i.k==='staccionata');
+    ok(n1===n0+1&&cp.k==='staccionata'&&cp.side===1&&cp.rot===90&&n2===n0&&n3===n0-1&&n4===n0&&back&&back.rot===90,`tastiera: Ctrl+C/Ctrl+V copia, Canc elimina, Ctrl+X/Ctrl+V sposta (${[n0,n1,n2,n3,n4]})`)}
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-pzeact="down"]')]);const js=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   ok(js.enemy.length===2&&js.mine.length===1&&js.props.length===8&&js.enemy[0].px<480,'il file scaricato ha squadre, oggetti e coordinate giuste');
   await p.click('[data-pzeact="copy"]');const tx=JSON.parse(await p.inputValue('#pzeTxt'));ok(tx.props.length===8&&tx.enemy.length===2,'Copia testo: il puzzle come testo, da incollare in chat');

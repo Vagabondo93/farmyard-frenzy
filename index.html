@@ -5503,7 +5503,7 @@ function pzeRender(){const E=PZE,box=$('pzEdit');if(!box)return;
     <button class="btn${PZTOOL&&PZTOOL.cat==='u'&&!PZTOOL.side?' on':''}" data-pztool="u0">＋ Mio</button><button class="btn${PZTOOL&&PZTOOL.cat==='u'&&PZTOOL.side?' on':''}" data-pztool="u1">＋ Bot</button>
     <span class="pzelab">Di chi è l'oggetto</span>${pzOwnBtns(PZOWN,'data-pzown',true)}<small class="pzehelp">${PZOWNS[PZOWN][1]}</small>
     <span class="pzelab">Oggetti</span>`+Object.entries(PZPROPS).filter(([k])=>k!=='ponte'||E.variant==='fog').map(([k,v])=>`<button class="btn${PZTOOL&&PZTOOL.k===k?' on':''}" data-pztool="p:${k}" title="${v[2]}">${v[0]} ${v[1]}</button>`).join('')+
-    `<small class="pzehelp">${PZTOOL?'Tocca il campo per piazzare. Tocca di nuovo lo strumento per smettere.':'Scegli uno strumento, poi tocca il campo. Trascina per spostare, tocca per modificare.'}</small>`;
+    `<small class="pzehelp">${PZTOOL?'Tocca il campo per piazzare. Tocca di nuovo lo strumento per smettere.':'Scegli uno strumento, poi tocca il campo. Trascina per spostare, tocca per modificare. Tastiera: Canc elimina, Ctrl+C copia, Ctrl+X taglia, Ctrl+V incolla.'}</small>`;
   $('pzeRules').innerHTML=Object.values(PZPROPS).map(v=>`<p><b>${v[0]} ${v[1]}</b>: ${v[2]}</p>`).join('');
   pzeField();pzeSelPanel()}
 function pzeField(){const E=PZE,f=$('pzeField'),pc=(v,t)=>v/t*100+'%';
@@ -5570,9 +5570,9 @@ document.addEventListener('change',e=>{if(e.target.id!=='pzeFile')return;const f
   document.addEventListener('pointerup',()=>{if(drag){drag=null;pzeSave()}})}
 // tastiera nell'editor: Canc elimina, Ctrl+C copia, Ctrl+X taglia, Ctrl+V incolla (dove sta il puntatore sul campo, o accanto all'originale)
 {let clip=null,at=null,pasteN=0;
-  document.addEventListener('pointermove',e=>{const f=$('pzeField');if(!f||!f.offsetParent)return;const r=f.getBoundingClientRect();
+  document.addEventListener('pointermove',e=>{const f=$('pzeField');if(!f||!f.getClientRects().length)return;const r=f.getBoundingClientRect();
     at=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom?{x:clamp((e.clientX-r.left)/r.width*W,10,W-10),y:clamp((e.clientY-r.top)/r.height*H,10,H-10)}:null});
-  document.addEventListener('keydown',e=>{const box=$('pzEdit');if(!box||box.classList.contains('hidden')||!box.offsetParent)return;
+  document.addEventListener('keydown',e=>{const box=$('pzEdit');if(!box||box.classList.contains('hidden')||!box.getClientRects().length)return;
     const tg=e.target;if(tg&&(tg.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName)))return;
     const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey,sel=PZE.items.find(x=>x.id===PZSEL);
     if((k==='delete'||k==='backspace')&&!mod&&sel){PZE.items=PZE.items.filter(x=>x!==sel);PZSEL=null}
