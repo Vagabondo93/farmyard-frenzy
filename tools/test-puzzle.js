@@ -18,6 +18,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   await p.click('[data-pz="1"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop');
   const st=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];return{gold:me.gold,shop:me.shop.length,P:G.puzzle}});
   ok(st.gold===st.P.gold&&st.shop===st.P.shop.length,'market e oro fissi del puzzle');
+  ok(await p.isVisible('#pzGoal')&&(await p.textContent('#pzGoal')).includes('Obiettivo: ruba')&&(await p.textContent('#pzBox')).includes('🎯1'),'obiettivo del puzzle ben visibile sul campo e nell\'elenco');
   // compra la carta chiave
   await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];for(const i of G.puzzle.sol)window.__buy(me,i);return me.board.length});
   await p.click('#readyBtn');

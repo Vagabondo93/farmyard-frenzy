@@ -158,6 +158,8 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .main{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:16px}
 @media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .arena{position:relative;min-width:0}
+.pzgoal{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:6px 16px;border-radius:999px;font-weight:900;font-size:16px;letter-spacing:.2px;color:#fff;background:#c2410c;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.pzgoal.def{background:#1d4ed8}.pzgoal small{font-weight:700;opacity:.9;font-size:13px;margin-left:6px}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#6f9e43;border:3px solid #5a3a1a;box-shadow:var(--shadow)}
 canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* menu a comparsa dell'unità sul campo (clic, o tenendo premuto da telefono) */
@@ -1286,6 +1288,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     </nav>
     <section class="arena" id="arenaSec">
       <canvas id="field" width="960" height="540" aria-label="Campo di gioco"></canvas>
+      <div class="pzgoal hidden" id="pzGoal" aria-live="polite"></div>
       <div class="tip hidden" id="tip" role="tooltip"></div>
       <div class="umenu hidden" id="unitMenu" role="dialog" aria-label="Ordini dell'unità"></div>
       <div class="banner hidden" id="banner"><div class="box"><div class="bscore hidden" id="bScore" data-notr></div><h2 id="bTitle"></h2><p id="bText"></p><button class="btn primary" id="bBtn"></button></div></div>
@@ -3628,6 +3631,9 @@ function renderAll0(){
   $('sc0').textContent=`Tu ${G.score[G.me]}`;$('sc1').textContent=`${G.score[1-G.me]} ${G.oppName}`;
   if(G.spec){$('sc0').textContent=`${G.specNames[0]} ${G.score[0]}`;$('sc1').textContent=`${G.score[1]} ${G.specNames[1]}`}
   $('roundPill').textContent=G.mode==='rumble'||lastRound()===Infinity?`Round ${G.round}`:`Round ${G.round}/${lastRound()}`;$('goalTxt').textContent=`primo a ${G.win} ${G.win===1?'presa':'prese'}${G.variant==='fog'?' · 🌫️ Nebbia':''}`;
+  {const P=G.puzzle,el=$('pzGoal');el.classList.toggle('hidden',!P||G.phase==='over');
+    if(P){const d=P.goal==='defend';el.classList.toggle('def',d);el.innerHTML=(d?'🛡️ Obiettivo: difendi il tuo uovo fino alla fine':'🎯 Obiettivo: ruba l\'uovo nemico e portalo nel tuo nido')+(G.phase==='shop'?`<small>· ${P.gold} oro</small>`:'');
+      $('roundPill').textContent=P.custom?'🧩 Puzzle di prova':`🧩 Puzzle ${P.n}`;$('goalTxt').textContent=d?'🛡️ Difendi':'🎯 Ruba'}}
   $('phasePill').textContent={shop:'Market',specwait:'👁 Spettatore',waiting:'In attesa',reveal:'Rivelazione',battle:'Battaglia',result:'Fine round',over:'Fine partita'}[G.phase];
   $('menuBtn').textContent=G.spec?'Esci':isMP()&&G.phase!=='over'?'Abbandona':'Menu';
   $('rumblePanel').classList.toggle('hidden',!G.rmb);
@@ -5441,7 +5447,7 @@ function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;const done=
   const secs=[];for(const x of L){let sc=secs.find(z=>z.n===x.sec);if(!sc)secs.push(sc={n:x.sec,t:x.sec+'. '+(PZSEC[x.sec]||['',''])[0],d:(PZSEC[x.sec]||['',''])[1],l:[]});sc.l.push(x)}
   box.innerHTML=edb+`<p class="pzhead"><b>${done}/${L.length}</b> risolti. Ogni puzzle è un solo round con un market fisso: scegli chi comprare, dove metterli e quali ordini dare.</p>`+
    secs.map(sc=>`<details class="pzsec" ${sc.l.some(x=>!PZ.solved[x.n]&&pzUnlocked(x.n))?'open':''}><summary><img class="pzic" src="icons/pz/sec${sc.n}.webp" alt=""><b>${sc.t}</b> <small>${sc.l.filter(x=>PZ.solved[x.n]).length}/${sc.l.length}</small></summary><p class="empty" style="margin:2px 0 6px">${sc.d}</p><div class="pzgrid">${
-     sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':''}${x.n}${ok?' ✓':''}</button>`}).join('')}</div></details>`).join('')}
+     sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':'🎯'}${x.n}${ok?' ✓':''}</button>`}).join('')}</div></details>`).join('')}
 // ---------- editor dei puzzle (solo admin): campo, market, ordini, squadre, oggetti di scena; prova e scarica il file ----------
 const PZEK='ff-pzedit';
 const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile. Nessuno lo attraversa a piedi, di entrambe le squadre; i Volanti ci passano sopra e gli scavatori sotto. Copertura: chi spara a terra non colpisce chi sta dietro.'],
