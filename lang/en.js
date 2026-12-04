@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"secondi agli altri per finire": "seconds left for the others",
+"secondi per premere Pronto": "seconds to press Ready",
 "🧩 Puzzle di prova": "🧩 Test puzzle",
 "🎯 Ruba": "🎯 Steal",
 "🛡️ Difendi": "🛡️ Defend",

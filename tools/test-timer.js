@@ -29,6 +29,11 @@ const toEnd=async ps=>{for(const p of ps){await p.bringToFront();await p.waitFor
   await buy(P[0]);await P[0].click('#readyBtn');await P[1].waitForTimeout(1500);
   {const d=await P[1].evaluate(()=>({dl:window.__g().deadline,pill:document.getElementById('timerPill').textContent}));
   ok(d.dl&&Math.abs(d.dl-Date.now()-28500)<3500,`round 1: Bruno ha 30 s dal Pronto di Anna — "${d.pill}"`)}
+  {const t=await P[1].evaluate(()=>{const e=document.getElementById('bigTimer'),r=e.getBoundingClientRect(),f=document.getElementById('field').getBoundingClientRect();
+    return{vis:!e.classList.contains('hidden')&&r.width>0,n:+document.getElementById('bigTimerN').textContent,fs:parseFloat(getComputedStyle(document.getElementById('bigTimerN')).fontSize),mid:Math.abs((r.left+r.right)/2-(f.left+f.right)/2),top:r.top-f.top}});
+  ok(t.vis&&t.n>=25&&t.n<=30&&t.fs>=36&&t.mid<20&&t.top<40,`timer grande in alto al centro del campo per chi non è pronto: ${t.n} s (${t.fs}px)`);
+  await P[0].bringToFront();const a=await P[0].evaluate(()=>!document.getElementById('bigTimer').classList.contains('hidden'));await P[1].bringToFront();
+  ok(a,'anche chi ha già premuto Pronto vede il tempo che scorre')}
   await buy(P[1]);await P[1].click('#readyBtn');await toEnd(P);
   for(const p of P) await p.click('#bBtn');
   // round 2: Anna pronta, Bruno no

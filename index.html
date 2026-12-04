@@ -159,7 +159,11 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 @media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 .arena{position:relative;min-width:0}
 .pzgoal{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:6px 16px;border-radius:999px;font-weight:900;font-size:16px;letter-spacing:.2px;color:#fff;background:#c2410c;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
-.pzgoal.def{background:#1d4ed8}.pzgoal small{font-weight:700;opacity:.9;font-size:13px;margin-left:6px}
+.pzgoal.def{background:#1d4ed8}
+.bigtimer{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:4px 22px 6px;border-radius:16px;background:rgba(20,20,30,.82);color:#fff;border:3px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.4);text-align:center}
+.bigtimer b{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.bigtimer span{font-size:13px;font-weight:700;opacity:.9}
+.bigtimer.urgent{border-color:#ff4d4d;background:rgba(170,20,20,.9);animation:btpulse 1s infinite}@keyframes btpulse{50%{transform:translateX(-50%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.bigtimer.urgent{animation:none}}.pzgoal small{font-weight:700;opacity:.9;font-size:13px;margin-left:6px}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#6f9e43;border:3px solid #5a3a1a;box-shadow:var(--shadow)}
 canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* menu a comparsa dell'unità sul campo (clic, o tenendo premuto da telefono) */
@@ -1289,6 +1293,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     <section class="arena" id="arenaSec">
       <canvas id="field" width="960" height="540" aria-label="Campo di gioco"></canvas>
       <div class="pzgoal hidden" id="pzGoal" aria-live="polite"></div>
+      <div class="bigtimer hidden" id="bigTimer" role="timer"><b id="bigTimerN">0</b><span id="bigTimerT"></span></div>
       <div class="tip hidden" id="tip" role="tooltip"></div>
       <div class="umenu hidden" id="unitMenu" role="dialog" aria-label="Ordini dell'unità"></div>
       <div class="banner hidden" id="banner"><div class="box"><div class="bscore hidden" id="bScore" data-notr></div><h2 id="bTitle"></h2><p id="bText"></p><button class="btn primary" id="bBtn"></button></div></div>
@@ -5689,13 +5694,16 @@ function dcTick(now){if(!G||G.mode!=='pvp'||G.spec||G.finished||!G.room||!DB)ret
   pill.classList.remove('hidden');pill.textContent=`📡 ${G.oppName} si è disconnesso: ha ${Math.max(0,left)} s per rientrare`;
   if(left<=0&&G.phase!=='over'){pill.classList.add('hidden');DB.doc('rooms/'+G.room).update({forfeit:G.oppId}).catch(()=>{});finishMatch(1,`${G.oppName} non è rientrato in tempo.`)}}
 function mpTick(){
-  dcTick(Date.now());if(!G||G.finished)return;
+  dcTick(Date.now());if(!G||G.finished){$('bigTimer').classList.add('hidden');return}
   if(G.phase==='waiting'&&G.deadline&&Date.now()>G.deadline+45000&&(!mpTick.t||Date.now()-mpTick.t>2000)){mpTick.t=Date.now();if(G.rmb&&G.rmb.online)rumbleTry();else if(G.duo&&G.duo.online&&typeof duoTry==='function')duoTry()}
   const now=Date.now(),left=G.deadline?Math.ceil((G.deadline-now)/1000):null,pill=$('timerPill');
   if(G.phase==='shop'&&left!=null){
     pill.classList.remove('hidden');pill.classList.toggle('urgent',left<=10);pill.textContent=`⏱ ${Math.max(0,left)} s per il Pronto`;
     if(left<=0){G.sel=null;toast('Tempo scaduto: la tua squadra parte così com\'è.');if(G.mode==='pvp')submitTurn();else if(G.duo)submitDuo();else submitRumble()}
   } else pill.classList.add('hidden');
+  {const bt=$('bigTimer'),on=left!=null&&(G.phase==='shop'||G.phase==='waiting')&&!G.spec;bt.classList.toggle('hidden',!on);
+    if(on){const w=Math.max(0,left);$('bigTimerN').textContent=w;bt.classList.toggle('urgent',w<=10);
+      $('bigTimerT').textContent=G.phase==='shop'?'secondi per premere Pronto':'secondi agli altri per finire'}}
   if(G.phase==='waiting'&&G.deadline&&G.afkSent&&now-G.afkSent>20000)G.afkSent=false;
   if(G.phase==='waiting'&&G.deadline&&!G.afkSent&&!G.spec&&!G.oppGone&&now>G.deadline+15000){
     G.afkSent=now;
@@ -5710,7 +5718,7 @@ function mpTick(){
 function frame(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   if(!G){render();requestAnimationFrame(frame);return}
-  if(isMP()) mpTick();
+  if(isMP()) mpTick(); else $('bigTimer').classList.add('hidden');
   if(G.phase==='reveal'){G.revealT-=dt;if(G.revealT<=0){G.phase='battle';hideBanner();renderAll()}}
   else if(G.phase==='battle'&&G.sim&&!G.sim.over){
     G.acc+=dt*(isMP()&&!G.spec?mpRate(G.sim):G.speed);

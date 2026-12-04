@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"secondi agli altri per finire": "secondes pour que les autres finissent",
+"secondi per premere Pronto": "secondes pour appuyer sur Prêt",
 "🧩 Puzzle di prova": "🧩 Puzzle d'essai",
 "🎯 Ruba": "🎯 Vole",
 "🛡️ Difendi": "🛡️ Défends",

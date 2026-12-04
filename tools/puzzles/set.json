@@ -3,7 +3,7 @@
   "title": "Il fiume e il ponte",
   "goal": "steal",
   "variant": "fog",
-  "gold": 4,
+  "gold": 3,
   "shop": [
    [
     "faina",
@@ -104,7 +104,7 @@
   "title": "Sotto la staccionata",
   "goal": "steal",
   "variant": "classic",
-  "gold": 6,
+  "gold": 4,
   "shop": [
    [
     "faina",
