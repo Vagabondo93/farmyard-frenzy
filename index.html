@@ -157,13 +157,13 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .how b{color:var(--ink)}
 .main{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr);gap:16px}
 @media (max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
-.arena{position:relative;min-width:0}
-.pzgoal{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:6px 16px;border-radius:999px;font-weight:900;font-size:16px;letter-spacing:.2px;color:#fff;background:#c2410c;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.arena{position:relative;min-width:0;container-type:inline-size}
+.pzgoal{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:3;pointer-events:none;padding:.35em 1em;border-radius:999px;font-weight:900;font-size:16px;font-size:clamp(9px,1.75cqw,20px);top:1.4cqw;letter-spacing:.2px;color:#fff;background:#c2410c;border:3px solid #fff;border-width:clamp(1.5px,.3cqw,3px);box-shadow:0 3px 10px rgba(0,0,0,.35);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
 .pzgoal.def{background:#1d4ed8}
 .bigtimer{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:4px 22px 6px;border-radius:16px;background:rgba(20,20,30,.82);color:#fff;border:3px solid #ffd54a;box-shadow:0 4px 14px rgba(0,0,0,.4);text-align:center}
 .bigtimer b{font-size:44px;line-height:1;font-weight:900;font-variant-numeric:tabular-nums}.bigtimer span{font-size:13px;font-weight:700;opacity:.9}
 .bigtimer.urgent{border-color:#ff4d4d;background:rgba(170,20,20,.9);animation:btpulse 1s infinite}@keyframes btpulse{50%{transform:translateX(-50%) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.bigtimer.urgent{animation:none}}.pzgoal small{font-weight:700;opacity:.9;font-size:13px;margin-left:6px}
+@media (prefers-reduced-motion:reduce){.bigtimer.urgent{animation:none}}.pzgoal small{font-weight:700;opacity:.9;font-size:.8em;margin-left:.4em}
 canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;background:#6f9e43;border:3px solid #5a3a1a;box-shadow:var(--shadow)}
 canvas.drag{touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 /* menu a comparsa dell'unità sul campo (clic, o tenendo premuto da telefono) */
