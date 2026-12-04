@@ -40,9 +40,9 @@ ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si con
   await p.selectOption('#pzeUnit','gazza');await p.click('[data-pztool="u0"]');await at(200,270);
   await p.selectOption('#pzeUnit','cane');await p.click('[data-pztool="u1"]');await at(800,270);await at(760,200);await p.click('[data-pzsel="star2"]');
   for(const [k,x,y] of [['muro',600,270],['fango',500,150],['rampa',700,380],['cespuglio',450,420],['staccionata',820,330],['arnia',860,180],['nido',880,420],['trappola',650,200]]){await p.click(`[data-pztool="p:${k}"]`);await at(x,y);await p.click(`[data-pztool="p:${k}"]`)}
-  await at(820,330);await p.click('[data-pzsel="rot"]');
+  await at(820,330);for(let k=0;k<3;k++)await p.click('[data-pzsel="rot"]');
   const E=await p.evaluate(()=>window.__pze());
-  ok(E.items.length===11&&E.items.some(i=>i.k==='staccionata'&&i.hz)&&E.items.filter(i=>i.cat==='u'&&i.side===1).length===2,'editor: personaggi dei due lati, oggetti di scena, staccionata girata');
+  ok(E.items.length===11&&E.items.some(i=>i.k==='staccionata'&&i.rot===90)&&E.items.filter(i=>i.cat==='u'&&i.side===1).length===2,'editor: personaggi dei due lati, oggetti di scena, staccionata girata di 90° in tre scatti da 30°');
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-pzeact="down"]')]);const js=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   ok(js.enemy.length===2&&js.mine.length===1&&js.props.length===8&&js.enemy[0].px<480,'il file scaricato ha squadre, oggetti e coordinate giuste');
   await p.click('[data-pzeact="copy"]');const tx=JSON.parse(await p.inputValue('#pzeTxt'));ok(tx.props.length===8&&tx.enemy.length===2,'Copia testo: il puzzle come testo, da incollare in chat');
@@ -50,7 +50,7 @@ ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si con
   await p.evaluate(()=>{document.getElementById('banner').classList.add('hidden')});
   await p.click('[data-pzeact="test"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop'&&window.__g().puzzle.custom);
   await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});
-  ok(await p.evaluate(()=>{const S=window.__g().sim;return S.plots.length===1&&S.muds.length===1&&S.ramps.length===1&&S.mist&&S.units.some(u=>u.type==='staccionata'&&u.hz)&&S.units.some(u=>u.type==='arnia')&&S.fakes.length===1&&S.traps.length===1}),'in battaglia ci sono tutti gli oggetti di scena');
+  ok(await p.evaluate(()=>{const S=window.__g().sim;return S.plots.length===1&&S.muds.length===1&&S.ramps.length===1&&S.mist&&S.units.some(u=>u.type==='staccionata'&&Math.abs(u.ang-Math.PI/2)<.01)&&S.units.some(u=>u.type==='arnia')&&S.fakes.length===1&&S.traps.length===1}),'in battaglia ci sono tutti gli oggetti di scena');
   if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
   await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
   ok(await p.isVisible('[data-pzedback]'),'a fine prova si torna all\'editor');await p.click('[data-pzedback]');ok(await p.isVisible('#pzEdit'),'di nuovo nell\'editor');

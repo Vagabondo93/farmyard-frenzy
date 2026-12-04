@@ -252,13 +252,13 @@ body.isadm .ptabs{grid-template-columns:repeat(4,1fr)!important}
 .pzeegg{position:absolute;transform:translate(-50%,-50%);font-size:clamp(14px,3vw,28px);pointer-events:none;filter:drop-shadow(0 0 4px #ffd84a)}
 .pzeu,.pzep{position:absolute;transform:translate(-50%,-50%);cursor:grab}
 .pzeu{width:clamp(22px,4.4vw,42px);height:clamp(22px,4.4vw,42px);border-radius:50%;display:grid;place-items:center;font-size:clamp(13px,2.6vw,24px);border:3px solid #3b82f6;background:rgba(255,255,255,.85)}
-.pzeu.side1{border-color:#e0453a}.pzeu .uimg{width:100%;height:100%;object-fit:contain}.pzeu b{position:absolute;bottom:-9px;font-size:9px;color:#ffcf33;text-shadow:0 0 2px #000}.pzeu i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:12px}
+.pzeu.side1{border-color:#e0453a}.pzeu.side1 .uimg{transform:scaleX(-1)}.pzeu .uimg{width:100%;height:100%;object-fit:contain}.pzeu b{position:absolute;bottom:-9px;font-size:9px;color:#ffcf33;text-shadow:0 0 2px #000}.pzeu i{position:absolute;top:-8px;right:-8px;font-style:normal;font-size:12px}
 .pzeu.sel,.pzep.sel{outline:3px solid #ffde3a;outline-offset:2px;z-index:5}
 .pz-muro{background:repeating-linear-gradient(0deg,#9a958c 0 8px,#5d5850 8px 10px);border:2px solid #4b463f}
 .pz-acqua{background:#4f9fcc;border:3px solid #8a7a52;border-radius:40%}
 .pz-fango,.pz-rampa,.pz-cespuglio{border-radius:50%;display:grid;place-items:center}.pz-fango{background:rgba(107,74,42,.85)}.pz-rampa{background:rgba(185,138,82,.9);border:2px solid #5a3a1a}.pz-cespuglio{background:rgba(63,122,46,.85)}
 .pz-ponte{background:#a8743e;border:2px solid #5a3a1a;border-radius:4px;cursor:ns-resize}
-.pz-stacc{background:#b27a44;border:2px solid #3b82f6;border-radius:3px}.pz-stacc.side1{border-color:#e0453a}
+.pz-stacc{background:#b27a44;border:2px solid #3b82f6;border-radius:3px}.pz-stacc.side1{border-color:#e0453a}.pz-stacc.side2{border-color:#f3ead2}.pzerules p{margin:3px 0;font-size:13px}.pzerules summary{cursor:pointer;font-weight:800}
 .pz-obj{font-size:clamp(14px,3vw,26px);padding:2px;border-radius:50%;border:2px solid #3b82f6;background:rgba(255,255,255,.6)}.pz-obj.side1{border-color:#e0453a}
 .pzsec{margin:6px 0;border:2px solid var(--line);border-radius:12px;padding:6px 10px}.pzsec summary{cursor:pointer;font-size:16px}
 .pzgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.pzb{border:2px solid var(--line);background:var(--chip);border-radius:10px;padding:8px 0;font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}
@@ -1367,6 +1367,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   <input type="file" id="pzeFile" accept=".json,application/json" class="hidden">
   <div class="pzeset" id="pzeSet"></div>
   <div class="pzetools" id="pzeTools"></div>
+  <details class="pzerules"><summary>📖 Regole degli oggetti</summary><div id="pzeRules"></div></details>
   <div class="pzefield" id="pzeField"></div>
   <div class="pzesel" id="pzeSel"></div>
   <h4>🛒 Market del giocatore <small>(con l'oro di partenza scelto sopra)</small></h4><div class="pzeshop" id="pzeShop"></div>
@@ -1907,6 +1908,7 @@ const UNITS={
    d:"Costruisce: all'inizio piazza un'Arnia; le api fanno 5 danni al secondo e rallentano del 40% i nemici entro 85. Fumo, gittata 38: 2,5 danni a tutti i nemici nel cono, Volanti compresi.",beats:'Topi, Faina, Ladro',loses:'Spazzino, Gazza, Falco'},
  trombettiere:{n:'Trombettiere',i:'🎺',t:2,cost:2,tags:['Umano'],hp:36,dmg:0,spd:50,role:'escort',guardR:130,follow:true,bugle:6,
    d:"Scorta i ladri alleati, anche la Talpa sottoterra. Carica: dopo 1 s tutti gli alleati vanno +35% veloci per 6 s (8 s a ★★). Furto di riserva: senza ladri in squadra, va a rubare l'uovo.",beats:'Talpa, ladri lenti',loses:'Chi lo raggiunge'},
+ barile:{n:'Barile esplosivo',i:'🛢️',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:40,dmg:0,spd:0,role:'static',boom:{r:80,dmg:55},d:"Se lo distruggono esplode: 55 danni a tutti entro 80, di entrambe le squadre."},
  arnia:{n:'Arnia',i:'🍯',t:1,hidden:true,tags:['Oggetto','Struttura'],hp:60,dmg:0,spd:0,role:'static',aura:{r:85,dps:5,slow:.6}},
  germoglio:{n:'Germoglio',i:'🌱',t:1,hidden:true,tags:['Oggetto','Esca'],hp:45,dmg:0,spd:0,role:'static',lure:140,lureTag:'Animale',eat:.75},
  monete:{n:'Monete',i:'🪙',t:1,hidden:true,tags:['Oggetto','Esca'],hp:40,dmg:0,spd:0,role:'static',lure:120,lureTag:'Umano',eat:1.5,bribe:220},
@@ -2468,16 +2470,33 @@ function makeSim(seed){
 // staccionata/arnia/nido/trappola {x,y,side}: come quelle dei personaggi; staccionata con hz=orizzontale
 function pzProps(S,P,nid){const L=P.props||[];if(!L.length&&!P.bridges)return;
   if(P.bridges&&P.bridges.length)S.bridges=[...P.bridges];
-  const box=L.filter(o=>o.k==='muro'||o.k==='acqua').map(o=>({x:o.x-o.w/2,y:o.y-o.h/2,w:o.w,h:o.h,water:o.k==='acqua',pz:1}));
+  const box=L.filter(o=>o.k==='muro'||o.k==='acqua').flatMap(o=>pzBoxes(o).map(b=>({...b,water:o.k==='acqua',pz:1})));
   if(box.length){S.plots=[...S.plots,...box];S.nav=null}
-  S.muds=L.filter(o=>o.k==='fango');S.ramps=L.filter(o=>o.k==='rampa');
+  S.muds=L.filter(o=>o.k==='fango');S.ramps=L.filter(o=>o.k==='rampa');S.cover=box.filter(b=>!b.water);
   const bush=L.filter(o=>o.k==='cespuglio');if(bush.length){S.mist=true;S.fogs=[...(S.fog?FOGS:[]),...bush]}
   for(const o of L){const sd=o.side?1:0;
-    if(o.k==='staccionata'||o.k==='arnia'){const u=spawn({type:o.k,star:1,px:sd?W-o.x:o.x,py:o.y},sd,nid());u.hz=!!o.hz;S.units.push(u)}
+    if(o.k==='staccionata'||o.k==='arnia'||o.k==='barile'){const mk=sd=>{const u=spawn({type:o.k,star:1,px:sd?W-o.x:o.x,py:o.y},sd,nid());u.ang=pzRot(o)*Math.PI/180;S.units.push(u);return u};
+      // staccionata neutra: due staccionate gemelle (una per squadra) che condividono la vita, così blocca tutti e chiunque può abbatterla
+      if(o.k==='staccionata'&&o.side===2){const a=mk(0),b=mk(1);a.twin=b;b.twin=a;b.ghost=true}else mk(o.side?1:0)}
     if(o.k==='nido')S.fakes.push({side:sd,owner:0,x:o.x,y:o.y,hx:o.x,hy:o.y,state:'home',carrier:null});
     if(o.k==='trappola')S.traps.push({side:sd,owner:0,x:o.x,y:o.y,armed:true,snare:2.5})}}
 const onRamp=(u,S)=>S&&S.ramps&&S.ramps.length&&!u.def.flying&&S.ramps.some(r=>Math.hypot(u.x-r.x,u.y-r.y)<r.r);
-const fenceExt=w=>w.hz?[w.def.wall*FENCE_L,FENCE_W]:[FENCE_W,w.def.wall*FENCE_L];
+// rotazione degli oggetti: gradi, a passi di 30 (0 = come lo disegni); 'hz' dei vecchi puzzle = 90
+const pzRot=o=>((o.rot!=null?o.rot:o.hz?90:0)%180+180)%180;
+// un muro o una pozza girati di 30 o 60 gradi: una fila di quadrati lungo il lato lungo (il percorso a terra usa rettangoli dritti)
+function pzBoxes(o){const r=pzRot(o),w=o.w,h=o.h;if(r===0)return[{x:o.x-w/2,y:o.y-h/2,w,h}];if(r===90)return[{x:o.x-h/2,y:o.y-w/2,w:h,h:w}];
+  const a=r*Math.PI/180,lg=Math.max(w,h),sh=Math.min(w,h),ux=h>=w?-Math.sin(a):Math.cos(a),uy=h>=w?Math.cos(a):Math.sin(a),n=Math.max(2,Math.ceil((lg-sh)/(sh*.8))+1),L=[];
+  for(let i=0;i<n;i++){const t=(i/(n-1)-.5)*(lg-sh),cx=o.x+ux*t,cy=o.y+uy*t;L.push({x:cx-sh/2,y:cy-sh/2,w:sh,h:sh})}return L}
+// staccionata: coordinate locali (la staccionata dritta è verticale), per urti e distanze anche quando è girata
+const fenceLoc=(w,x,y)=>{const a=w.ang||0,c=Math.cos(a),sn=Math.sin(a),ox=x-w.x,oy=y-w.y;return[ox*c+oy*sn,-ox*sn+oy*c]};
+const fenceDist=(w,x,y)=>{const [lx,ly]=fenceLoc(w,x,y);return Math.hypot(Math.max(0,Math.abs(lx)-FENCE_W),Math.max(0,Math.abs(ly)-w.def.wall*FENCE_L))};
+// muretti: coprono dai tiri a terra (chi spara non vede oltre il muro)
+function coverBlocks(a,t,S){if(!S||!S.cover||!S.cover.length||a.def.flying||t.def.flying)return false;
+  for(const p of S.cover){let t0=0,t1=1;const dx=t.x-a.x,dy=t.y-a.y;let ok=true;
+    for(const [q,r] of [[-dx,a.x-p.x],[dx,p.x+p.w-a.x],[-dy,a.y-p.y],[dy,p.y+p.h-a.y]]){if(q===0){if(r<0){ok=false;break}}else{const k=r/q;if(q<0){if(k>t1){ok=false;break}if(k>t0)t0=k}else{if(k<t0){ok=false;break}if(k<t1)t1=k}}}
+    if(ok&&t0<t1)return true}return false}
+// altura (rampa): chi è lassù a terra colpisce i Volanti e chi spara tira il 30% più lontano
+const rngOf=(u,S)=>u.def.rng*(u.def.ranged&&onRamp(u,S)?1.3:1);
 const nm=u=>`<span class="c${u.side^(G?G.me:0)}">${u.def.n}${u.star>1?' '+'★'.repeat(u.star):''}</span>`;
 function log(S,html){S.log.push(html)}
 function fx(S,x,y,text,col){S.fx.push({x,y,text,col:col||'#fff',t:1.1})}
@@ -2585,6 +2604,7 @@ function canTarget(a,t){
   if(CUR&&(CUR.fog||CUR.mist)&&!sees(a,t)) return false;
   if(t.invis>0) return false;
   if(t.def.flying&&!(a.def.ranged||a.def.flying||a.def.hitAir)&&!onRamp(a,CUR)) return false;
+  if(a.def.ranged&&CUR&&CUR.cover&&coverBlocks(a,t,CUR)) return false;
   return true;
 }
 function prioOf(u,t){
@@ -2628,7 +2648,7 @@ function pickTarget(u,S){
   const en=S.units.filter(e=>e.alive&&e.side!==u.side),esc=u.order==='scorta';
   if(u.def.stubborn){ // l'Asino non insegue nessuno... tranne Apicoltore e Contadina nemici, che va ad aggredire ovunque siano
     const h=en.filter(e=>(e.type==='apicoltore'||e.type==='coltivatore')&&canTarget(u,e)).sort((a,b)=>dist(u,a)-dist(u,b))[0];if(h)return h;
-    return en.filter(e=>canTarget(u,e)&&dist(u,e)<u.def.rng+16).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
+    return en.filter(e=>canTarget(u,e)&&dist(u,e)<rngOf(u,S)+16).sort((a,b)=>dist(u,a)-dist(u,b))[0]||null}
   // Scorta: resta attaccata a chi accompagna; se se ne allontana prima lo raggiunge, e non si fa distrarre da esche e provocazioni
   if(esc){const a=anchorOf(u,S);if(a&&dist(u,a)>90)return null}
   // chi è sotto l'effetto di un'esca resta sull'esca, anche se passa chi porta il nostro uovo
@@ -2666,7 +2686,7 @@ function moveTo(u,tx,ty,dt,S){
   if(canCarry(u)&&!u.def.flying&&!u.underground&&!u.def.unstoppable)
     for(const e of S.units) if(e.alive&&e.side!==u.side&&e.def.block&&(!u.def.agile||e.def.blockAll)&&dist(u,e)<36){sp*=e.def.blockMul||.4;break}
   if(S.fog&&u.def.swim&&Math.abs(u.x-RX)<RW&&!onBridge(u)) sp*=.6; // a nuoto va più piano
-  if(S.muds&&S.muds.length&&!u.def.flying&&!u.underground&&S.muds.some(m=>Math.hypot(u.x-m.x,u.y-m.y)<m.r)) sp*=.5; // fango dei puzzle
+  if(S.muds&&S.muds.length&&!u.def.flying&&!u.underground&&!u.def.unstoppable&&S.muds.some(m=>Math.hypot(u.x-m.x,u.y-m.y)<m.r)) sp*=.5; // fango dei puzzle
   if(S.plots&&S.plots.length&&u.def.swim&&S.plots.some(p=>p.water&&u.x>p.x&&u.x<p.x+p.w&&u.y>p.y&&u.y<p.y+p.h)) sp*=.6;
   if(S.fog&&!u.def.flying&&!u.def.swim){
     // un bersaglio in acqua (fuori dai ponti) si raggiunge solo dalla riva
@@ -2687,12 +2707,11 @@ function moveTo(u,tx,ty,dt,S){
   // staccionate nemiche: chi va a terra ci gira intorno (o, se armato, le abbatte)
   if(!u.def.flying&&!u.underground&&!(S.tunnel&&S.tunnel[u.side]&&canCarry(u))) for(const w of S.units) if(w.alive&&w.def.wall&&w.side!==u.side){
     // staccionata rettangolare, dall'alto verso il basso: chi la urta scivola verso l'estremità più comoda
-    const fe=fenceExt(w),bx=fe[0]+10,by=fe[1]+10,ox=u.x-w.x,oy=u.y-w.y;
-    if(Math.abs(ox)<bx&&Math.abs(oy)<by){
-      if(w.hz&&by-Math.abs(oy)<bx-Math.abs(ox)){u.y=w.y+(oy>=0?by:-by);const sg=Math.abs(tx-w.x)>bx?Math.sign(tx-w.x):(ox>=0?1:-1);u.x+=sg*s*.9}
-      else if(bx-Math.abs(ox)<=by-Math.abs(oy)){u.x=w.x+(ox>=0?bx:-bx);
-        const sg=Math.abs(ty-w.y)>by?Math.sign(ty-w.y):(oy>=0?1:-1);u.y+=sg*s*.9}
-      else u.y=w.y+(oy>=0?by:-by);
+    const bx=FENCE_W+10,by=w.def.wall*FENCE_L+10;let [lx,ly]=fenceLoc(w,u.x,u.y);
+    if(Math.abs(lx)<bx&&Math.abs(ly)<by){
+      if(bx-Math.abs(lx)<=by-Math.abs(ly)){lx=lx>=0?bx:-bx;const tl=fenceLoc(w,tx,ty)[1];const sg=Math.abs(tl)>by?Math.sign(tl):(ly>=0?1:-1);ly+=sg*s*.9}
+      else ly=ly>=0?by:-by;
+      const a=w.ang||0,c=Math.cos(a),sn=Math.sin(a);u.x=w.x+lx*c-ly*sn;u.y=w.y+lx*sn+ly*c;
       u.wallHit=w;tunnelEnter(u,w,S)}}
   if(Math.abs(dx)>3) u.face=dx>0?1:-1;
   u.x=clamp(u.x,14,W-14); u.y=clamp(u.y,16,H-16);
@@ -2703,6 +2722,9 @@ function dropEgg(u,S){
   if(S.fog&&Math.abs(e.x-RX)<RW+4&&!onBridge(e)) e.x=RX+(e.x<RX?-1:1)*(RW+8); // la corrente lo porta a riva
 }
 // imprese per le icone speciali: la simulazione segna gli eventi per lato, a fine round si sommano a quelli del giocatore
+// barile esplosivo: quando lo distruggono scoppia e fa male a tutti quelli vicini, di entrambe le squadre (anche ad altri barili)
+function boom(t,S){const B=t.def.boom;fx(S,t.x,t.y-20,'BUM!','#ffb347');(S.rings=S.rings||[]).push({x:t.x,y:t.y,r:B.r,t:0,col:'255,138,61'});log(S,`${nm(t)} esplode!`);
+  for(const e of S.units)if(e.alive&&e!==t&&!e.underground&&Math.hypot(e.x-t.x,e.y-t.y)<B.r+(e.def.flying?-20:0)){damage(e,B.dmg,S,t);if(e.alive&&e.role!=='static'){const d=Math.hypot(e.x-t.x,e.y-t.y)||1;e.x=clamp(e.x+(e.x-t.x)/d*30,14,W-14);e.y=clamp(e.y+(e.y-t.y)/d*30,16,H-16);e.stun=Math.max(e.stun,.6)}}}
 function achAdd(S,side,k,n=1){if(side!==0&&side!==1)return;if(!S.ach)S.ach=[{},{}];const m=S.ach[side];m[k]=(m[k]||0)+n}
 function damage(t,amt,S,src){
   // Pelle dura (Cinghiale ★★★): niente danni ad area (nubi della Puzzola, api, fumo dell'Apicoltore)
@@ -2718,10 +2740,11 @@ function damage(t,amt,S,src){
     if(!(t.shellCd>0)&&t.dmgWin.reduce((a,x)=>a+x[1],0)>t.maxHp*.25){t.shellT=2;t.shellCd=6;fx(S,t.x,t.y-24,'nel guscio!','#e8f0ff')}}
   if(t.sleep>0&&amt>0){t.sleep=0;fx(S,t.x,t.y-24,'sveglia!','#fff6c4')}
   t.hp-=amt; t.hit=.15;
+  if(t.twin&&t.twin.alive){t.twin.hp=t.hp;t.twin.hit=.15;if(t.hp<=0)t.twin.alive=false}
   if(t.disguised&&amt>=1){t.disguised=false;fx(S,t.x,t.y-20,'Smascherata!','#fff6c4')}
   if(t.hp<=0&&t.alive){
     if(t.lives>0){t.lives--;t.hp=t.maxHp*.5;fx(S,t.x,t.y-24,'Sette vite!','#fff6c4');log(S,`${nm(t)} si rialza!`);return}
-    t.alive=false; fx(S,t.x,t.y-10,'💀');if(t.type==='buca')tunnelCollapse(t,S);if(t.type==='staccionata')for(const h of S.units)if(h.alive&&h.type==='buca'&&h.fence===t.id)h.alive=false;if(src&&src.type&&src.side!=null&&src.side!==t.side)achAdd(S,src.side,'k:'+src.type+':'+t.type);
+    t.alive=false; fx(S,t.x,t.y-10,'💀');if(t.def.boom)boom(t,S);if(t.type==='buca')tunnelCollapse(t,S);if(t.type==='staccionata')for(const h of S.units)if(h.alive&&h.type==='buca'&&h.fence===t.id)h.alive=false;if(src&&src.type&&src.side!=null&&src.side!==t.side)achAdd(S,src.side,'k:'+src.type+':'+t.type);
     if(src&&src.def&&src.def.fullSlow&&t.def.tags.includes('Piccolo')&&t.def.tags.includes('Animale')){src.fed=(src.fed||0)+1;fx(S,src.x,src.y-24,'sazio','#ffe6a8')}
     if(t.fake){const f=t.fake;f.state='home';f.x=f.hx;f.y=f.hy;f.carrier=null;t.fake=null}
     if(t.def.fakeEgg) for(const f of S.fakes) if(f.owner===t.id){if(f.state==='carried'){const c=S.units.find(x=>x.id===f.carrier);if(c)c.fake=null}f.state='gone'}
@@ -2926,12 +2949,12 @@ function think(u,S,dt){
       if(u.buildT<u.def.bridge)return;u.built=true;if(!S.bridges.some(b=>Math.abs(b-site.y)<2*BW+6)){S.bridges.push(site.y);log(S,`${nm(u)} costruisce un nuovo ponte`)}
       u.role='hold';u.hold=site;u.leash=120;return}}
   {const wh=u.wallHit;if(wh&&wh.alive&&u.def.digger&&!(u.digCd>0)&&!u.tun){u.wallHit=null;digTunnel(u,wh,S);return}}
-  {const wh=u.wallHit;u.wallHit=null;if(wh&&wh.alive&&u.dmg>0&&u.carrying===null&&canTarget(u,wh)){if(Math.hypot(Math.max(0,Math.abs(u.x-wh.x)-fenceExt(wh)[0]),Math.max(0,Math.abs(u.y-wh.y)-fenceExt(wh)[1]))<=u.def.rng+6){if(u.cd<=0)attack(u,wh,S)}else moveTo(u,wh.x,wh.y,dt,S);return}}
+  {const wh=u.wallHit;u.wallHit=null;if(wh&&wh.alive&&u.dmg>0&&u.carrying===null&&canTarget(u,wh)){if(fenceDist(wh,u.x,u.y)<=u.def.rng+6){if(u.cd<=0)attack(u,wh,S)}else moveTo(u,wh.x,wh.y,dt,S);return}}
   if(u.chargeT>0&&u.chDir){moveTo(u,u.x+u.chDir.x*60,u.y+u.chDir.y*60,dt,S);return}
   if(u.wait>0){u.wait-=dt;return}
   if(u.eatT>0){u.eatT-=dt;return}
   if(u.tauntT>0&&u.carrying===null){u.tauntT-=dt;const t=S.units.find(x=>x.id===u.tauntBy&&x.alive);
-    if(t){if((u.dmg>0||u.def.pushHit)&&canTarget(u,t)){if(dist(u,t)<=u.def.rng+(u.def.ranged?0:14)+(t.def.push?20:0)){if(u.cd<=0)attack(u,t,S)}else moveTo(u,t.x,t.y,dt,S)}
+    if(t){if((u.dmg>0||u.def.pushHit)&&canTarget(u,t)){if(dist(u,t)<=rngOf(u,S)+(u.def.ranged?0:14)+(t.def.push?20:0)){if(u.cd<=0)attack(u,t,S)}else moveTo(u,t.x,t.y,dt,S)}
       else if(dist(u,t)>40)moveTo(u,t.x,t.y,dt,S);return}}
   if(u.carrying===null&&!u.underground){
     const b=!u.def.noLure&&S.units.find(e=>e.alive&&e.side!==u.side&&e.def.lure&&((u.dmg<=0&&!u.def.pushHit)||e.def.bribe)&&u.def.tags.includes(e.def.lureTag)&&!(e.def.lureNoOrder&&u.order)&&!(u.ate&&u.ate[e.id])&&dist(u,e)<(e.def.bribe&&(u.dmg>0||u.def.pushHit)?e.def.bribe:e.def.lure)&&(e.def.bribe||lureOk(u,e,S)));
@@ -2954,7 +2977,7 @@ function think(u,S,dt){
   if(u.def.ram&&ramStep(u,S,dt,tg))return;
   if(tg&&u.def.charge&&u.chargeCd<=0){const d=dist(u,tg);
     if(d>40&&d<240){u.chargeT=.9;u.chargeCd=u.def.chargeCd||5;u.chargeHit={};u.chDir={x:(tg.x-u.x)/d,y:(tg.y-u.y)/d};fx(S,u.x,u.y-24,'CARICA!','#ffb0a0');return}}
-  if(tg){const hit=u.def.rng+(u.def.ranged?0:14),d=dist(u,tg);
+  if(tg){const hit=rngOf(u,S)+(u.def.ranged?0:14),d=dist(u,tg);
     if(d<=hit){if(u.cd<=0)attack(u,tg,S)} else moveTo(u,tg.x,tg.y,dt,S); return}// spinge da lontano, ma colpisce solo da vicino
   if(own.state==='dropped'&&(dist(u,own)<320||u.order==='guardia')){moveTo(u,own.x,own.y,dt,S);return}
   const p=idlePoint(u,S); if(dist(u,p)>5) moveTo(u,p.x,p.y,dt,S);
@@ -3158,8 +3181,8 @@ function drawField(){
 const FENCE_W=6,FENCE_L=1.6;
 const EGGFLY=new Image();EGGFLY.src='icons/anim/uovo-fly.webp';// uovo lanciato (passaggio del Procione)
 const FENCEIMG=new Image();FENCEIMG.src='icons/anim/staccionata-st.webp';// 3 stati: intera, rovinata, a pezzi
-function drawWall(x,y,hh,life,col,faceR,hz){
-  if(hz){ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/2);drawWall(0,0,hh,life,col,faceR);ctx.restore();return}
+function drawWall(x,y,hh,life,col,faceR,ang){
+  if(ang){ctx.save();ctx.translate(x,y);ctx.rotate(ang===true?Math.PI/2:ang);drawWall(0,0,hh,life,col,faceR);ctx.restore();return}
   if(FENCEIMG.complete&&FENCEIMG.naturalWidth){const fw=FENCEIMG.naturalWidth/3,fh=FENCEIMG.naturalHeight,f=life>.66?0:life>.33?1:2,L=hh*2+10,T=L*fh/fw;
     ctx.save();ctx.translate(x,y);ctx.rotate(faceR?-Math.PI/2:Math.PI/2);ctx.drawImage(FENCEIMG,f*fw,0,fw,fh,-L/2,-T/2,L,T);ctx.restore();
     if(col){ctx.fillStyle=col;for(const s of [-1,1]){ctx.beginPath();ctx.arc(x,y+s*(hh+2),2.6,0,7);ctx.fill()}}
@@ -3330,6 +3353,7 @@ function drawRiver(){
 // oggetti di scena dei puzzle: a terra sotto i personaggi; prima della battaglia anche staccionate, arnie, nidi e trappole
 function drawPzProps(P,pre){const L=P.props||[];if(!L.length)return;const X=x=>G.me?W-x:x;ctx.save();
   for(const o of L){const x=X(o.x),y=o.y;
+    if((o.k==='muro'||o.k==='acqua')&&pzRot(o)){ctx.save();ctx.translate(x,y);ctx.rotate(pzRot(o)*Math.PI/180);drawPzProps({props:[{...o,x:0,y:0,rot:0}]},pre);ctx.restore();continue}
     if(o.k==='muro'){const a=x-o.w/2,b=y-o.h/2;ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(a+3,b+4,o.w,o.h);ctx.fillStyle='#9a958c';ctx.fillRect(a,b,o.w,o.h);
       ctx.strokeStyle='#5d5850';ctx.lineWidth=1.5;const bh=10;for(let r=0;r*bh<o.h;r++){ctx.beginPath();ctx.moveTo(a,b+r*bh);ctx.lineTo(a+o.w,b+r*bh);ctx.stroke();for(let c=(r%2?10:0);c<o.w;c+=20){ctx.beginPath();ctx.moveTo(a+c,b+r*bh);ctx.lineTo(a+c,Math.min(b+o.h,b+r*bh+bh));ctx.stroke()}}
       ctx.lineWidth=2.5;ctx.strokeRect(a,b,o.w,o.h)}
@@ -3338,10 +3362,10 @@ function drawPzProps(P,pre){const L=P.props||[];if(!L.length)return;const X=x=>G
     else if(o.k==='rampa'){ctx.fillStyle='#b98a52';ctx.beginPath();ctx.arc(x,y,o.r,0,7);ctx.fill();ctx.strokeStyle='#7a5530';ctx.lineWidth=2;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(x-o.r*.7,y+k*o.r*.3);ctx.lineTo(x+o.r*.7,y+k*o.r*.3);ctx.stroke()}
       ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('⬆',x,y+5);ctx.strokeStyle='#5a3a1a';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,o.r,0,7);ctx.stroke()}
     else if(o.k==='cespuglio'){ctx.fillStyle='#3f7a2e';for(let k=0;k<7;k++){const a=k*.9;ctx.beginPath();ctx.arc(x+Math.cos(a)*o.r*.55,y+Math.sin(a)*o.r*.45,o.r*.42,0,7);ctx.fill()}ctx.fillStyle='#5aa23e';ctx.beginPath();ctx.arc(x-o.r*.15,y-o.r*.15,o.r*.4,0,7);ctx.fill()}
-    else if(pre){const col=SIDE[(o.side?1:0)^G.me].col;
-      if(o.k==='staccionata')drawWall(x,y,UNITS.staccionata.wall*FENCE_L,1,col,o.side?true:false,o.hz);
+    else if(pre){const col=o.side===2?'#e8d9b0':SIDE[(o.side?1:0)^G.me].col;
+      if(o.k==='staccionata')drawWall(x,y,UNITS.staccionata.wall*FENCE_L,1,col,o.side===1,pzRot(o)*Math.PI/180);
       else if(o.k==='nido')drawEgg(x,y-4,1,false);
-      else{ctx.font='26px serif';ctx.textAlign='center';ctx.fillText(o.k==='arnia'?'🍯':'🪤',x,y+9);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y+14,3,0,7);ctx.fill()}}}
+      else{ctx.font='26px serif';ctx.textAlign='center';ctx.fillText(o.k==='arnia'?'🍯':o.k==='barile'?'🛢️':'🪤',x,y+9);ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y+14,3,0,7);ctx.fill()}}}
   ctx.restore()}
 function drawFog(list){
   ctx.save();
@@ -3383,7 +3407,7 @@ function render(){
       ctx.font='bold 18px Nunito,sans-serif';ctx.textAlign='center';ctx.lineWidth=5;ctx.strokeStyle='rgba(0,0,0,.65)';ctx.fillStyle='#ffe680';
       ctx.strokeText('TRASCINA',cu.px,cu.py-40);ctx.fillText('TRASCINA',cu.px,cu.py-40);ctx.restore()}}
     const p=ME();
-    if(G.puzzle){const op=G.players[1-G.me];for(const b of op.board.filter(b=>!b.bench).sort((a,b)=>a.py-b.py))drawToken(W-b.px,b.py,1,b.type,b.star,b.order)}
+    if(G.puzzle){const op=G.players[1-G.me];for(const b of op.board.filter(b=>!b.bench).sort((a,b)=>a.py-b.py))drawToken(W-b.px,b.py,1,b.type,b.star,b.order,{face:-1})}
     else ctx.fillStyle='rgba(22,30,14,.55)',ctx.fillRect(W/2+2,0,W/2,H);
     if(G.duo){const al=G.duo.P[G.duo.me^2];ctx.save();ctx.globalAlpha=.42;
       for(const b of al.board.filter(b=>!b.bench)) drawToken(b.px,b.py,0,b.type,b.star,b.order,{col:duoColOf(G.duo.me^2)});ctx.restore();
@@ -3424,12 +3448,12 @@ function render(){
   for(const c of S.clouds){ctx.save();ctx.globalAlpha=Math.min(1,c.t)*.35;ctx.fillStyle='#9bbf3a';ctx.beginPath();ctx.arc(X(c.x),c.y,c.r,0,7);ctx.fill();
     if(CLOUDIMG.complete&&CLOUDIMG.naturalWidth){ctx.globalAlpha=Math.min(1,c.t)*.75;const z=c.r*1.6;ctx.drawImage(CLOUDIMG,X(c.x)-z/2,c.y-z/2,z,z);ctx.restore();continue}
     ctx.globalAlpha=Math.min(1,c.t)*.5;ctx.fillStyle='#c9e07a';for(let k=0;k<5;k++){const a=k*1.26+S.t*.6;ctx.beginPath();ctx.arc(X(c.x)+Math.cos(a)*c.r*.5,c.y+Math.sin(a)*c.r*.4,c.r*.28,0,7);ctx.fill()}ctx.restore()}
-  for(const w of S.units) if(w.alive&&w.def.wall) drawWall(X(w.x),w.y,w.def.wall*FENCE_L,w.hp/w.maxHp,SIDE[C(w.side)].col,X(S.eggs[w.side].home.x)<X(w.x),w.hz);
+  for(const w of S.units) if(w.alive&&w.def.wall&&!w.ghost) drawWall(X(w.x),w.y,w.def.wall*FENCE_L,w.hp/w.maxHp,w.twin?'#e8d9b0':SIDE[C(w.side)].col,X(S.eggs[w.side].home.x)<X(w.x),w.ang);
   const us=S.units.filter(u=>u.alive).sort((a,b)=>(a.def.flying-b.def.flying)||(a.y-b.y));
   for(const u of us){
     if((S.fog||S.mist)&&u.side!==G.me&&!S.units.some(a=>a.alive&&a.side===G.me&&sees(a,u))) continue;
     if(u.type==='buca')continue;// le buche si disegnano a terra, sotto tutti
-    if(u.def.wall){const hh=u.def.wall*FENCE_L,f=u.hp/u.maxHp;if(f<1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(X(u.x)-14,u.y-hh-11,28,5);ctx.fillStyle=SIDE[C(u.side)].col;ctx.fillRect(X(u.x)-14,u.y-hh-11,28*f,5)}continue}
+    if(u.def.wall){if(u.ghost)continue;const hh=u.def.wall*FENCE_L,f=u.hp/u.maxHp;if(f<1){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(X(u.x)-14,u.y-hh-11,28,5);ctx.fillStyle=SIDE[C(u.side)].col;ctx.fillRect(X(u.x)-14,u.y-hh-11,28*f,5)}continue}
     {const dd=u._lx==null?0:Math.hypot(u.x-u._lx,u.y-u._ly);u._wd=(u._wd||0)+(dd<20?dd:0);u._mv=dd>.05&&dd<20?.12:Math.max(0,(u._mv||0)-1/60);u._lx=u.x;u._ly=u.y;if(u.def.spawns){const n=S.units.filter(x=>x.owner===u.id).length;if(n>(u._psc||0))u._spT=performance.now();u._psc=n}if(u.def.traps){const n=S.traps.filter(t=>t.owner===u.id).length;if(n>(u._ptc||0))u._trT=performance.now();u._ptc=n}if(u._pu&&!u.underground)u._emT=performance.now();if(u._pu===false&&u.underground)u._buT=performance.now();if((u.stT||0)>(u._pst||0)+.5)u._at=performance.now();u._pst=u.stT||0;u._pu=!!u.underground;if(u.lunge>(u._pl||0)+.001)u._at=performance.now();u._pl=u.lunge;if(u.hit>(u._ph||0)+.001)u._ht=performance.now();u._ph=u.hit;if((u.shots||0)!==(u._ps||0))u._at=performance.now();u._ps=u.shots||0;if((u.alarmCd||0)>(u._pac||0)+.5)u._alT=performance.now();if((u.thrown||0)>(u._pth||0))u._alT=performance.now();u._pth=u.thrown||0;if(u.def.fakeEgg){const n=S.fakes.filter(f=>f.owner===u.id&&f.state==='home').length;if(n<(u._pfk??n))u._ht=performance.now();u._pfk=n;u._eggs=n}if(u.def.bridge&&((u.buildT>0&&!u.built)||(u.built&&!u._pbu))&&performance.now()-(u._spT||0)>560)u._spT=performance.now();u._pbu=!!u.built;if(u.shellT>0){if(!u._shT)u._shT=performance.now()}else u._shT=0;u._pac=u.alarmCd||0;if(u.def.bugle&&(u.bugleT||0)>(u._pbt??1)+.5)u._alT=performance.now();u._pbt=u.bugleT??1;if(u.def.lane&&performance.now()-(u._alT||0)>2500&&S.units.some(e=>e.alive&&e.side===u.side&&e.def.flying&&Math.hypot(e.x-u.x,e.y-u.y)<60))u._alT=performance.now();if(u.def.milk&&performance.now()-(u._alT||0)>2600&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&(roleOf(e.type)==='def'||e.order==='guardia')&&Math.hypot(e.x-u.x,e.y-u.y)<u.def.milk.r))u._alT=performance.now();if(u.def.heal&&performance.now()-(u._alT||0)>2000&&S.units.some(e=>e.alive&&e.side===u.side&&e!==u&&e.hp<e.maxHp&&Math.hypot(e.x-u.x,e.y-u.y)<(u.def.healR||90)&&(e.def.tags.includes('Animale')||u.def.healAll)))u._alT=performance.now()}
     const perch=!!(u.def.spines&&S.eggs[u.side].state==='home'&&dist(u,S.eggs[u.side].home)<8);
     drawToken(X(u.x),u.y-(perch?14:0),C(u.side),u.type,u.star,u.order,{perch,ram:!!u.ramOn,charge:u.chargeT>0||!!u.rolling,tired:u.tiredT>0,eggs:u._eggs||0,shAge:u._shT?(performance.now()-u._shT)/1000:null,shellT:u.shellT||0,st:statusOf(u,S),carry:u.carrying!==null,sleep:u.sleep>0,emAge:u._emT?(performance.now()-u._emT)/1000:null,buAge:u._buT?(performance.now()-u._buT)/1000:null,trAge:u._trT?(performance.now()-u._trT)/1000:null,spAge:u._spT?(performance.now()-u._spT)/1000:null,alAge:u._alT?(performance.now()-u._alT)/1000:null,hitAge:u._ht?(performance.now()-u._ht)/1000:null,walk:u._wd,moving:u._mv>0,atk:u._at?(performance.now()-u._at)/1000:null,col:G.duo&&duoOwner(u)!=null?duoColOf(duoOwner(u)):null,underground:u.underground,invis:u.invis>0,hpf:u.hp/u.maxHp,stun:u.stun,snare:u.snare,hit:u.hit,lunge:u.lunge,face:(F?-1:1)*(u.aimFace&&u._at&&performance.now()-u._at<450?u.aimFace:u.face),wait:u.wait,turned:u.turned,disguised:u.disguised,boost:u.boostT});
@@ -5420,8 +5444,18 @@ function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;const done=
      sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':''}${x.n}${ok?' ✓':''}</button>`}).join('')}</div></details>`).join('')}
 // ---------- editor dei puzzle (solo admin): campo, market, ordini, squadre, oggetti di scena; prova e scarica il file ----------
 const PZEK='ff-pzedit';
-const PZPROPS={muro:['🧱','Muretto','Invalicabile a terra; si gira'],acqua:['💧','Pozza d\'acqua','Ci passa solo chi nuota (e chi vola o scava)'],fango:['🟤','Fango','Chi cammina va a metà velocità'],rampa:['⛰️','Rampa','Chi è a terra lì sopra colpisce i Volanti'],cespuglio:['🌳','Cespuglio','Nasconde chi ci sta dentro, come la nebbia'],staccionata:['🪵','Staccionata','Blocca i nemici a terra, si può abbattere; si gira'],arnia:['🍯','Arnia','Api: danno e rallentamento ai nemici vicini'],nido:['🪺','Nido finto','Un uovo finto che inganna i ladri nemici'],trappola:['🪤','Trappola','Blocca per 2,5 s il primo nemico che la pesta'],ponte:['🌉','Ponte','Solo mappa Nebbia: passaggio sul ruscello']};
-const PZSIDED=['staccionata','arnia','nido','trappola'];
+const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile. Nessuno lo attraversa a piedi, di entrambe le squadre; i Volanti ci passano sopra e gli scavatori sotto. Copertura: chi spara a terra non colpisce chi sta dietro.'],
+ acqua:['💧','Pozza d\'acqua','Ci passa solo chi nuota (Oca, più lenta); i Volanti sopra, gli scavatori sotto. Nessuno la distrugge.'],
+ fango:['🟤','Fango','Chi cammina va a metà velocità; non rallenta Volanti, scavatori sottoterra e inarrestabili (Tartaruga).'],
+ rampa:['⛰️','Altura','Chi sta lassù a terra colpisce anche i Volanti; chi spara da lassù tira il 30% più lontano.'],
+ cespuglio:['🌳','Cespuglio','Nasconde chi ci sta dentro: lo vede solo chi è vicino, come nella nebbia. Non rallenta.'],
+ staccionata:['🪵','Staccionata','Legno, come quella della Carpentiera: blocca chi va a terra, chi ha un attacco la abbatte (120 vita). Mia o del bot: blocca solo i nemici; neutra: blocca tutti e la può abbattere chiunque.'],
+ barile:['🛢️','Barile esplosivo','40 vita. Se lo distruggono scoppia: 55 danni e una spinta a tutti entro 80, amici e nemici; fa scoppiare anche gli altri barili vicini.'],
+ arnia:['🍯','Arnia','Api: 5 danni al secondo e rallentamento ai nemici entro 85. Si può distruggere (60 vita).'],
+ nido:['🪺','Nido finto','Un uovo finto: i ladri nemici ci cascano e perdono tempo.'],
+ trappola:['🪤','Trappola','Blocca per 2,5 s e fa 15 danni al primo nemico a terra che la pesta; poi è scattata. Lo Spazzino la smonta.'],
+ ponte:['🌉','Ponte','Solo mappa Nebbia: il passaggio sul ruscello.']};
+const PZSIDED=['staccionata','arnia','nido','trappola','barile'];const PZROT=['muro','acqua','staccionata'];
 const pzeNew=()=>({title:'Nuovo puzzle',desc:'',hint:'',win:'',goal:'steal',variant:'classic',gold:3,shop:[['faina',1]],orders:[],items:[],nid:1});
 let PZE=(()=>{try{const v=JSON.parse(localStorage.getItem(PZEK)||'null');if(v&&v.items)return v}catch(e){}return pzeNew()})(),PZSEL=null,PZTOOL=null;
 const pzeSave=()=>{try{localStorage.setItem(PZEK,JSON.stringify(PZE))}catch(e){}};
@@ -5429,12 +5463,12 @@ const PZUN=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
 function pzeBuild(){const E=PZE,U=E.items.filter(i=>i.cat==='u'),mk=i=>({type:i.type,star:i.star||1,order:i.order||null,px:Math.round(i.side?W-i.x:i.x),py:Math.round(i.y)});
   const P={n:0,custom:true,title:E.title,desc:E.desc,hint:E.hint,win:E.win,goal:E.goal,variant:E.variant,gold:+E.gold||0,shop:E.shop.filter(x=>x[0]),orders:[...E.orders],
     mine:U.filter(i=>!i.side).map(mk),enemy:U.filter(i=>i.side).map(mk),
-    props:E.items.filter(i=>i.cat==='p'&&i.k!=='ponte').map(i=>{const o={k:i.k,x:Math.round(i.x),y:Math.round(i.y)};if(i.w!=null){o.w=i.w;o.h=i.h}if(i.r!=null)o.r=i.r;if(PZSIDED.includes(i.k))o.side=i.side?1:0;if(i.hz)o.hz=true;return o}),seed:20261204};
+    props:E.items.filter(i=>i.cat==='p'&&i.k!=='ponte').map(i=>{const o={k:i.k,x:Math.round(i.x),y:Math.round(i.y)};if(i.w!=null){o.w=i.w;o.h=i.h}if(i.r!=null)o.r=i.r;if(PZSIDED.includes(i.k))o.side=i.k==='staccionata'?i.side||0:i.side?1:0;if(pzRot(i))o.rot=pzRot(i);return o}),seed:20261204};
   if(E.variant==='fog'){const b=E.items.filter(i=>i.k==='ponte').map(i=>Math.round(i.y));P.bridges=b}
   return P}
 function pzeLoad(P){const items=[];let id=1;
   for(const [L,side] of [[P.mine||[],0],[P.enemy||[],1]])for(const u of L)items.push({id:id++,cat:'u',side,type:u.type,star:u.star||1,order:u.order||null,x:side?W-u.px:u.px,y:u.py});
-  for(const o of P.props||[])items.push({id:id++,cat:'p',...o,side:o.side||0});
+  for(const o of P.props||[]){const it={id:id++,cat:'p',...o,side:o.side||0};if(o.hz){it.rot=90;delete it.hz}items.push(it)}
   for(const y of P.bridges||[])items.push({id:id++,cat:'p',k:'ponte',x:RX,y});
   PZE={title:P.title||('Puzzle '+(P.n||'')),desc:P.desc||'',hint:P.hint||'',win:P.win||'',goal:P.goal||'steal',variant:P.variant||'classic',gold:P.gold||0,shop:(P.shop||[]).map(x=>[x[0],x[1]||1]),orders:[...(P.orders||[])],items,nid:id};PZSEL=null;pzeSave()}
 function openPzEdit(){if(!ISADMIN)return;$('playModal').classList.add('hidden');$('pzEdit').classList.remove('hidden');pzeRender()}
@@ -5453,24 +5487,27 @@ function pzeRender(){const E=PZE,box=$('pzEdit');if(!box)return;
     <button class="btn${PZTOOL&&PZTOOL.cat==='u'&&!PZTOOL.side?' on':''}" data-pztool="u0">＋ Mio</button><button class="btn${PZTOOL&&PZTOOL.cat==='u'&&PZTOOL.side?' on':''}" data-pztool="u1">＋ Bot</button>
     <span class="pzelab">Oggetti</span>`+Object.entries(PZPROPS).filter(([k])=>k!=='ponte'||E.variant==='fog').map(([k,v])=>`<button class="btn${PZTOOL&&PZTOOL.k===k?' on':''}" data-pztool="p:${k}" title="${v[2]}">${v[0]} ${v[1]}</button>`).join('')+
     `<small class="pzehelp">${PZTOOL?'Tocca il campo per piazzare. Tocca di nuovo lo strumento per smettere.':'Scegli uno strumento, poi tocca il campo. Trascina per spostare, tocca per modificare.'}</small>`;
+  $('pzeRules').innerHTML=Object.values(PZPROPS).map(v=>`<p><b>${v[0]} ${v[1]}</b>: ${v[2]}</p>`).join('');
   pzeField();pzeSelPanel()}
 function pzeField(){const E=PZE,f=$('pzeField'),pc=(v,t)=>v/t*100+'%';
   let h=`<div class="pzeegg" style="left:${pc(HOME[0].x,W)};top:${pc(HOME[0].y,H)}">🥚</div><div class="pzeegg bot" style="left:${pc(HOME[1].x,W)};top:${pc(HOME[1].y,H)}">🥚</div><div class="pzemid"></div>`;
   if(E.variant==='fog')h+=`<div class="pzeriver" style="left:${pc(RX-RW,W)};width:${pc(RW*2,W)}"></div>`;
   for(const i of E.items){const s=i.id===PZSEL?' sel':'',st=`left:${pc(i.x,W)};top:${pc(i.y,H)}`;
     if(i.cat==='u'){const d=UNITS[i.type];if(!d)continue;h+=`<div class="pzeu side${i.side}${s}" data-pzi="${i.id}" style="${st}">${IC(d)}${i.star>1?`<b>${'★'.repeat(i.star)}</b>`:''}${i.order&&ORDERS[i.order]?`<i>${ORDERS[i.order].i}</i>`:''}</div>`;continue}
-    if(i.k==='muro'||i.k==='acqua'){h+=`<div class="pzep pz-${i.k}${s}" data-pzi="${i.id}" style="${st};width:${pc(i.w,W)};height:${pc(i.h,H)}"></div>`;continue}
+    const rt=pzRot(i)?`;transform:translate(-50%,-50%) rotate(${pzRot(i)}deg)`:'';
+    if(i.k==='muro'||i.k==='acqua'){h+=`<div class="pzep pz-${i.k}${s}" data-pzi="${i.id}" style="${st};width:${pc(i.w,W)};height:${pc(i.h,H)}${rt}"></div>`;continue}
     if(i.r!=null){h+=`<div class="pzep pz-${i.k}${s}" data-pzi="${i.id}" style="${st};width:${pc(i.r*2,W)};height:${pc(i.r*2,H)}"><span>${PZPROPS[i.k][0]}</span></div>`;continue}
     if(i.k==='ponte'){h+=`<div class="pzep pz-ponte${s}" data-pzi="${i.id}" style="left:${pc(RX,W)};top:${pc(i.y,H)};width:${pc(RW*2+20,W)};height:${pc(BW*2,H)}"></div>`;continue}
-    if(i.k==='staccionata'){const L=UNITS.staccionata.wall*FENCE_L*2,T=FENCE_W*2;h+=`<div class="pzep pz-stacc side${i.side}${s}" data-pzi="${i.id}" style="${st};width:${pc(i.hz?L:T,W)};height:${pc(i.hz?T:L,H)}"></div>`;continue}
+    if(i.k==='staccionata'){const L=UNITS.staccionata.wall*FENCE_L*2,T=FENCE_W*2;h+=`<div class="pzep pz-stacc side${i.side}${s}" data-pzi="${i.id}" style="${st};width:${pc(T,W)};height:${pc(L,H)}${rt}"></div>`;continue}
     h+=`<div class="pzep pz-obj side${i.side}${s}" data-pzi="${i.id}" style="${st}">${PZPROPS[i.k][0]}</div>`}
   f.innerHTML=h}
 function pzeSelPanel(){const i=PZE.items.find(x=>x.id===PZSEL),b=$('pzeSel');if(!i){b.innerHTML='<small class="pzehelp">Niente di selezionato.</small>';return}
   let h=`<b>${i.cat==='u'?UNITS[i.type].i+' '+UNITS[i.type].n:PZPROPS[i.k][0]+' '+PZPROPS[i.k][1]}</b> `;
-  if(i.cat==='u'||PZSIDED.includes(i.k))h+=`<button class="btn" data-pzsel="side">${i.side?'🤖 Bot':'🙂 Mio'} ⇄</button>`;
+  if(i.cat==='u'||PZSIDED.includes(i.k))h+=`<button class="btn" data-pzsel="side">${i.side===2?'⚪ Neutra':i.side?'🤖 Bot':'🙂 Mio'} ⇄</button>`;
   if(i.cat==='u'){h+=[1,2,3].map(s=>`<button class="btn${i.star===s?' on':''}" data-pzsel="star${s}">${'★'.repeat(s)}</button>`).join('');
     h+=`<select data-pzselord><option value="">Nessun ordine</option>${Object.keys(ORDERS).filter(k=>ordOK(i.type,k)).map(k=>`<option value="${k}"${i.order===k?' selected':''}>${ORDERS[k].i} ${ORDERS[k].n}</option>`).join('')}</select>`}
-  if(i.k==='muro'||i.k==='acqua'||i.k==='staccionata')h+=`<button class="btn" data-pzsel="rot">⟳ Ruota</button>`;
+  if(PZROT.includes(i.k))h+=`<button class="btn" data-pzsel="rot">⟳ Ruota ${pzRot(i)}°</button>`;
+  if(i.cat==='p')h+=`<small class="pzehelp">${PZPROPS[i.k][2]}</small>`;
   if(i.w!=null||i.r!=null)h+=`<button class="btn" data-pzsel="smaller">－</button><button class="btn" data-pzsel="bigger">＋</button>`;
   h+=`<button class="btn" data-pzsel="dup">⧉ Copia</button><button class="btn" data-pzsel="del">🗑 Togli</button>`;b.innerHTML=h}
 function pzeAdd(x,y){const t=PZTOOL;if(!t)return;const E=PZE,it={id:E.nid++,x:Math.round(x),y:Math.round(y)};
@@ -5486,8 +5523,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pzshopadd]
   if(t.dataset.pzord){const k=t.dataset.pzord;E.orders=E.orders.includes(k)?E.orders.filter(x=>x!==k):[...E.orders,k]}
   if(t.dataset.pztool){const v=t.dataset.pztool,nt=v[0]==='u'?{cat:'u',side:+v[1],type:$('pzeUnit').value}:{cat:'p',k:v.slice(2)};PZTOOL=PZTOOL&&PZTOOL.cat===nt.cat&&PZTOOL.k===nt.k&&PZTOOL.side===nt.side?null:nt}
   if(t.dataset.pzsel){const i=E.items.find(x=>x.id===PZSEL),a=t.dataset.pzsel;if(i){
-    if(a==='side')i.side=i.side?0:1;if(a.startsWith('star'))i.star=+a[4];
-    if(a==='rot'){if(i.k==='staccionata')i.hz=!i.hz;else[i.w,i.h]=[i.h,i.w]}
+    if(a==='side')i.side=i.k==='staccionata'?((i.side||0)+1)%3:i.side?0:1;if(a.startsWith('star'))i.star=+a[4];
+    if(a==='rot'){i.rot=(pzRot(i)+30)%180;delete i.hz}
     const z=a==='bigger'?1.2:a==='smaller'?1/1.2:0;if(z){if(i.r!=null)i.r=Math.round(clamp(i.r*z,12,200));else{i.w=Math.round(clamp(i.w*z,8,600));i.h=Math.round(clamp(i.h*z,8,500))}}
     if(a==='dup'){const c={...i,id:E.nid++,x:i.x+24,y:i.y+24};E.items.push(c);PZSEL=c.id}
     if(a==='del'){E.items=E.items.filter(x=>x!==i);PZSEL=null}}}
