@@ -17,6 +17,13 @@ const r=await p.evaluate(()=>{const A=window.__api,out={};
   for(const t of ['gazza','talpa']){const o={k:'muro',x:480,y:270,w:20,h:300,rot:0},B=A.boxes(o);let inside=0;
     const S=run({props:[o]},[{type:t,px:120,py:270}],[{type:'tacchino',px:100,py:270}],S=>{const f=S.units.find(u=>u.type===t&&u.alive);if(f&&B.some(q=>f.x>q.x+1&&f.x<q.x+q.w-1&&f.y>q.y+1&&f.y<q.y+q.h-1))inside++});
     out['w_'+t]={inside,stole:S.log.some(l=>/afferra/.test(l))}}
+  // 1c. i Tassi scavano una galleria sotto la fila di staccionate del bot e la usano invece di abbatterle
+  {const S=run({props:[200,270,340].map(y=>({k:'staccionata',x:780,y,side:1}))},[{type:'tasso',px:150,py:270},{type:'tasso',px:150,py:200},{type:'faina',px:100,py:330}],[{type:'tacchino',px:60,py:100}]);
+    const ws=S.units.filter(u=>u.type==='staccionata');out.tasso={alive:ws.filter(w=>w.alive).length,minHp:Math.min(...ws.map(w=>w.hp)),dug:S.log.filter(l=>/scava una galleria/.test(l)).length,stole:S.log.some(l=>/nel nido/.test(l))}}
+  // 1d. un Tasso scava, Tartaruga e l'altro Tasso vanno dritti alla buca e passano sotto (come nello screenshot dell'editor)
+  {const used=new Set(),hit=new Set();const S=run({props:[150,220,290,360].map(y=>({k:'staccionata',x:600,y,side:1}))},[{type:'tasso',px:200,py:200},{type:'tasso',px:200,py:300},{type:'tartaruga',px:150,py:250}],[{type:'tacchino',px:60,py:60}],
+    S=>{for(const u of S.units)if(u.side===0&&u.alive){if(u.underground)used.add(u.id);if(u.wallHit)hit.add(u.id)}});
+    out.route={used:used.size,bumped:hit.size,fences:S.units.filter(u=>u.type==='staccionata'&&u.alive).length,dug:S.log.filter(l=>/scava una galleria/.test(l)).length}}
   // 2. copertura: il tiro a terra oltre il muretto non passa, quello verso un Volante sì
   {A.setG({me:0,variant:'classic',mode:'bot',round:1,puzzle:{props:[]},players:[{board:[]},{board:[]}]});const S=A.makeSim(1);S.cover=[{x:190,y:200,w:20,h:140}];
     const a={x:100,y:270,def:{ranged:true}},t={x:300,y:270,def:{}},f={x:300,y:270,def:{flying:true}};out.cover=[A.cover(a,t,S),A.cover(a,f,S),A.cover(a,{x:300,y:100,def:{}},S)]}
@@ -34,6 +41,8 @@ ok(r.wall.n>=3&&r.wall.inside===0,`muretto girato di 30° (${r.wall.n} blocchi):
 ok(r.w_gazza.inside===0&&r.w_gazza.stole,'muretto: la Gazza non ci vola sopra, lo aggira e ruba lo stesso');
 ok(r.w_talpa.inside===0&&r.w_talpa.stole,'muretto: la Talpa non ci scava sotto, lo aggira e ruba lo stesso');
 ok(r.barrel.boom&&r.barrel.dogsHurt,'barile esplosivo: distrutto scoppia e ferisce chi è vicino');
+ok(r.tasso.alive===3&&r.tasso.minHp>=100&&r.tasso.dug>=1&&r.tasso.stole,`Tassi: passano nella galleria invece di abbattere le staccionate (${JSON.stringify(r.tasso)})`);
+ok(r.route.used===3&&r.route.fences===4&&r.route.bumped<=1&&r.route.dug===1,`un Tasso scava, Tartaruga e l'altro Tasso vanno alla buca e passano sotto (${JSON.stringify(r.route)})`);
 ok(r.cover[0]===true&&r.cover[1]===false&&r.cover[2]===false,'muretto: copre dai tiri a terra, non verso i Volanti né di lato');
 ok(r.neutral.n===2&&r.neutral.ghost===1&&r.neutral.twin&&r.neutral.mineSide==='0,1'&&r.neutral.hit===0,'staccionata neutra: due gemelle (una per squadra), la mia Faina non la attraversa');
 ok(Math.abs(r.ramp[0]-155*1.3)<.01&&r.ramp[1]===155,'altura: chi spara da lassù tira il 30% più lontano');

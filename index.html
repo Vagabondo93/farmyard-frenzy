@@ -2675,6 +2675,8 @@ function pickTarget(u,S){
   const anc=anchorOf(u,S); let best=null,bs=-1e9;
   for(const e of en){
     if(!canTarget(u,e)) continue;
+    // staccionata superabile da sotto: chi scava (Tasso) non la prende di mira, e nessuno abbatte quella che ha già una nostra galleria
+    if(e.def.wall&&!e.def.flying&&(u.def.digger||tunneled(e,u.side,S))) continue;
     const d=dist(u,e);
     if(anc&&(e.carrying!==u.side||u.role==='hold')&&dist(anc,e)>u.leash&&d>50) continue; // chi tiene un punto (Castoro sul ponte) non lo lascia nemmeno per chi ha l'uovo
     // chi scappa con il nostro uovo: i difensori lo inseguono prima di tutto, il controllo se è a tiro, gli attaccanti con una spinta
@@ -2686,6 +2688,9 @@ function pickTarget(u,S){
 }
 function moveTo(u,tx,ty,dt,S){
   if(u.snare>0||u.spd<=0) return;
+  // se la strada passa per una staccionata nemica sotto cui c'è una nostra galleria, si va dritti all'ingresso e si passa sotto
+  if(!u.tun&&!u.underground&&!u.def.flying&&u.role!=='static'&&u.type!=='buca'&&S.units.some(h=>h.type==='buca'&&h.alive&&h.side===u.side)){const h=routeHole(u,tx,ty,S);
+    if(h){if(dist(u,h)<16){tunnelGo(u,h,S);return}tx=h.x;ty=h.y}}
   let sp=u.spd; if(u.order==='fianco')sp*=1.1; if(u.gSlowT>0)sp*=1-(u.gSlow||0);
   if(u.order==='scorta'&&u.role==='escort'){const a=allyThief(u,S);if(a&&dist(u,a)<160)sp=Math.max(sp,a.spd*.95)}// la scorta tiene il passo del ladro
   if(u.carrying!==null||u.fake) sp*=(u.star===2&&u.def.carry2)||u.def.carry||1;
@@ -2939,6 +2944,20 @@ function tunnelEnter(u,w,S){if(u.tun||u.def.flying||u.role==='static'||u.carryin
   const hs=S.units.filter(h=>h.alive&&h.type==='buca'&&h.side===u.side&&h.fence===w.id);if(hs.length<2)return;
   const from=hs.sort((a,b)=>dist(u,a)-dist(u,b))[0],to=S.units.find(h=>h.id===from.pair);if(!to||dist(u,from)>60)return;
   u.tun={hole:from.id,pair:to.id,t:0,T:.8,fx:u.x,fy:u.y,tx:to.x,ty:to.y};u.underground=true}
+// una galleria della mia squadra sotto questa staccionata (o sotto una della stessa fila), con l'ingresso dalla mia parte: la preferisco ad abbatterla
+function myHole(u,w,S){if(u.def.flying||u.role==='static'||u.carrying!==null&&!canCarry(u))return null;let best=null,bd=230;
+  for(const h of S.units){if(!h.alive||h.type!=='buca'||h.side!==u.side)continue;const o=S.units.find(x=>x.id===h.pair);if(!o||!o.alive)continue;
+    const fw=S.units.find(x=>x.id===h.fence);if(!fw)continue;if(fw!==w&&dist(fw,w)>(w.def.wall||1)*FENCE_L*2+(fw.def.wall||1)*FENCE_L*2+30)continue;
+    if(Math.sign(fenceLoc(fw,u.x,u.y)[0])!==Math.sign(fenceLoc(fw,h.x,h.y)[0]))continue;const d=dist(u,h);if(d<bd){bd=d;best=h}}
+  return best}
+function tunneled(w,side,S){return S.units.some(h=>h.alive&&h.type==='buca'&&h.side===side&&S.units.some(o=>o.id===h.pair&&o.alive)&&(()=>{const fw=S.units.find(x=>x.id===h.fence);return fw&&(fw===w||dist(fw,w)<=(w.def.wall||1)*FENCE_L*2+(fw.def.wall||1)*FENCE_L*2+30)})())}
+// la galleria da usare per andare da u a (tx,ty), se il tragitto attraversa una staccionata nemica che ne ha una nostra
+function routeHole(u,tx,ty,S){for(const w of S.units){if(!w.alive||!w.def.wall||w.side===u.side)continue;
+    const [ax,ay]=fenceLoc(w,u.x,u.y),[bx,by]=fenceLoc(w,tx,ty);if(Math.sign(ax)===Math.sign(bx)||Math.abs(ax)<FENCE_W-2&&Math.abs(bx)<FENCE_W-2)continue;
+    const yc=ay+(by-ay)*(ax/(ax-bx)),reach=w.def.wall*FENCE_L+14;if(Math.abs(yc)>reach)continue;
+    const h=myHole(u,w,S);if(h)return h}
+  return null}
+function tunnelGo(u,h,S){const o=S.units.find(x=>x.id===h.pair);if(!o)return;u.tunGo=null;u.tun={hole:h.id,pair:o.id,t:0,T:.8,fx:u.x,fy:u.y,tx:o.x,ty:o.y};u.underground=true}
 function tunnelTick(u,S,dt){const T=u.tun;T.t+=dt;const k=Math.min(1,T.t/T.T);u.x=T.fx+(T.tx-T.fx)*k;u.y=T.fy+(T.ty-T.fy)*k;
   if(k>=1){u.tun=null;u.underground=false;fx(S,u.x,u.y-20,'risale','#ffe6a8')}}
 // una buca distrutta fa crollare anche l'altra; chi è nella galleria si fa male e risale dove si trova
@@ -2959,6 +2978,9 @@ function think(u,S,dt){
     else{u.buildT=(u.buildT||0)+dt;if(!u.buildFx){u.buildFx=1;fx(S,u.x,u.y-24,'costruisce un ponte','#ffe6a8')}
       if(u.buildT<u.def.bridge)return;u.built=true;if(!S.bridges.some(b=>Math.abs(b-site.y)<2*BW+6)){S.bridges.push(site.y);log(S,`${nm(u)} costruisce un nuovo ponte`)}
       u.role='hold';u.hold=site;u.leash=120;return}}
+  if(u.tunGo&&!u.tun){const h=S.units.find(x=>x.id===u.tunGo&&x.alive),o=h&&S.units.find(x=>x.id===h.pair&&x.alive);
+    if(!h||!o||u.carrying!==null&&!canCarry(u))u.tunGo=null;else if(dist(u,h)<16){tunnelGo(u,h,S);return}else{moveTo(u,h.x,h.y,dt,S);u.wallHit=null;return}}
+  {const wh=u.wallHit;if(wh&&wh.alive&&!u.tun){const h=myHole(u,wh,S);if(h){u.wallHit=null;u.tunGo=h.id;if(dist(u,h)<16)tunnelGo(u,h,S);else moveTo(u,h.x,h.y,dt,S);return}}}
   {const wh=u.wallHit;if(wh&&wh.alive&&u.def.digger&&!(u.digCd>0)&&!u.tun){u.wallHit=null;digTunnel(u,wh,S);return}}
   {const wh=u.wallHit;u.wallHit=null;if(wh&&wh.alive&&u.dmg>0&&u.carrying===null&&canTarget(u,wh)){if(fenceDist(wh,u.x,u.y)<=u.def.rng+6){if(u.cd<=0)attack(u,wh,S)}else moveTo(u,wh.x,wh.y,dt,S);return}}
   if(u.chargeT>0&&u.chDir){moveTo(u,u.x+u.chDir.x*60,u.y+u.chDir.y*60,dt,S);return}
