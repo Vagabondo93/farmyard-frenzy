@@ -52,6 +52,19 @@ ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si con
     await p.keyboard.press('Delete');const n2=await n();await at(820,330);await p.keyboard.press('Control+x');const n3=await n();await p.keyboard.press('Control+v');const n4=await n();
     const back=(await p.evaluate(()=>window.__pze())).items.find(i=>i.k==='staccionata');
     ok(n1===n0+1&&cp.k==='staccionata'&&cp.side===1&&cp.rot===90&&n2===n0&&n3===n0-1&&n4===n0&&back&&back.rot===90,`tastiera: Ctrl+C/Ctrl+V copia, Canc elimina, Ctrl+X/Ctrl+V sposta (${[n0,n1,n2,n3,n4]})`)}
+  {const st=()=>p.evaluate(()=>window.__pze()),n0=(await st()).items.length;
+    await at(600,270);await p.keyboard.down('Shift');await at(500,150);await p.keyboard.up('Shift');
+    const selN=await p.$$eval('#pzeField .sel',l=>l.length),pos0=(await st()).items.filter(i=>i.k==='muro'||i.k==='fango').map(i=>[i.x,i.y]);
+    const box=await p.$('#pzeField').then(e=>e.boundingBox()),X=x=>box.x+x/960*box.width,Y=y=>box.y+y/540*box.height;
+    await p.mouse.move(X(600),Y(270));await p.mouse.down();await p.mouse.move(X(620),Y(290),{steps:4});await p.mouse.up();
+    const pos1=(await st()).items.filter(i=>i.k==='muro'||i.k==='fango').map(i=>[i.x,i.y]);
+    const moved=pos1.every((q,k)=>Math.abs(q[0]-pos0[k][0]-20)<=2&&Math.abs(q[1]-pos0[k][1]-20)<=2);
+    await p.mouse.move(5,5);await p.keyboard.press('Control+c');await p.keyboard.press('Control+v');const n1=(await st()).items.length;
+    await p.keyboard.press('Delete');const n2=(await st()).items.length;
+    await p.keyboard.down('Shift');await p.mouse.move(X(30),Y(30));await p.mouse.down();await p.mouse.move(X(300),Y(500),{steps:4});await p.mouse.up();await p.keyboard.up('Shift');
+    const band=await p.$$eval('#pzeField .sel',l=>l.length);
+    await p.mouse.move(X(600),Y(270));await p.mouse.down();await p.mouse.move(X(580),Y(250),{steps:4});await p.mouse.up();
+    ok(selN===2&&moved&&n1===n0+2&&n2===n0&&band>=1,`Shift: selezione multipla (${selN}), spostati insieme, copiati e incollati insieme (${n0}→${n1}→${n2}), selezione a rettangolo (${band})`)}
   const [dl]=await Promise.all([p.waitForEvent('download'),p.click('[data-pzeact="down"]')]);const js=JSON.parse(fs.readFileSync(await dl.path(),'utf8'));
   ok(js.enemy.length===2&&js.mine.length===1&&js.props.length===8&&js.enemy[0].px<480,'il file scaricato ha squadre, oggetti e coordinate giuste');
   await p.click('[data-pzeact="copy"]');const tx=JSON.parse(await p.inputValue('#pzeTxt'));ok(tx.props.length===8&&tx.enemy.length===2,'Copia testo: il puzzle come testo, da incollare in chat');
