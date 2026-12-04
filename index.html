@@ -2940,7 +2940,9 @@ function digTunnel(u,w,S){const sg=Math.sign(u.x-w.x)||1,off=FENCE_W+26,y=clamp(
   const mk=x=>{const h=spawn({type:'buca',star:1,order:null,px:u.side?W-x:x,py:y},u.side,S.nextId++);h.x=x;h.y=y;h.owner=u.id;h.maxHp=h.hp=70*(u.def.holeHp||1);S.units.push(h);return h};
   const a=mk(w.x+sg*off),b=mk(w.x-sg*off);a.pair=b.id;b.pair=a.id;a.fence=b.fence=w.id;
   u.digCd=u.def.digger;achAdd(S,u.side,'badger');fx(S,u.x,u.y-24,'scava una galleria!','#ffe6a8');log(S,`${nm(u)} scava una galleria sotto la staccionata`);if(typeof performance!=='undefined')u._spT=performance.now();u.digWait={w,t:.6}}
-function tunnelEnter(u,w,S){if(u.tun||u.def.flying||u.role==='static'||u.carrying!==null&&!canCarry(u))return;
+// chi è appena risalito resta fuori un attimo: niente avanti e indietro sottoterra senza mai sbucare
+const tunRest=(u,S)=>S.t-(u.tunOut??-9)<1.5;
+function tunnelEnter(u,w,S){if(tunRest(u,S)||u.tun||u.def.flying||u.role==='static'||u.carrying!==null&&!canCarry(u))return;
   const hs=S.units.filter(h=>h.alive&&h.type==='buca'&&h.side===u.side&&h.fence===w.id);if(hs.length<2)return;
   const from=hs.sort((a,b)=>dist(u,a)-dist(u,b))[0],to=S.units.find(h=>h.id===from.pair);if(!to||dist(u,from)>60)return;
   u.tun={hole:from.id,pair:to.id,t:0,T:.8,fx:u.x,fy:u.y,tx:to.x,ty:to.y};u.underground=true}
@@ -2957,9 +2959,9 @@ function routeHole(u,tx,ty,S){for(const w of S.units){if(!w.alive||!w.def.wall||
     const yc=ay+(by-ay)*(ax/(ax-bx)),reach=w.def.wall*FENCE_L+14;if(Math.abs(yc)>reach)continue;
     const h=myHole(u,w,S);if(h)return h}
   return null}
-function tunnelGo(u,h,S){const o=S.units.find(x=>x.id===h.pair);if(!o)return;u.tunGo=null;u.tun={hole:h.id,pair:o.id,t:0,T:.8,fx:u.x,fy:u.y,tx:o.x,ty:o.y};u.underground=true}
+function tunnelGo(u,h,S){const o=S.units.find(x=>x.id===h.pair);if(!o||tunRest(u,S))return;u.tunGo=null;u.tun={hole:h.id,pair:o.id,t:0,T:.8,fx:u.x,fy:u.y,tx:o.x,ty:o.y};u.underground=true}
 function tunnelTick(u,S,dt){const T=u.tun;T.t+=dt;const k=Math.min(1,T.t/T.T);u.x=T.fx+(T.tx-T.fx)*k;u.y=T.fy+(T.ty-T.fy)*k;
-  if(k>=1){u.tun=null;u.underground=false;fx(S,u.x,u.y-20,'risale','#ffe6a8')}}
+  if(k>=1){u.tun=null;u.underground=false;u.tunOut=S.t;fx(S,u.x,u.y-20,'risale','#ffe6a8')}}
 // una buca distrutta fa crollare anche l'altra; chi è nella galleria si fa male e risale dove si trova
 function tunnelCollapse(h,S){const o=S.units.find(x=>x.id===h.pair);if(o&&o.alive){o.alive=false;fx(S,o.x,o.y-14,'crolla!','#ffb0a0')}
   for(const u of S.units)if(u.alive&&u.tun&&(u.tun.hole===h.id||u.tun.pair===h.id)){u.tun=null;u.underground=false;fx(S,u.x,u.y-22,'galleria crollata!','#ffb0a0');damage(u,20,S,{side:1-u.side,def:{n:'Crollo'},star:1})}
