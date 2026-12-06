@@ -69,6 +69,7 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .coach p{margin:0;line-height:1.5;font-size:17px}.coachh{margin:0;font-size:21px;line-height:1.2}
 .coachbar{height:6px;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden}.coachbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c230,#ff9f1c);transition:width .3s}
 .ordoff{grid-column:1/-1;justify-self:start;font-size:13px;padding:4px 10px;background:#fff3f0;border-color:#e0a090;color:#8a2a10}.umsub .ordoff{margin-left:6px;vertical-align:middle}
+#readyBtn .rb-back,body.offfield #readyBtn .rb-go{display:none}body.offfield #readyBtn .rb-back{display:inline}body.offfield #readyBtn{background:linear-gradient(180deg,#8fb35a,#5d8a2e)}
 .coachdim{position:fixed;inset:0;pointer-events:none;z-index:55}.coachdim i{position:fixed;background:rgba(12,16,28,.58);backdrop-filter:blur(3px) saturate(.6);-webkit-backdrop-filter:blur(3px) saturate(.6);transition:left .25s,top .25s,width .25s,height .25s}
 .coachring{position:fixed;z-index:75;pointer-events:none;border:4px solid #ffd54a;border-radius:14px;box-shadow:0 0 0 4px rgba(255,213,74,.3),0 0 28px 6px rgba(255,213,74,.65);transition:left .25s,top .25s,width .25s,height .25s;animation:coachring 1.2s ease-in-out infinite}
 @keyframes coachring{50%{box-shadow:0 0 0 8px rgba(255,213,74,.15),0 0 40px 10px rgba(255,213,74,.8)}}
@@ -1309,7 +1310,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <div class="umenu hidden" id="unitMenu" role="dialog" aria-label="Ordini dell'unità"></div>
       <div class="banner hidden" id="banner"><div class="box"><div class="bscore hidden" id="bScore" data-notr></div><h2 id="bTitle"></h2><p id="bText"></p><button class="btn primary" id="bBtn"></button></div></div>
       <div class="ctrl">
-        <button class="btn primary" id="readyBtn">Pronto ▶</button>
+        <button class="btn primary" id="readyBtn"><span class="rb-go">Pronto ▶</span><span class="rb-back">🏟️ Torna al campo</span></button>
         <span id="speedBox" class="hidden" style="display:flex;gap:6px">
           <button class="btn on" data-speed="1">1×</button><button class="btn" data-speed="2">2×</button><button class="btn" data-speed="4">4×</button>
         </span>
@@ -3698,7 +3699,7 @@ function renderAll0(){
   renderTop();
   const p=ME(),shop=G.phase==='shop';
   $('goldN').textContent=p.gold;$('topGoldN').textContent=p.gold;
-  $('readyBtn').classList.toggle('hidden',!shop);document.body.classList.toggle('inbattle',!shop);if(!shop)setPop(null);
+  $('readyBtn').classList.toggle('hidden',!shop);syncReady();document.body.classList.toggle('inbattle',!shop);if(!shop)setPop(null);
   $('speedBox').classList.toggle('hidden',shop||isMP());
   $('rerollBtn').disabled=!shop||p.gold<REROLL;
   for(const id of ['rerollBtn','lockBtn'])$(id).classList.toggle('hidden',!!G.puzzle);// nei puzzle il market è fisso
@@ -3884,8 +3885,13 @@ $('rerollBtn').onclick=()=>{if(!G||G.puzzle){if(G&&G.puzzle)toast('Nei puzzle il
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ordoff]');if(!t||!G||G.phase!=='shop')return;const u=ME().board.find(b=>b.uid===+t.dataset.ordoff);if(!u||!u.order)return;
   const n=ORDERS[u.order]?ORDERS[u.order].n:'';u.order=null;toast(`${UNITS[u.type].n} non ha più l'ordine ${n}: torna a comportarsi come di base.`);renderAll()});
 $('lockBtn').onclick=()=>{if(!G||G.phase!=='shop'||G.puzzle)return;const p=ME();p.locked=!p.locked;toast(p.locked?'Market bloccato: al prossimo round ritrovi queste carte.':'Market sbloccato.');renderAll()};
+// Pronto si preme solo guardando il campo: da market o squadra il pulsante riporta prima al campo (niente Pronto per sbaglio)
+function offField(){if(!G||$('game').classList.contains('hidden'))return false;const c=document.body.classList;if(c.contains('pop-shop')||c.contains('pop-team')||c.contains('pop-pool')||c.contains('pop-intel'))return true;
+  const r=$('arenaSec').getBoundingClientRect(),v=Math.min(r.bottom,innerHeight)-Math.max(r.top,0);return v<Math.min(r.height,innerHeight)*.5}
+function syncReady(){document.body.classList.toggle('offfield',offField())}
+addEventListener('scroll',syncReady,{passive:true});addEventListener('resize',syncReady);
 $('readyBtn').onclick=()=>{
-  if(!G||G.phase!=='shop')return;setPop(null);
+  if(!G||G.phase!=='shop')return;if(offField()){setPop(null);$('arenaSec').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(syncReady,450);syncReady();return}setPop(null);
   const p=ME();
   if(!p.board.some(b=>!b.bench)){toast('Metti almeno un\'unità in campo prima di iniziare.');return}
   if(!p.board.some(b=>!b.bench&&UNITS[b.type].tags.includes('Ladro'))) toast('Attenzione: senza ladri non puoi rubare l\'uovo nemico.');
@@ -5111,10 +5117,10 @@ async function rumbleFinish(place){
   telSend(place===1?1:place<=Math.ceil(G.rmb.N/2)?.5:0);
   const R=G.rmb;G.phase='over';G.finished=true;if(PROFILE&&DB&&CANWRITE&&!G.tutorial){const ach=achMerged();DB.doc('players/'+UID).update({ach}).catch(()=>{})}
   const head=place===1?'Hai vinto la Royal Rumble! 👑':`Sei arrivato ${place}º su ${R.N}`;
-  let note=R.online?'':' Rumble contro i bot: Elo invariato.';
+  let note=!R.online?' Rumble contro i bot: Elo invariato.':!G.ranked?' Rumble amichevole: Elo invariato.':'';
   showBanner(head,`Hai resistito ${G.round} round.${note}`,'Torna al menu',()=>showLobby());
   if(R.online){G.unsub.forEach(f=>f());G.unsub=[];
-    if(PROFILE){const sc=(R.N-place)/(R.N-1),mine=PROFILE.eloRumble??1000,delta=Math.round(40*(sc-.5)),elo=mine+delta;
+    if(PROFILE&&G.ranked){const sc=(R.N-place)/(R.N-1),mine=PROFILE.eloRumble??1000,delta=Math.round(40*(sc-.5)),elo=mine+delta;
       $('bText').textContent=`Hai resistito ${G.round} round. Elo Rumble ${delta>=0?'+':''}${delta} → ${elo}.`;
       try{await DB.doc('players/'+UID).update({eloRumble:elo,gamesRumble:(PROFILE.gamesRumble||0)+1,winsRumble:(PROFILE.winsRumble||0)+(place===1?1:0),games:(PROFILE.games||0)+1})}catch(e){toast('Non sono riuscito a salvare il risultato.')}}}
   renderAll();
@@ -5233,7 +5239,7 @@ async function createRumble(){
   if(!PROFILE||!DB) return;lobbyMsg('Creo la stanza…');let code;
   try{
     for(let i=0;i<5;i++){code=Array.from({length:5},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');if(!(await DB.doc('rooms/'+code).get()).exists)break}
-    await DB.doc('rooms/'+code).set({type:'rumble',host:UID,players:[{uid:UID,nick:PROFILE.nick,elo:eloOf('rumble')}],status:'waiting',seed:Math.floor(Math.random()*2e9),created:Date.now()});
+    await DB.doc('rooms/'+code).set({type:'rumble',ranked:PT==='ranked',host:UID,players:[{uid:UID,nick:PROFILE.nick,elo:eloOf('rumble')}],status:'waiting',seed:Math.floor(Math.random()*2e9),created:Date.now()});
   }catch(e){lobbyMsg('Non riesco a creare la stanza, riprova.');return}
   lobbyMsg('');watchRumbleRoom(code,true);
 }
@@ -5281,7 +5287,7 @@ function watchRumbleRoom(code,host){
   },()=>{});
 }
 function startRumbleOnline(code,d,meIdx){
-  newMatch({mode:'rumble',online:true,bans:bansOf(d),picks:picksOf(d),room:code,seed:+d.seed||1,botBase:d.botBase==null?.5:+d.botBase,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
+  newMatch({mode:'rumble',online:true,ranked:!!d.ranked,bans:bansOf(d),picks:picksOf(d),room:code,seed:+d.seed||1,botBase:d.botBase==null?.5:+d.botBase,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
   const un=DB.collection(`rooms/${code}/rr`).onSnapshot(s=>{if(!G||!G.rmb)return;G.rmb.docs=s.docs.map(x=>x.data());
     for(const d of G.rmb.docs) if(d.round===G.round&&!d.afk) setDeadline(d.at);
     rumbleTry()},()=>{});
@@ -5480,7 +5486,7 @@ function placeOrders(){let box=$('ordBox');if(!box){box=document.createElement('
   const parts=[h,$('ordHint'),$('orders')];
   if(LANDS.matches){if(box.parentNode!==tp)tp.appendChild(box);for(const x of parts)if(x&&x.parentNode!==box)box.appendChild(x)}
   else{for(const x of parts)if(x&&x.parentNode!==sp)sp.appendChild(x);box.remove()}}
-function setPop(w){placeOrders();document.body.classList.toggle('pop-intel',w==='intel');document.body.classList.toggle('pop-pool',w==='pool');document.body.classList.toggle('pop-shop',w==='shop');document.body.classList.toggle('pop-team',w==='team');
+function setPop(w){placeOrders();setTimeout(syncReady,0);document.body.classList.toggle('pop-intel',w==='intel');document.body.classList.toggle('pop-pool',w==='pool');document.body.classList.toggle('pop-shop',w==='shop');document.body.classList.toggle('pop-team',w==='team');
   for(const b of document.querySelectorAll('#quickNav [data-go]'))b.classList.toggle('pop',(w==='shop'&&b.dataset.go==='shopPanel')||(w==='team'&&b.dataset.go==='teamPanel'))}
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-popclose]')){setPop(null);return}
@@ -5712,7 +5718,7 @@ function renderPlay(){
   $('lvlHint').textContent=LVL===1?"Tutti i personaggi Comuni (senza la Capretta) più lo Spazzino, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.":LVL===2?'Personaggi Comuni e Non comuni, con i consigli nel market.':'Tutti i personaggi, senza consigli. La partita rapida usa sempre tutti i personaggi.';
   show('botBtn',PT==='bot'&&!R&&!D);show('rumbleBot',PT==='bot'&&R);
   show('roomFriendly',PT==='friendly'&&!R&&!D);show('quickFriendly',PT==='friendly'&&!R&&!D);
-  show('quickRanked',PT==='ranked'&&!R&&!D);show('roomRanked',PT==='ranked'&&!R&&!D);show('rumbleOnline',online&&R);
+  show('quickRanked',PT==='ranked'&&!R&&!D);show('roomRanked',PT==='ranked'&&!R&&!D);show('rumbleOnline',online&&R);$('rumbleOnline').textContent=PT==='ranked'?'👑 Crea Royal Rumble classificata (fino a 8)':'👑 Crea Royal Rumble amichevole (fino a 8)';
   // pulsanti nascosti finché non sono sbloccati
   const rkm=R?'rumble':D?'duo':PM;
   if(!tut)for(const id of ['botBtn','rumbleBot','roomFriendly','quickFriendly','quickRanked','roomRanked','rumbleOnline','duoBot','duoOnline'])show(id,false);

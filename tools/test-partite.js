@@ -68,6 +68,7 @@ const doBans=async(ps)=>{for(let i=0;i<200;i++){let all=true;for(const p of ps){
   for(const p of P.slice(1)){await p.fill('#codeIn',code);await p.click('#joinBtn');await p.waitForTimeout(500)}
   await P[0].waitForFunction(()=>document.querySelectorAll('#rumbleList li').length===3,null,{timeout:20000});
   await P[0].click('#rumbleStart');await doBans(P);for(const p of P) await p.waitForSelector('#game:not(.hidden)');
+  ok(await P[1].evaluate(()=>window.__g().ranked===true),'la Rumble creata da Classificata è classificata anche per chi entra col codice (cambia l\'Elo)');
   for(let r=0;r<3;r++){const live=[];for(const p of P) if(await phase(p)!=='over') live.push(p);
     await playRound(live);
     const s=await Promise.all(live.map(p=>p.evaluate(()=>window.__g().rmb.P.map(x=>x.lives+(x.out?'x':'')).join(' '))));
