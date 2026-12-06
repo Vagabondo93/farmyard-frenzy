@@ -17,7 +17,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   ok((await p.textContent('#pzBox')).includes('Primi passi'),'titoli delle sezioni');
   await p.click('[data-pz="1"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop');
   const st=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];return{gold:me.gold,shop:me.shop.length,P:G.puzzle}});
-  ok(st.gold===st.P.gold&&st.shop===st.P.shop.length,'market e oro fissi del puzzle');
+  ok(st.gold===st.P.gold&&st.shop===st.P.shop.length&&await p.isHidden('#rerollBtn')&&await p.isHidden('#lockBtn'),'market e oro fissi del puzzle, senza Blocca e Rimescola');
   {const r=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];window.__buy(me,0);const b=me.board.find(x=>!x.bench);window.__um(b.uid);
     const el=document.getElementById('unitMenu');const n=el.querySelectorAll('[data-umo]').length;const txt=el.textContent;const g0=me.gold;
     const fake=document.createElement('button');fake.dataset.ord='assalto';el.appendChild(fake);fake.click();const ord=b.order;

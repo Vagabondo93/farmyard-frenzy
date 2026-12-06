@@ -3690,6 +3690,7 @@ function renderAll0(){
   $('readyBtn').classList.toggle('hidden',!shop);document.body.classList.toggle('inbattle',!shop);if(!shop)setPop(null);
   $('speedBox').classList.toggle('hidden',shop||isMP());
   $('rerollBtn').disabled=!shop||p.gold<REROLL;
+  for(const id of ['rerollBtn','lockBtn'])$(id).classList.toggle('hidden',!!G.puzzle);// nei puzzle il market è fisso
   $('lockBtn').disabled=!shop;$('lockBtn').innerHTML=p.locked?'<img class="bi" src="icons/card/sblocca.webp" alt=""><span>Sblocca</span>':'<img class="bi" src="icons/card/blocca.webp" alt=""><span>Blocca</span>';$('lockBtn').classList.toggle('on',!!p.locked);
   $('shopPanel').style.opacity=shop?1:.55;
   cv.classList.toggle('drag',shop);
@@ -3867,7 +3868,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-sel]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.click()}});
 $('rerollBtn').onclick=()=>{if(!G||G.puzzle){if(G&&G.puzzle)toast('Nei puzzle il market è fisso.');return}const p=ME();if(G.phase!=='shop'||p.gold<REROLL)return;p.gold-=REROLL;p.locked=false;rollShop(p,G.rng,G.round);renderAll()};
-$('lockBtn').onclick=()=>{if(!G||G.phase!=='shop')return;const p=ME();p.locked=!p.locked;toast(p.locked?'Market bloccato: al prossimo round ritrovi queste carte.':'Market sbloccato.');renderAll()};
+$('lockBtn').onclick=()=>{if(!G||G.phase!=='shop'||G.puzzle)return;const p=ME();p.locked=!p.locked;toast(p.locked?'Market bloccato: al prossimo round ritrovi queste carte.':'Market sbloccato.');renderAll()};
 $('readyBtn').onclick=()=>{
   if(!G||G.phase!=='shop')return;setPop(null);
   const p=ME();
