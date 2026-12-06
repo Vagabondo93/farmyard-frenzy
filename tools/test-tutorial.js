@@ -18,7 +18,13 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   const step=()=>p.textContent('#coachStep');
   const next=async()=>{await p.waitForSelector('#coachNext:not(.hidden)');await p.click('#coachNext')};
   await p.click('#tutBtn');await p.waitForSelector('#coach:not(.hidden)');ok(true,'il tutorial parte: '+(await p.textContent('#coachT')).slice(0,60)+'…');
-  await next();await next();await next();await next();await next();
+  await p.waitForTimeout(500);
+  {const d=await p.evaluate(()=>{const d=document.getElementById('coachDim');return{vis:!d.classList.contains('hidden'),full:d.querySelector('i').getBoundingClientRect().height>=innerHeight-2,fs:parseFloat(getComputedStyle(document.getElementById('coachT')).fontSize),h:document.getElementById('coachH').textContent}});
+    ok(d.vis&&d.full&&d.fs>=15&&d.h.length>3,`benvenuto: schermo oscurato e sfocato, fumetto grande con titolo «${d.h}» (${d.fs}px)`)}
+  await next();await p.waitForTimeout(500);
+  {const r=await p.evaluate(()=>{const ring=document.getElementById('coachRing').getBoundingClientRect(),f=document.getElementById('field').getBoundingClientRect();return{w:ring.width,fw:f.width,left:ring.left-f.left}});
+    ok(r.w>40&&r.w<r.fw/3&&r.left<r.fw/3,`il riquadro luminoso illumina solo il tuo nido, non tutto il campo (${Math.round(r.w)} su ${Math.round(r.fw)} px)`)}
+  await next();await next();await next();await next();await next(); // l'uovo da rubare, market, oro, la regola d'oro
   // prova a rompere il tutorial: Pronto, Rimescola e i Topi al posto della Faina devono essere bloccati
   await p.evaluate(()=>{document.getElementById('readyBtn').click();document.getElementById('rerollBtn').click();const c=document.querySelector('[data-shopcard="2"]');if(c)c.click()});await p.waitForTimeout(300);
   ok(await p.evaluate(()=>window.__g().phase==='shop'&&window.__g().players[0].board.length===0&&window.__g().players[0].shop[0]==='faina'&&document.getElementById('cardModal').classList.contains('hidden')),'nel tutorial non si può premere Pronto, rimescolare o comprare altro prima del passaggio richiesto');
@@ -26,6 +32,7 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   ok(await p.evaluate(()=>window.__g().players[0].board.map(b=>b.type).join()==='faina,tacchino'),'comprati Faina e Tacchino');
   await next(); // squadra
   await next(); // salta il trascinamento
+  await next(); // il bot sceglie di nascosto
   await p.click('#readyBtn');
   // come chi guarda la battaglia senza toccare "Avanti" sul fumetto della velocità: a fine round il tutorial deve andare avanti da solo
   await p.waitForFunction(()=>window.__g().phase==='battle',null,{timeout:20000});
@@ -36,10 +43,16 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   await next();
   await p.click('[data-shopcard="0"]');await shopBuy(p);await p.click('[data-shopcard="1"]');await shopBuy(p);
   ok(await p.evaluate(()=>window.__g().players[0].board.some(b=>b.type==='faina'&&b.star===2)),'tre Faine unite in una Faina ★★');
+  await next();await next(); // gli ordini, leggi il campo
   await p.waitForFunction(()=>document.getElementById('coachT').textContent.includes('selezionarla'));
-  await p.click('#board [data-sel]');await p.click('[data-ord="scatto"]');
-  ok(await p.evaluate(()=>window.__g().players[0].board.some(b=>b.order==='scatto')),'ordine Scatto dato');
-  await next();await next();await next();await next(); // market, blocca, rimescola, panchina
+  await p.click('#board [data-sel]');await p.waitForTimeout(500);
+  {const r=await p.evaluate(()=>{const ring=document.getElementById('coachRing').getBoundingClientRect(),o=document.querySelector('[data-ord="fianco"]').getBoundingClientRect();return Math.abs(ring.left+8-o.left)<12&&Math.abs(ring.top+8-o.top)<12});
+    ok(r,'il riquadro luminoso va sull\'ordine Aggiramento')}
+  await p.click('[data-ord="scatto"]');await p.waitForTimeout(200);
+  ok(await p.evaluate(()=>!window.__g().players[0].board.some(b=>b.order)),'un ordine diverso da quello spiegato (Scatto) è bloccato');
+  await p.click('[data-ord="fianco"]');
+  ok(await p.evaluate(()=>window.__g().players[0].board.some(b=>b.type==='faina'&&b.order==='fianco')),'ordine Aggiramento dato alla Faina');
+  await next();await next();await next();await next();await next(); // ordine dato, market, blocca, rimescola, panchina
   await p.click('#readyBtn');await p.waitForFunction(()=>window.__g().phase==='battle',null,{timeout:20000});await p.click('[data-speed="4"]');
   await p.waitForFunction(()=>['result','over'].includes(window.__g().phase),null,{timeout:120000});
   ok((await p.textContent('#bBtn')).includes('menu'),'fine del tutorial: '+await p.textContent('#coachT'));

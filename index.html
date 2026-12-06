@@ -64,9 +64,15 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa;margin-right:6px;vertical-align:1px}.dot.on{background:#3fae3f}
 .coach{position:fixed;z-index:60;}
 #cardModal{z-index:70}
-.coach{width:min(340px,calc(100vw - 16px));background:var(--panel);border:3px solid #f2c230;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.35);display:grid;gap:8px}
-.coach p{margin:0;line-height:1.45}.coachtop{display:flex;justify-content:space-between;align-items:center}
-.coach-hl{outline:4px solid #f2c230!important;outline-offset:3px;border-radius:12px;position:relative;z-index:5;animation:coachpulse 1.2s ease-in-out infinite}
+.coach{width:min(400px,calc(100vw - 16px));background:var(--panel);border:4px solid #f2c230;border-radius:18px;padding:14px 16px;box-shadow:0 0 0 4px rgba(242,194,48,.35),0 16px 40px rgba(0,0,0,.5);display:grid;gap:8px;animation:coachin .25s ease-out}
+@keyframes coachin{from{transform:translateY(8px) scale(.97);opacity:.4}}
+.coach p{margin:0;line-height:1.5;font-size:17px}.coachh{margin:0;font-size:21px;line-height:1.2}
+.coachbar{height:6px;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden}.coachbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c230,#ff9f1c);transition:width .3s}
+.coachdim{position:fixed;inset:0;pointer-events:none;z-index:55}.coachdim i{position:fixed;background:rgba(12,16,28,.58);backdrop-filter:blur(3px) saturate(.6);-webkit-backdrop-filter:blur(3px) saturate(.6);transition:left .25s,top .25s,width .25s,height .25s}
+.coachring{position:fixed;z-index:75;pointer-events:none;border:4px solid #ffd54a;border-radius:14px;box-shadow:0 0 0 4px rgba(255,213,74,.3),0 0 28px 6px rgba(255,213,74,.65);transition:left .25s,top .25s,width .25s,height .25s;animation:coachring 1.2s ease-in-out infinite}
+@keyframes coachring{50%{box-shadow:0 0 0 8px rgba(255,213,74,.15),0 0 40px 10px rgba(255,213,74,.8)}}
+@media (prefers-reduced-motion:reduce){.coachring,.coach{animation:none}.coachdim i,.coachring{transition:none}}.coachtop{display:flex;justify-content:space-between;align-items:center}
+.coach-hl{position:relative;z-index:5}
 @keyframes coachpulse{50%{outline-color:#ffe680}}
 @media (prefers-reduced-motion:reduce){.coach-hl{animation:none}}
 .chatlog{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;font-size:14px;line-height:1.35}
@@ -919,9 +925,9 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   #readyBtn{padding:9px 16px!important;font-size:16px!important}
   /* tutorial: fumetto compatto fisso nella colonna di destra, le finestre gli lasciano spazio */
   #coach.coach{position:fixed!important;left:auto!important;top:auto!important;right:max(8px,env(safe-area-inset-right,0px))!important;bottom:8px!important;
-    width:min(300px,35vw)!important;max-height:calc(100dvh - 70px);overflow:auto;padding:8px 10px;gap:6px;z-index:80}
-  #coach #coachT{font-size:13px;line-height:1.35;margin:0}#coach .btn{padding:7px 10px;font-size:14px}
-  body:has(#coach:not(.hidden)) #game>#shopPanel,body:has(#coach:not(.hidden)) #game>#teamPanel{right:calc(min(300px,35vw) + 16px)}
+    width:min(360px,38vw)!important;max-height:calc(100dvh - 70px);overflow:auto;padding:10px 12px;gap:6px;z-index:80}
+  #coach #coachT{font-size:15px;line-height:1.4;margin:0}#coach .coachh{font-size:18px}#coach .btn{padding:8px 12px;font-size:15px}
+  body:has(#coach:not(.hidden)) #game>#shopPanel,body:has(#coach:not(.hidden)) #game>#teamPanel{right:calc(min(360px,38vw) + 16px)}
   body:has(#coach:not(.hidden)) #shopPanel #shop.compact{grid-template-columns:repeat(3,minmax(0,1fr))}body:has(#coach:not(.hidden)) #shopPanel .ords{grid-template-columns:repeat(4,minmax(0,1fr))}
   body.inbattle #game .quicknav,body:has(.modal:not(.hidden):not(#rosterModal)) #game .quicknav,body:has(.modal:not(.hidden):not(#rosterModal)) #readyBtn{display:none!important}
   #cardModal{padding:8px!important}
@@ -1196,8 +1202,11 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
     </div>
   </div>
 
+  <div class="coachdim hidden" id="coachDim" aria-hidden="true"><i></i><i></i><i></i><i></i></div><b class="coachring hidden" id="coachRing" aria-hidden="true"></b>
   <div class="coach hidden" id="coach" role="dialog" aria-live="polite" aria-label="Tutorial">
     <div class="coachtop"><span class="pill" id="coachStep"></span><button class="linkbtn" id="coachExit">Esci dal tutorial</button></div>
+    <div class="coachbar"><i id="coachBar"></i></div>
+    <h3 id="coachH" class="coachh"></h3>
     <p id="coachT"></p>
     <button class="btn primary hidden" id="coachNext">Avanti ›</button>
   </div>
@@ -5313,32 +5322,61 @@ function tutorialShop(){
   bot.board=(R1?[{type:'topi',px:330,py:270}]:[{type:'topi',px:330,py:200},{type:'tacchino',px:110,py:270}]).map((b,i)=>({uid:900+i,star:1,order:null,bench:false,...b}));
 }
 const COACH_STEPS=[
- {el:null,t:"Benvenuto in Farmyard Frenzy! Ogni squadra ha un uovo d'oro nel suo nido. Tu compri i personaggi al market e li schieri, poi gli automi combattono da soli: devono rubare l'uovo avversario e difendere il tuo. Ti guido in una partita di prova di due round.",next:true},
- {el:'#field',egg:0,t:"Questo è il campo. Qui a sinistra c'è il tuo nido con il tuo uovo d'oro: è quello da difendere.",next:true},
- {el:'#field',egg:1,t:"A destra c'è il nido del bot con il suo uovo: è quello da rubare e portare nel tuo nido. Ogni uovo portato a casa è una presa: vince chi arriva prima al numero di prese.",next:true},
- {el:'#shop',t:"Questo è il market: a ogni round ricevi oro e compri personaggi. Ogni carta mostra costo, ruolo, statistiche e contro chi è forte o debole.",next:true},
- {el:'#goldPill',t:"Qui vedi quanto oro hai: ora 4.",next:true},
- {el:'[data-shopcard="0"]',t:"Compra la Faina: è una ladra veloce che va a rubare l'uovo nemico. Tocca la sua icona e poi Compra.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'faina',wait:()=>ME().board.some(b=>b.type==='faina')},
- {el:'[data-shopcard="1"]',t:"Ora compra il Tacchino: un difensore che resta vicino al tuo uovo e rallenta i ladri. Tocca la sua icona e poi Compra.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'tacchino',wait:()=>ME().board.some(b=>b.type==='tacchino')},
- {el:'#board',t:"Questa è la tua squadra: le unità che compri scendono in campo, fino a 7. Le altre vanno in panchina.",next:true},
- {el:'#field',unit:'faina',t:"Trascina la Faina sul campo un po' più avanti, verso il centro: ognuno parte da dove lo metti.",start:()=>{const f=ME().board.find(b=>b.type==='faina');COACH.px=f?f.px:0},wait:()=>{const f=ME().board.find(b=>b.type==='faina');return f&&Math.abs(f.px-COACH.px)>25},next:'Salta'},
- {el:'#readyBtn',allow:['#readyBtn'],t:"Quando sei pronto premi Pronto: le squadre si rivelano e gli automi giocano da soli.",wait:()=>G.phase!=='shop'},
- {el:'#speedBox',t:"Durante la battaglia puoi accelerare il tempo. Passa il mouse o tocca un'unità per vedere cosa sta facendo.",when:()=>G.phase==='battle',pass:()=>['result','over'].includes(G.phase),next:true},
- {el:'#log',t:"Qui la cronaca racconta cosa succede. Guarda come va a finire!",wait:()=>['result','over'].includes(G.phase)},
- {el:'#bBtn',allow:['#bBtn'],t:"Round finito! Vai al market per il secondo round.",wait:()=>G.round===2&&G.phase==='shop'},
- {el:'#shop',t:"Nuovo round, nuovo oro. Vedi le due Faine? Con 3 copie uguali i personaggi si uniscono e diventano ★★, più forti. Tre ★★ fanno una ★★★ con un potere speciale.",next:true},
- {el:'#shop',t:"Compra le due Faine: insieme a quella che hai già diventano una Faina ★★.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'faina',wait:()=>ME().board.some(b=>b.type==='faina'&&b.star>=2)},
- {el:'#board',t:"Ecco la tua Faina ★★! Ora gli ordini: tocca la Faina nella tua squadra per selezionarla.",allow:['[data-sel]'],wait:()=>{const u=ME().board.find(b=>b.uid===G.sel);return !!u}},
- {el:'#orders',t:"Poi tocca un ordine, per esempio Scatto (+20% velocità). Ogni ordine costa 1 oro e cambia come si comporta l'unità.",allow:['[data-sel]','[data-ord]','[data-umo]','#umBuy','.umfoot'],wait:()=>ME().board.some(b=>b.order)},
- {el:'#shop',t:"A ogni nuovo round il market si ricarica con personaggi nuovi, scelti a caso.",next:true},
- {el:'#lockBtn',t:"Se ti piacciono le carte rimaste, premi Blocca: al prossimo round le ritrovi, e si riempiono solo i posti delle carte che hai comprato.",next:true},
- {el:'#rerollBtn',t:"Con Rimescola invece cambi subito tutte le carte del market, per 1 oro.",next:true},
- {el:'#bench',t:"Questa è la panchina: le unità in più aspettano qui senza scendere in campo, ma contano per unire le copie ★★. Puoi trascinarle tra squadra e panchina.",next:true},
- {el:'#readyBtn',allow:['#readyBtn'],t:"Premi Pronto per l'ultimo round del tutorial.",wait:()=>G.phase!=='shop'},
- {el:'#field',t:"Ultimo round: guarda la tua Faina ★★ all'opera.",wait:()=>['result','over'].includes(G.phase)},
- {el:'#bBtn',allow:['#bBtn'],t:"Bravo, hai finito il tutorial! Ora puoi giocare contro il bot, online con gli amici o nella Royal Rumble.",wait:()=>false},
+ {h:'🥚 Benvenuto!',t:"In Farmyard Frenzy non muovi tu i personaggi: li compri al market, li metti in campo e dai loro gli ordini. Poi la battaglia va avanti da sola. Vince chi prepara la squadra migliore. Ti guido in una partita di prova di due round.",next:true},
+ {h:'🏠 Il tuo uovo',el:'#field',egg:0,area:()=>({x:HOME[0].x-80,y:HOME[0].y-80,w:160,h:160}),t:"Questo è il tuo nido, con il tuo uovo d'oro. Se un ladro nemico lo porta nel suo nido, il bot fa una presa: è quello da difendere.",next:true},
+ {h:"🎯 L'uovo da rubare",el:'#field',egg:1,area:()=>({x:HOME[1].x-80,y:HOME[1].y-80,w:160,h:160}),t:"Questo è il nido del bot. Porta il suo uovo nel tuo nido e fai una presa. Vince chi arriva prima al numero di prese.",next:true},
+ {h:'🛒 Il market',el:'#shop',t:"Qui compri i personaggi. Ogni carta ha il costo in oro e un ruolo: i Ladri rubano l'uovo, i Difensori lo proteggono, gli Attaccanti cacciano i nemici, Controllo e Supporto aiutano la squadra.",next:true},
+ {h:"💰 L'oro",el:'#goldPill',t:"Hai 4 oro. A ogni round ne ricevi di nuovo, un po' di più ogni volta, e chi perde il round ne prende 1 in più. L'oro che non spendi non passa al round dopo: usalo tutto.",next:true},
+ {h:"⚖️ La regola d'oro",el:'#shop',t:"Una squadra che vince ha sempre due metà: chi ruba e chi difende. Senza Ladri non fai mai prese; senza Difensori il bot si prende il tuo uovo. Ora compriamo uno per tipo.",next:true},
+ {h:'🦡 Compra un Ladro',el:['#cmBuy:not(.hidden) [data-buy]','[data-shopcard="0"]'],t:"Tocca la Faina: costa 2 oro. È una Ladra velocissima: corre all'uovo nemico, lo prende e lo riporta a casa.",
+  alt:{on:'#cardModal:not(.hidden)',t:"Questa è la scheda della Faina: costo, ruolo, statistiche e contro chi è forte o debole. Leggila sempre prima di comprare. Ora premi Compra."},
+  allow:['[data-shopcard]','[data-buy]'],buyOnly:'faina',wait:()=>ME().board.some(b=>b.type==='faina')},
+ {h:'🦃 Compra un Difensore',el:['#cmBuy:not(.hidden) [data-buy]','[data-shopcard="1"]'],t:"Ora il Tacchino, 2 oro: è un Difensore. Resta vicino al tuo uovo, attira su di sé gli attacchi e rallenta i ladri nemici.",
+  alt:{on:'#cardModal:not(.hidden)',t:"Il Tacchino non ruba: protegge. Insieme alla Faina hai una squadra completa, che ruba e difende. Premi Compra."},
+  allow:['[data-shopcard]','[data-buy]'],buyOnly:'tacchino',wait:()=>ME().board.some(b=>b.type==='tacchino')},
+ {h:'👥 La tua squadra',el:'#board',t:"Ecco la tua squadra: i personaggi che compri scendono in campo, fino a 7. Gli altri restano in panchina.",next:true},
+ {h:'✋ Il posizionamento',el:'#field',area:()=>({x:0,y:0,w:W/2,h:H}),unit:'faina',t:"Ognuno parte da dove lo metti. Trascina la Faina più avanti, verso il centro: arriverà prima all'uovo nemico.",start:()=>{const f=ME().board.find(b=>b.type==='faina');COACH.px=f?f.px:0},wait:()=>{const f=ME().board.find(b=>b.type==='faina');return f&&Math.abs(f.px-COACH.px)>25},next:'Salta'},
+ {h:'🙈 Il bot sceglie di nascosto',el:'#field',area:()=>({x:W/2,y:0,w:W/2,h:H}),t:"La squadra del bot la vedi solo quando premi Pronto: anche lui ha scelto di nascosto. Dopo ogni round invece resta visibile, così puoi rispondere comprando chi la batte.",next:true},
+ {h:'▶️ Pronto!',el:'#readyBtn',allow:['#readyBtn'],t:"Quando sei pronto premi Pronto: le squadre si rivelano e gli automi giocano da soli.",wait:()=>G.phase!=='shop'},
+ {h:'⏩ La battaglia',el:'#speedBox',t:"Durante la battaglia puoi accelerare il tempo. Passa il mouse o tocca un personaggio per vedere cosa sta facendo.",when:()=>G.phase==='battle',pass:()=>['result','over'].includes(G.phase),next:true},
+ {h:'📜 La cronaca',el:'#log',t:"Qui la cronaca racconta cosa succede. Guarda come va a finire!",wait:()=>['result','over'].includes(G.phase)},
+ {h:'🔁 Fine del round',el:'#bBtn',allow:['#bBtn'],t:"Round finito! Vai al market per il secondo round.",wait:()=>G.round===2&&G.phase==='shop'},
+ {h:'⭐ Le stelle',el:'#shop',t:"Nuovo round, nuovo oro. Vedi le due Faine? 3 copie uguali si uniscono in una sola ★★, molto più forte. Tre ★★ fanno una ★★★, con un potere speciale.",next:true},
+ {h:'🦡🦡 Unisci le copie',el:['#cmBuy:not(.hidden) [data-buy]','[data-shopcard="0"]','[data-shopcard="1"]'],t:"Compra le due Faine: insieme a quella che hai già diventano una Faina ★★.",allow:['[data-shopcard]','[data-buy]'],buyOnly:'faina',wait:()=>ME().board.some(b=>b.type==='faina'&&b.star>=2)},
+ {h:'🎖️ Gli ordini',el:'#orders',t:"Ora la parte più importante. Ogni personaggio ha un comportamento di base: la Faina va dritta all'uovo, il Tacchino resta in difesa. Con un ordine cambi come si muove o chi attacca. Costa 1 oro e resta finché non lo cambi.",next:true},
+ {h:'🧠 Leggi il campo',el:'#field',area:()=>({x:W/2,y:0,w:W/2,h:H}),t:"I Difensori di solito stanno davanti al loro uovo, al centro, e lì fermano i ladri. Una Ladra che passa dal bordo del campo li evita.",next:true},
+ {h:'👆 Scegli chi comandare',el:'#board',t:"Tocca la Faina ★★ nella tua squadra per selezionarla.",allow:['[data-sel]'],wait:()=>{const u=ME().board.find(b=>b.uid===G.sel);return !!u&&u.type==='faina'}},
+ {h:'↪️ Aggiramento',el:['[data-umo="fianco"]','[data-ord="fianco"]','#orders'],t:"Dai alla Faina l'ordine Aggiramento: passerà dal bordo, lontano dai difensori al centro, e con il 10% di velocità in più.",allow:['[data-sel]','[data-ord="fianco"]','[data-umo="fianco"]','.umfoot'],wait:()=>ME().board.some(b=>b.type==='faina'&&b.order==='fianco')},
+ {h:'✅ Ordine dato',el:'#board',t:"Vedi l'icona sulla Faina? È il suo ordine. Altri ordini utili: Guardia tiene un personaggio vicino al tuo uovo, Scorta protegge un tuo ladro, i Mirini scelgono chi attaccare. Tocca un ordine per leggere cosa fa.",next:true},
+ {h:'🔄 Il market cambia',el:'#shop',t:"A ogni nuovo round il market si ricarica con personaggi nuovi, scelti a caso.",next:true},
+ {h:'🔒 Blocca',el:'#lockBtn',t:"Se ti piacciono le carte rimaste, premi Blocca: al prossimo round le ritrovi, e si riempiono solo i posti delle carte che hai comprato.",next:true},
+ {h:'🎲 Rimescola',el:'#rerollBtn',t:"Con Rimescola invece cambi subito tutte le carte del market, per 1 oro.",next:true},
+ {h:'🪑 La panchina',el:'#bench',t:"Questa è la panchina: chi sta qui non scende in campo, ma conta per unire le copie ★★. Puoi spostare i personaggi tra squadra e panchina.",next:true},
+ {h:'▶️ Ultimo round',el:'#readyBtn',allow:['#readyBtn'],t:"Premi Pronto per l'ultimo round del tutorial.",wait:()=>G.phase!=='shop'},
+ {h:'👀 Guarda',el:'#field',t:"Ultimo round: guarda la tua Faina ★★ girare dal bordo.",wait:()=>['result','over'].includes(G.phase)},
+ {h:'🏆 Finito!',el:'#bBtn',allow:['#bBtn'],t:"Bravo, hai finito il tutorial! Ricorda: chi ruba, chi difende, e un ordine al momento giusto. Ora puoi giocare contro il bot, online con gli amici o nella Royal Rumble.",wait:()=>false},
 ];
 let COACH=null;
+// bersaglio del passaggio: il primo elemento visibile tra quelli indicati (es. il pulsante Compra se la scheda è aperta, altrimenti la carta)
+function coachEl(st){const alt=st.alt&&document.querySelector(st.alt.on);const L=[].concat((alt&&st.alt.el)||st.el||[]);
+  for(const q of L){const e=[...document.querySelectorAll(q)].find(x=>x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden');if(e)return e}
+  for(const q of L){const e=document.querySelector(q);if(e)return e}return null}// nessuno visibile (es. market chiuso sul telefono): il primo che esiste, così si apre la sua finestra
+// rettangolo da illuminare: l'elemento, oppure una zona del campo (nido, metà campo)
+function coachRect(st){const e=coachEl(st);if(!e)return null;const r=e.getBoundingClientRect();
+  if(st.area&&e.id==='field'&&!document.querySelector('#cardModal:not(.hidden)')){const a=st.area(),sx=r.width/W,sy=r.height/H;const x0=Math.max(0,a.x),y0=Math.max(0,a.y),x1=Math.min(W,a.x+a.w),y1=Math.min(H,a.y+a.h);
+    return{left:r.left+x0*sx,top:r.top+y0*sy,right:r.left+x1*sx,bottom:r.top+y1*sy,width:(x1-x0)*sx,height:(y1-y0)*sy}}
+  return r}
+// tutto il resto si scurisce e si sfoca: quattro pannelli attorno al soggetto e un riquadro luminoso
+function coachSpot(){const d=$('coachDim'),ring=$('coachRing'),off=()=>{d.classList.add('hidden');ring.classList.add('hidden')};if(!COACH){off();return}
+  const st=COACH_STEPS[COACH.i];if(!st||$('coach').classList.contains('hidden')){off();return}
+  d.classList.remove('hidden');ring.classList.remove('hidden');const [a,b,c,e]=d.querySelectorAll('i'),r=coachRect(st),px=v=>Math.round(v)+'px';
+  const set=(el,x,y,w,h)=>{el.style.left=px(x);el.style.top=px(y);el.style.width=px(Math.max(0,w));el.style.height=px(Math.max(0,h))};
+  if(!r){set(a,0,0,innerWidth,innerHeight);set(b,0,0,0,0);set(c,0,0,0,0);set(e,0,0,0,0);ring.style.display='none';return}
+  const p=8,x0=Math.max(0,r.left-p),y0=Math.max(0,r.top-p),x1=Math.min(innerWidth,r.right+p),y1=Math.min(innerHeight,r.bottom+p);
+  set(a,0,0,innerWidth,y0);set(b,0,y1,innerWidth,innerHeight-y1);set(c,0,y0,x0,y1-y0);set(e,x1,y0,innerWidth-x1,y1-y0);
+  ring.style.display='block';set(ring,x0,y0,x1-x0,y1-y0)}
+document.body.appendChild($('coachDim'));document.body.appendChild($('coachRing'));// fuori dal contenitore principale, che nella vista compatta nasconde tutto tranne campo e finestre
+(function coachLoop(){try{coachSpot()}catch(err){if(!coachLoop.e){coachLoop.e=1;console.warn('coachSpot',err)}}requestAnimationFrame(coachLoop)})();
 // durante il tutorial si può fare solo quello che chiede il passaggio in corso (più guardare carte, aprire pannelli e cambiare velocità),
 // così non si salta un acquisto, non si vende la Faina e non si rimescola il market perdendo le carte che servono
 document.addEventListener('click',e=>{if(!COACH||!G||!G.tutorial)return;const t=e.target;if(!t.closest||!t.closest('#game,#cardModal,#rosterModal,#unitMenu,#banner'))return;
@@ -5348,7 +5386,7 @@ document.addEventListener('click',e=>{if(!COACH||!G||!G.tutorial)return;const t=
   const hit=ok.some(q=>t.closest(q));
   if(hit&&st.buyOnly){const b=t.closest('[data-buy]'),c=t.closest('[data-shopcard]'),i=b?+b.dataset.buy:c?+c.dataset.shopcard:null;if(i!=null&&ME().shop[i]===st.buyOnly)return}
   else if(hit)return;
-  e.preventDefault();e.stopImmediatePropagation();toast('Segui il tutorial: '+st.t);
+  e.preventDefault();e.stopImmediatePropagation();toast('Segui il tutorial: '+(st.h?st.h.replace(/^\S+\s/,''):st.t));
   const box=$('coach');box.classList.remove('coach-shake');void box.offsetWidth;box.classList.add('coach-shake')},true);
 function startGuided(){
   closeTut();if(COACH)endGuided(true);
@@ -5372,21 +5410,22 @@ function coachTick(){
   if(st.when&&!st.when()){box.classList.add('hidden');return}
   if(COACH.shown!==COACH.i){
     COACH.shown=COACH.i;if(st.start)st.start();
-    $('coachT').textContent=st.t;$('coachStep').textContent=`${COACH.i+1}/${COACH_STEPS.length}`;
+    $('coachH').textContent=st.h||'';$('coachStep').textContent=`${COACH.i+1}/${COACH_STEPS.length}`;$('coachBar').style.width=((COACH.i+1)/COACH_STEPS.length*100)+'%';
     const nb=$('coachNext');nb.classList.toggle('hidden',!st.next);nb.textContent=st.next===true?'Avanti ›':st.next||'';
     document.querySelectorAll('.coach-hl').forEach(e=>e.classList.remove('coach-hl'));
-    const tg=st.el&&document.querySelector(st.el);
+    const tg=coachEl(st);
     if(LANDS.matches){setPop(tg&&tg.closest('#shopPanel')?'shop':tg&&tg.closest('#teamPanel')?'team':null);
       const ac=tg&&tg.closest('#sidePanel .acc');if(ac){document.querySelectorAll('#sidePanel .acc').forEach(x=>x.classList.remove('open'));ac.classList.add('open')}}
     if(tg){tg.classList.add('coach-hl');if(!LANDS.matches)tg.scrollIntoView({block:'center',behavior:'smooth'});else{scrollTo(0,0);$('game').scrollTop=0}}
   }
-  const tg=st.el&&document.querySelector(st.el);box.classList.remove('hidden');
+  {const alt=st.alt&&document.querySelector(st.alt.on),tx=alt?st.alt.t:st.t;if($('coachT').dataset.k!==tx){$('coachT').dataset.k=tx;$('coachT').textContent=tx}}
+  const tg=coachEl(st);box.classList.remove('hidden');
   if(tg&&!tg.classList.contains('coach-hl')){document.querySelectorAll('.coach-hl').forEach(e=>e.classList.remove('coach-hl'));tg.classList.add('coach-hl')}
   // il fumetto sta sotto il punto da guardare, o sopra se sotto non c'è spazio
-  const r=tg?tg.getBoundingClientRect():{left:innerWidth/2-150,right:innerWidth/2+150,top:80,bottom:80,width:300,height:0},bw=box.offsetWidth,bh=box.offsetHeight;
+  const r=tg?(coachRect(st)||tg.getBoundingClientRect()):{left:innerWidth/2-150,right:innerWidth/2+150,top:80,bottom:80,width:300,height:0},bw=box.offsetWidth,bh=box.offsetHeight;
   let top=tg?r.bottom+12:Math.max(8,innerHeight/2-bh/2);if(top+bh>innerHeight-8)top=Math.max(8,r.top-bh-12);
   // sul campo il fumetto non deve coprire ciò che indica: sopra o sotto il campo, altrimenti nella metà opposta
-  if(tg&&st.el==='#field'){let fy=null;
+  if(tg&&tg.id==='field'&&!st.area){let fy=null;
     if(st.unit){const u=ME().board.find(b=>b.type===st.unit&&!b.bench);if(u)fy=r.top+u.py/H*r.height}
     else if(st.egg!=null)fy=r.top+HOME[st.egg].y/H*r.height;
     if(r.bottom+12+bh<innerHeight-8)top=r.bottom+12;else if(r.top-bh-12>8)top=r.top-bh-12;
