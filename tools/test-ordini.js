@@ -5,7 +5,7 @@ const ROOT=path.join(__dirname,'..');
 const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1};
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__g=()=>G;window.__t={makeSim:(...a)=>makeSim(...a),step:(...a)=>step(...a),dist:(...a)=>dist(...a)};');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__g=()=>G;window.__t={makeSim:(...a)=>makeSim(...a),step:(...a)=>step(...a),dist:(...a)=>dist(...a),renderAll:()=>renderAll()};');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 (async()=>{
@@ -54,6 +54,30 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
       if(v&&last['d'+u.id]&&v!==last['d'+u.id])flips++;if(v)last['d'+u.id]=v;last[u.id]=u.x}}
     const pz=S.units.find(u=>u.type==='puzzola');return {flips,hp:Math.round(pz.hp),hp0:Math.round(hp0)}});
     ok(r.flips<12&&r.hp<r.hp0,`sul ponte in Nebbia Gatto e Puzzola si affrontano senza fare avanti e indietro (cambi di direzione ${r.flips}, vita Puzzola ${r.hp0}→${r.hp})`)}
+  // Scorta: chi scorta un Ladro con Scatto tiene il passo base del Ladro, non quello potenziato
+  {const r=await p.evaluate(()=>{const g=window.__g(),T=window.__t;
+    g.players[0].ovr=[{uid:1,type:'ladro',star:1,order:'scatto',bench:false,px:60,py:100},{uid:2,type:'mucca',star:1,order:'scorta',bench:false,px:70,py:140}];
+    g.players[1].ovr=[{uid:1,type:'tartaruga',star:1,order:null,bench:false,px:40,py:40}];
+    const S=T.makeSim(5);g.players[0].ovr=null;g.players[1].ovr=null;const l=S.units.find(u=>u.type==='ladro'),c=S.units.find(u=>u.type==='mucca');
+    let mx=0,px=c.x,py=c.y;for(let k=0;k<5*60&&!S.over;k++){T.step(S,1/60);mx=Math.max(mx,Math.hypot(c.x-px,c.y-py)*60);px=c.x;py=c.y}
+    return {mx:Math.round(mx),base:Math.round(Math.max(c.spd,(l.spd0||0)*.95)),boost:Math.round(l.spd)}});
+    ok(r.mx<=r.base*1.02+1&&r.mx<r.boost,`la Scorta non copia lo Scatto del Ladro (velocità massima Mucca ${r.mx}, passo base ${r.base}, Ladro con Scatto ${r.boost})`)}
+  // Togliere un ordine è gratis
+  {await p.click('#menuBtn');if(await p.isVisible('#leaveYes'))await p.click('#leaveYes');await p.evaluate(()=>openPlay('bot','classic'));await p.click('#botBtn');await p.waitForSelector('#game:not(.hidden)');
+   await p.evaluate(()=>{const g=window.__g(),me=g.players[g.me];me.gold=10;me.board.push({uid:991,type:'gatto',star:1,order:'assalto',bench:false,px:200,py:270});g.sel=991;window.__t.renderAll()});
+   const g0=await p.evaluate(()=>window.__g().players[window.__g().me].gold);
+   const btn=await p.$('#orders [data-ordoff]');ok(!!btn,'con un\'unità che ha un ordine compare "Togli l\'ordine" nel pannello ordini');
+   if(btn)await btn.evaluate(e=>e.click());
+   const r=await p.evaluate(()=>{const g=window.__g(),me=g.players[g.me];return {o:me.board.find(b=>b.uid===991).order,gold:me.gold,btn:!!document.querySelector('#orders [data-ordoff]')}});
+   ok(r.o===null&&r.gold===g0&&!r.btn,`l'ordine viene tolto senza spendere oro (ordine ${r.o}, oro ${g0}→${r.gold})`)}
+  // Cacciatrice: +25% ai Selvatici (Umano › Selvatico), nessun bonus ai Domestici
+  {const r=await p.evaluate(()=>{const g=window.__g(),T=window.__t;
+    const hit=t=>{g.players[0].ovr=[{uid:1,type:'cacciatore',star:1,order:'attesa',bench:false,px:300,py:270},{uid:2,type:'ladro',star:1,order:'attesa',bench:false,px:60,py:60}];
+      g.players[1].ovr=[{uid:1,type:t,star:1,order:'attesa',bench:false,px:420,py:270},{uid:2,type:'tartaruga',star:1,order:'attesa',bench:false,px:40,py:40}];
+      const S=T.makeSim(9);g.players[0].ovr=null;g.players[1].ovr=null;const e=S.units.find(u=>u.side===1&&u.type===t);let h=e.hp,first=0;
+      for(let k=0;k<6*60&&!S.over&&!first;k++){T.step(S,1/60);if(e.hp<h)first=h-e.hp;h=e.hp}return first};
+    return {lupo:hit('lupo'),cane:hit('gatto')}});
+    ok(r.lupo>0&&r.cane>0&&Math.abs(r.lupo/r.cane-1.25)<.06,`la Cacciatrice fa +25% ai Selvatici: colpo al Lupo ${r.lupo.toFixed(1)}, al Gatto (Domestico) ${r.cane.toFixed(1)}`)}
   // Asino: esca che si difende
   console.log('Asino');
   await p.click('#menuBtn');if(await p.isVisible('#leaveYes'))await p.click('#leaveYes');await p.evaluate(()=>openPlay('bot','classic'));await p.click('#botBtn');await p.waitForSelector('#game:not(.hidden)');

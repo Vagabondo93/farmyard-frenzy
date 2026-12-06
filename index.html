@@ -68,6 +68,7 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 @keyframes coachin{from{transform:translateY(8px) scale(.97);opacity:.4}}
 .coach p{margin:0;line-height:1.5;font-size:17px}.coachh{margin:0;font-size:21px;line-height:1.2}
 .coachbar{height:6px;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden}.coachbar i{display:block;height:100%;background:linear-gradient(90deg,#f2c230,#ff9f1c);transition:width .3s}
+.ordoff{grid-column:1/-1;justify-self:start;font-size:13px;padding:4px 10px;background:#fff3f0;border-color:#e0a090;color:#8a2a10}.umsub .ordoff{margin-left:6px;vertical-align:middle}
 .coachdim{position:fixed;inset:0;pointer-events:none;z-index:55}.coachdim i{position:fixed;background:rgba(12,16,28,.58);backdrop-filter:blur(3px) saturate(.6);-webkit-backdrop-filter:blur(3px) saturate(.6);transition:left .25s,top .25s,width .25s,height .25s}
 .coachring{position:fixed;z-index:75;pointer-events:none;border:4px solid #ffd54a;border-radius:14px;box-shadow:0 0 0 4px rgba(255,213,74,.3),0 0 28px 6px rgba(255,213,74,.65);transition:left .25s,top .25s,width .25s,height .25s;animation:coachring 1.2s ease-in-out infinite}
 @keyframes coachring{50%{box-shadow:0 0 0 8px rgba(255,213,74,.15),0 0 40px 10px rgba(255,213,74,.8)}}
@@ -1859,8 +1860,8 @@ const UNITS={
    d:"Provocazione 78. Ostacolo: rallenta tutti i ladri che gli passano accanto, Faina compresa. Ogni colpo stordisce per un attimo.",beats:'Faina, Ladro, Talpa, Assassino',loses:'Cacciatrice, Gazza, Mais'},
  ladro:{n:'Ladro',i:'🦹',t:2,tags:['Umano','Ladro'],hp:80,dmg:0,spd:66,carry:1,role:'thief',invis:7,
    d:"Invisibile per 7 s. Con l'uovo: velocità piena. Rivelato dal Corvo.",beats:'Cane, Cacciatrice',loses:'Poliziotto, Assassino, Corvo'},
- cacciatore:{n:'Cacciatrice',i:'🤠',t:1,cost:4,tags:['Umano','Tiratore'],hp:45,dmg:9,spd:40,rng:155,cd:1.55,ranged:true,role:'hunter',prio:{Animale:4},bonus:{Animale:1.25},
-   d:"Tiratrice, gittata 155. Colpisce i Volanti. Caccia gli Animali: priorità e +25% danno.",beats:'Animali, Corvo',loses:'Assassino, Ladro'},
+ cacciatore:{n:'Cacciatrice',i:'🤠',t:1,cost:4,tags:['Umano','Tiratore'],hp:45,dmg:9,spd:40,rng:155,cd:1.55,ranged:true,role:'hunter',prio:{Animale:4},bonusCat:{selvatico:1.25},
+   d:"Tiratrice, gittata 155. Colpisce i Volanti. Caccia gli Animali: li prende di mira per primi. Umano: +25% di danno ai Selvatici.",beats:'Selvatici, Corvo',loses:'Assassino, Ladro'},
  corvo:{n:'Corvo',i:'🐦',t:2,tags:['Animale','Volante'],hp:26,dmg:4,spd:85,rng:16,cd:.9,flying:true,role:'scout',guardR:200,reveal:115,prio:{Ladro:5},
    d:"Volante. Resta sopra il tuo uovo. Rivela 115: scopre gli invisibili e fa riemergere gli scavatori. Lo colpiscono solo tiratori e volanti.",beats:'Talpa, Ladro, Gazza',loses:'Cacciatrice, Poliziotto, Spaventapasseri, Mais'},
  gazza:{n:'Gazza ladra',i:'🪶',t:2,tags:['Animale','Volante','Ladro'],hp:30,dmg:0,spd:78,carry:.55,flying:true,role:'thief',
@@ -1880,7 +1881,7 @@ const UNITS={
  oca:{n:'Oca',i:'🪿',t:1,cost:3,tags:['Animale','Guardiano'],hp:60,dmg:4,spd:62,rng:18,cd:.9,role:'guard',guardR:150,alarm:170,hitAir:true,swim:true,
    d:"Allarme 170: quando vede un ladro, i difensori alleati vicini vanno +35% veloci per 3 s. Colpisce i Volanti. Nuota: in Nebbia attraversa il ruscello (più lenta in acqua).",beats:'Ladro, Faina, Topi, Gazza',loses:'Assassino, Volpe, Lupo'},
  gatto:{n:'Gatto',i:'🐈',t:2,tags:['Animale','Guardiano'],hp:48,dmg:6,spd:80,rng:18,cd:.75,role:'center',guardR:200,fullSlow:.1,prio:{Piccolo:6,Ladro:2},bonus:{Piccolo:1.4},hearUnder:75,
-   d:"Presidia il centro. Caccia gli animali piccoli (Topi, Faina, Talpa, Lepre, Puzzola): +40% danno. Udito 75: fa riemergere gli scavatori. Sazio: −10% velocità per ogni animale piccolo eliminato.",beats:'Topi, Faina, Talpa',loses:'Cane, Lupo, Cacciatrice'},
+   d:"Presidia il centro. Caccia gli animali piccoli (Topi, Faina, Talpa, Lepre, Puzzola): +40% danno. Udito 75: fa riemergere gli scavatori. Sazio: −10% velocità per ogni animale piccolo eliminato.",beats:'Topi, Faina, Talpa',loses:'Cane, Lupo'},
  mucca:{n:'Mucca',i:'🐄',t:1,cost:2,minRound:3,tags:['Animale','Guardiano'],hp:370,dmg:9,spd:38,rng:20,cd:1.1,role:'guard',guardR:120,push:62,block:true,
    d:"Muro: tanta vita, molto lenta, resta vicino all'uovo. Spinta: allontana i nemici che le passano accanto. Ostacolo: rallenta molto i ladri.",beats:'Ladro, Topi, Toro',loses:'Gazza, Cacciatrice, Mais'},
  lupo:{n:'Lupo',i:'🐺',t:1,cost:4,minRound:2,tags:['Animale','Killer'],hp:55,dmg:8,spd:90,rng:18,cd:.8,role:'hunter',advance:true,prio:{Guardiano:5},bonus:{Guardiano:1.6},bonusType:{asino:1.6},
@@ -2450,6 +2451,7 @@ function spawn(b,side,id){
   // i ladri crescono di più con le stelle (più vita e più velocità): a fine partita riescono a sfondare e le partite si chiudono prima
   const thf=roleOf(b.type)==='thief',TS=thiefStar(b.star);
   let hp=d.hp*(thf?TS.hp:sm)*(G&&G.variant==='fog'&&G.mode!=='duo'&&d.fogHp?d.fogHp:1),spd=d.spd*(thf?TS.spd:b.star===3?1.15:st?1.08:1),dmg=d.dmg*sm;
+  const spd0=spd;// velocità senza gli ordini: la Scorta tiene questo passo, non quello di Scatto
   if(b.order==='scatto'){spd*=1.2;hp*=.75} if(b.order==='corazza'){hp*=1.4;spd*=.85}
   if(b.order==='scorta'&&d.role!=='thief'&&d.role!=='static')hp*=1.2; if(b.order==='guardia')hp*=1.2;
   if(b.order==='mirinoO')d=Object.assign({},d,{bonus:Object.assign({},d.bonus||{},{Esca:((d.bonus||{}).Esca||1)*1.5})});
@@ -2465,7 +2467,7 @@ function spawn(b,side,id){
   if(b.order==='scorta'&&role!=='static'&&role!=='thief'){role='escort';leash=130} // Scorta prevale sul posizionamento automatico del personaggio
   if(b.order==='centro'&&role!=='static'&&role!=='thief'){role='center';leash=170}
   const x=side===0?b.px:W-b.px;
-  return{id,side,buid:b.uid??null,type:b.type,def:d,star:b.star,order:b.order,x,y:b.py,sx:x,sy:b.py,hp,maxHp:hp,spd,dmg,cd:0,alive:true,carrying:null,
+  return{id,side,buid:b.uid??null,type:b.type,def:d,star:b.star,order:b.order,x,y:b.py,sx:x,sy:b.py,hp,maxHp:hp,spd,spd0,dmg,cd:0,alive:true,carrying:null,
     disguised:!!d.disguise,lives:d.lives||0,boostT:0,chargeT:0,chargeCd:0,stun:0,snare:0,invis:Math.max(d.invis?d.invis+(st?2:0):0,b.order==='mimetica'?4:0),underground:!!d.burrow,wait:b.order==='attesa'?4:0,flankOut:false,flankBack:false,
     retreat:false,role,leash,prio,face:side===0?1:-1,hit:0,lunge:0,trapT:1.5};
 }
@@ -2706,7 +2708,7 @@ function moveTo(u,tx,ty,dt,S){
   if(u.def.digger&&!(u.digCd>0)&&!u.tun&&!u.underground&&!u.digWait&&u.carrying===null&&!tunRest(u,S)){const w=crossFences(u,tx,ty,S)[0];
     if(w&&fenceDist(w,u.x,u.y)<45&&!myHole(u,w,S)){digTunnel(u,w,S);return}}
   let sp=u.spd; if(u.order==='fianco')sp*=1.1; if(u.gSlowT>0)sp*=1-(u.gSlow||0);
-  if(u.order==='scorta'&&u.role==='escort'){const a=allyThief(u,S);if(a&&dist(u,a)<160)sp=Math.max(sp,a.spd*.95)}// la scorta tiene il passo del ladro
+  if(u.order==='scorta'&&u.role==='escort'){const a=allyThief(u,S);if(a&&dist(u,a)<160)sp=Math.max(sp,(a.spd0||a.spd)*.95)}// la scorta tiene il passo del ladro, ma non ne copia gli ordini di velocità (Scatto, Aggiramento)
   if(u.carrying!==null||u.fake) sp*=(u.star===2&&u.def.carry2)||u.def.carry||1;
   if(u.boostT>0) sp*=u.boostMul||1.3; if(u.chargeT>0) sp*=2.6;
   if(u.fed) sp*=Math.max(.7,1-u.def.fullSlow*u.fed);
@@ -3716,6 +3718,7 @@ function renderAll0(){
   $('orders').innerHTML=ordGrouped(Object.keys(ORDERS).filter(k=>(!selU||ordOK(selU.type,k))&&(!G.puzzle||(G.puzzle.orders||[]).includes(k))),k=>{const d=ORDERS[k];return `<button class="ord${selU&&selU.order===k?' cur':''}" data-ord="${k}" ${!shop||p.gold<ORDER_COST||!selU?'disabled':''}>
       <span class="cost">${ORDER_COST}</span><span class="ic">${OIC(d)}</span>
       <span class="nm">${d.n}</span><span class="ds">${d.d}</span></button>`});
+  if(selU&&selU.order&&ORDERS[selU.order]&&shop)$('orders').insertAdjacentHTML('afterbegin',`<button class="btn ordoff" data-ordoff="${selU.uid}">✕ Togli l'ordine ${OIC(ORDERS[selU.order])} ${ORDERS[selU.order].n} · gratis</button>`);
   const field=p.board.filter(b=>!b.bench),bench=p.board.filter(b=>b.bench);
   $('boardCount').textContent=`${field.length}/${MAXB} · tocca un'unità per darle un ordine`;
   $('benchCount').textContent=`${bench.length}/${MAXBENCH} · non scende in campo, ma conta per le copie ★★`;
@@ -3877,6 +3880,9 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{const t=e.target.closest&&e.target.closest('[data-sel]');if(t&&(e.key==='Enter'||e.key===' ')&&e.target===t){e.preventDefault();t.click()}});
 $('rerollBtn').onclick=()=>{if(!G||G.puzzle){if(G&&G.puzzle)toast('Nei puzzle il market è fisso.');return}const p=ME();if(G.phase!=='shop'||p.gold<REROLL)return;p.gold-=REROLL;p.locked=false;rollShop(p,G.rng,G.round);renderAll()};
+// togliere un ordine è gratis (l'oro speso non torna): il personaggio riprende il suo comportamento di base
+document.addEventListener('click',e=>{const t=e.target.closest('[data-ordoff]');if(!t||!G||G.phase!=='shop')return;const u=ME().board.find(b=>b.uid===+t.dataset.ordoff);if(!u||!u.order)return;
+  const n=ORDERS[u.order]?ORDERS[u.order].n:'';u.order=null;toast(`${UNITS[u.type].n} non ha più l'ordine ${n}: torna a comportarsi come di base.`);renderAll()});
 $('lockBtn').onclick=()=>{if(!G||G.phase!=='shop'||G.puzzle)return;const p=ME();p.locked=!p.locked;toast(p.locked?'Market bloccato: al prossimo round ritrovi queste carte.':'Market sbloccato.');renderAll()};
 $('readyBtn').onclick=()=>{
   if(!G||G.phase!=='shop')return;setPop(null);
@@ -3918,7 +3924,7 @@ function renderUnitMenu(){const el=$('unitMenu');
   const p=ME(),b=p.board.find(x=>x.uid===UM&&!x.bench);if(!b){closeUnitMenu();return}
   const d=UNITS[b.type],o=UMO&&ordPz(UMO)&&ORDERS[UMO],oks=Object.keys(ORDERS).filter(k=>ordOK(b.type,k)&&ordPz(k)),noO=d.noOrders||!oks.length;
   el.innerHTML=`<div class="umh">${IC(d)}<b>${d.n}</b><span class="st">${'★'.repeat(b.star)}</span><span class="pill gold">Oro ${p.gold}</span><button class="umx" data-umclose aria-label="Chiudi">✕</button></div>
-    <p class="umsub">${b.order?`Ordine attuale: ${OIC(ORDERS[b.order])} ${ORDERS[b.order].n}`:'Nessun ordine'} · ogni ordine costa ${ORDER_COST} oro</p>
+    <p class="umsub">${b.order?`Ordine attuale: ${OIC(ORDERS[b.order])} ${ORDERS[b.order].n}`:'Nessun ordine'} · ogni ordine costa ${ORDER_COST} oro${b.order?` <button class="btn ordoff" data-ordoff="${b.uid}">✕ Togli · gratis</button>`:''}</p>
     ${d.noOrders?'<p class="umdesc">L\'Asino fa di testa sua: non prende ordini. Scegli bene dove piazzarlo.</p>':!oks.length?'<p class="umdesc">In questo puzzle non si possono dare ordini: conta solo chi compri e dove lo metti.</p>':''}<div class="umgrid${noO?' hidden':''}">${ordGrouped(oks,k=>{const x=ORDERS[k];return `<button data-umo="${k}" class="${k===UMO?'on':''}${b.order===k?' cur':''}" aria-label="${esc(x.n)}">${OIC(x)}<span>${x.n}</span></button>`})}</div>
     <p class="umdesc${noO?' hidden':''}">${o?`<b>${OIC(o)} ${o.n}</b>: ${o.d}`:'Tocca un ordine per vedere cosa fa.'}</p>
     <div class="umfoot">${o?`<button class="btn primary" data-ord="${UMO}" ${p.gold<ORDER_COST||b.order===UMO?'disabled':''}>${b.order===UMO?'Ha già questo ordine':p.gold<ORDER_COST?'Oro insufficiente':`Compra l'ordine · ${ORDER_COST} oro`}</button>`:''}
