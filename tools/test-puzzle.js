@@ -35,10 +35,18 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   // alcuni puzzle per sezione: la soluzione pensata funziona anche nel gioco vero (non solo nel generatore)
   for(const n of process.env.QUICK?[]:await p.evaluate(()=>window.FF_PUZZLES.slice(1).filter(x=>x.sol).map(x=>x.n))){
     await p.evaluate(n=>{document.getElementById('banner').classList.add('hidden');window.__pz(n)},n);await p.waitForFunction(()=>window.__g().phase==='shop');
-    const P=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me],P=G.puzzle;for(const i of P.sol)window.__buy(me,i);return P});
+    const P=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me],P=G.puzzle;for(const s of P.sol){const [i,o,x,y]=[].concat(s);window.__buy(me,i);const u=me.board[me.board.length-1];if(o)u.order=o;if(x!=null){u.px=x;u.py=y}}return P});
     await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
     await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
-    ok((await p.textContent('#banner')).includes('risolto'),`puzzle ${n} (${P.title}) risolto nel gioco con la soluzione pensata`)}
+    const bt=await p.textContent('#banner');ok(bt.includes('risolto'),`puzzle ${n} (${P.title}) risolto nel gioco con la soluzione pensata`);
+    if(P.best)ok(bt.includes(P.win)&&!bt.includes('soluzione migliore'),`puzzle ${n}: con la soluzione migliore (${'★'.repeat(P.best)}) compare il testo di vittoria`)}
+  // vinto spendendo di più: niente testo di vittoria, dice che c'è una soluzione migliore (Bosco Lungo: Capretta + Gufo, ★★)
+  {const n=(await p.evaluate(()=>window.FF_PUZZLES.find(x=>x.title==='Bosco Lungo'))).n;
+    await p.evaluate(n=>{document.getElementById('banner').classList.add('hidden');window.__pz(n)},n);await p.waitForFunction(()=>window.__g().phase==='shop');
+    const P=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me],P=G.puzzle;for(const [i,x,y] of [[1,150,200],[4,150,270]]){window.__buy(me,i);const u=me.board[me.board.length-1];u.px=x;u.py=y}return P});
+    await p.click('#readyBtn');await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
+    await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
+    const bt=await p.textContent('#banner');ok(bt.includes('risolto')&&bt.includes('soluzione migliore')&&!bt.includes(P.win),`Bosco Lungo con Capretta + Gufo (★★): «c'è una soluzione migliore», senza il testo di vittoria`)}
   await p.click('[data-pzmenu]');
 ok(!!(await p.$('#pzBox [data-pz="2"]')),'i puzzle risolti si sbloccano e si contano');
   // editor: piazza personaggi e oggetti, prova il puzzle, scarica il file

@@ -642,5 +642,146 @@
    2,
    4
   ]
+ },
+ {
+  "title": "Bosco Lungo",
+  "desc": "Una Faina con Scatto corre lungo la siepe di cespugli. Hai 6 oro per difendere l'uovo.",
+  "hint": "Nei cespugli si vede poco: serve qualcuno che la avvisti dall'alto, e in fretta.",
+  "win": "Il Gufo vede sopra i cespugli: con Scatto raggiunge la Faina prima che arrivi al nido.",
+  "goal": "defend",
+  "variant": "classic",
+  "gold": 6,
+  "shop": [
+   [
+    "tacchino",
+    2
+   ],
+   [
+    "capretta",
+    1
+   ],
+   [
+    "mucca",
+    1
+   ],
+   [
+    "benefattore",
+    1
+   ],
+   [
+    "gufo",
+    1
+   ],
+   [
+    "mais",
+    1
+   ]
+  ],
+  "orders": [
+   "scatto",
+   "assalto",
+   "mirinoL"
+  ],
+  "mine": [],
+  "enemy": [
+   {
+    "type": "faina",
+    "star": 1,
+    "order": "scatto",
+    "px": 64,
+    "py": 276
+   }
+  ],
+  "props": [
+   {
+    "k": "cespuglio",
+    "x": 845,
+    "y": 263,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 763,
+    "y": 270,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 694,
+    "y": 264,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 620,
+    "y": 273,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 558,
+    "y": 272,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 501,
+    "y": 266,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 439,
+    "y": 267,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 370,
+    "y": 271,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 312,
+    "y": 268,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 232,
+    "y": 259,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 170,
+    "y": 265,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 80,
+    "y": 271,
+    "r": 50
+   },
+   {
+    "k": "cespuglio",
+    "x": 900,
+    "y": 278,
+    "r": 50
+   }
+  ],
+  "seed": 20261204,
+  "best": 3,
+  "sec": 1,
+  "sol": [
+   [
+    4,
+    "scatto",
+    150,
+    270
+   ]
+  ]
  }
 ]
