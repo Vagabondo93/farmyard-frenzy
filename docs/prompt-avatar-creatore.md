@@ -1,25 +1,27 @@
 # Avatar speciali «Creatore» (proposte di puzzle verificate)
 
-Cinque icone per chi manda puzzle che vengono verificati: si sbloccano a 1, 3, 5, 20 e 50 proposte.
-Stesso stile delle altre icone speciali (`icons/avatar/sp/`): medaglia rotonda, cartoon lucido, bordo spesso, 1024×1024.
+Cinque badge esclusivi per chi manda puzzle verificati: si sbloccano a 1, 3, 5, 20 e 50 proposte.
+Tema: **enigmi e indovinelli**. Ognuno è un omaggio a un'opera celebre fatta di enigmi, rifatta con un personaggio diverso di Farmyard Frenzy.
+Tutti hanno la **forma di un pezzo di puzzle**, così si riconoscono a colpo d'occhio tra le altre icone.
+(Nei prompt le opere non sono nominate: i generatori spesso rifiutano i titoli; la scena descritta basta a riconoscerle.)
 
 Una volta generate: salvarle come `icons/avatar/sp/creatore1.webp` … `creatore50.webp` (256×256),
 aggiungerle a `PRECACHE` in `sw.js` e togliere la riga `SPIMG` in `index.html` (ora usa immagini provvisorie).
 
 Stile comune da aggiungere a ogni prompt:
-> Round badge icon for a cartoon farm strategy game, glossy cartoon style, thick golden outline, centered, vibrant colors, soft shading, no text, no background.
+> Jigsaw-puzzle-piece shaped badge icon for a cartoon farm strategy game, cinematic movie-poster lighting, glossy cartoon style, thick outline, vibrant colors, family friendly, centered, no text, no background.
 
-1. **creatore1 · Primo puzzle** (1 proposta)
-   A small yellow chick wearing a tiny carpenter's pencil behind its ear, proudly holding one golden jigsaw puzzle piece, inside a simple round wooden badge with a straw-yellow rim.
+1. **creatore1 · Vuoi fare un gioco?** (1 proposta) · il burattino sul triciclo che propone i suoi giochi · **Ladro**
+   A cartoon burglar (brown flat cap, black eye mask, black-and-white striped sweater, burlap sack) turned into a creepy puppet: white porcelain marionette face with red spiral cheeks and a red bow tie, riding a small rusty red tricycle and holding up one golden jigsaw piece, single spotlight in a dark grimy room, inside a black-and-crimson puzzle-piece badge with a rusty iron rim.
 
-2. **creatore3 · Apprendista creatore** (3 proposte)
-   A young farm goat apprentice with a little blue cap, holding a pencil and a sheet of paper showing a tiny farm field sketch with three puzzle pieces floating above, inside a round bronze badge.
+2. **creatore3 · L'enigma della Sfinge** (3 proposte) · la Sfinge che pone l'indovinello · **Gatto**
+   A cartoon striped brown tabby cat posed as an ancient Egyptian sphinx, lying regally with front paws stretched forward, wearing a blue-and-gold striped royal headdress, a golden egg resting between its paws, a pyramid and desert sunset behind, a glowing golden question mark floating above, inside a sandstone-and-lapis puzzle-piece badge with hieroglyph carvings.
 
-3. **creatore5 · Creatore di puzzle** (5 proposte)
-   A golden egg made of interlocking jigsaw pieces, one piece being placed by a small hand-drawn pencil, surrounded by five little stars, inside a round silver badge with a green laurel.
+3. **creatore5 · Il codice dell'uovo** (5 proposte) · il cilindro a combinazione con le lettere da allineare · **Gufo**
+   A wise cartoon brown owl with big yellow eyes and small round reading glasses, holding a brass cylinder lock with rotating letter dials, a golden egg glowing inside its clear center, an old map and a glass pyramid in the background, warm candlelight, inside a bronze-and-parchment puzzle-piece badge with secret cipher symbols.
 
-4. **creatore20 · Architetto di puzzle** (20 proposte, rara)
-   A wise owl architect with round glasses and a rolled blueprint of a farm field with fences and a nest, a golden puzzle-piece compass behind it, inside an ornate gold badge with purple gems and laurel leaves.
+4. **creatore20 · L'Enigmista** (20 proposte, rara) · il criminale vestito di punti interrogativi · **Volpe**
+   A sly cartoon orange fox in a bright green suit covered with black question marks, green bowler hat and purple eye mask, twirling a golden cane shaped like a question mark, smirking, a green spotlight and floating question marks around, inside an emerald-and-purple puzzle-piece badge with a golden question mark on top.
 
-5. **creatore50 · Leggenda dei puzzle** (50 proposte, rara)
-   A radiant crowned golden egg built from glowing jigsaw pieces on a red velvet cushion, sparkles and rays around it, inside a majestic gold-and-diamond badge with a crown on top and purple gems.
+5. **creatore50 · Il labirinto della Faina** (50 proposte, rara) · la creatura pallida al banchetto con gli occhi nei palmi · **Faina**
+   A tall eerie pale cartoon pine marten standing at the head of a long candlelit banquet table, raising both front paws to its face with a pair of small glowing eyes set in its palms, a golden egg on a silver plate on the table, a stone labyrinth arch and twisting roots behind, dark fairy-tale mood but family friendly, inside an ancient stone-and-gold puzzle-piece badge carved with a maze pattern and crimson gems.
