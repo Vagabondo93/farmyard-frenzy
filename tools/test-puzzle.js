@@ -30,6 +30,8 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   await p.waitForFunction(()=>['battle','over'].includes(window.__g().phase),null,{timeout:30000});if(await p.isVisible('[data-speed="4"]'))await p.click('[data-speed="4"]');
   await p.waitForFunction(()=>window.__g().phase==='over',null,{timeout:120000});
   ok((await p.textContent('#banner')).includes('risolto'),'puzzle 1 risolto con la soluzione pensata');
+  {const t=await p.textContent('#banner'),gold=await p.evaluate(()=>{const G=window.__g();return G.players[G.me].gold}),pz=await p.evaluate(()=>JSON.parse(localStorage.getItem('ff-puzzle')||'{}'));
+   const exp=gold>=2?3:gold===1?2:1;ok(t.includes('★'.repeat(exp)+'☆'.repeat(3-exp))&&pz.stars&&pz.stars[1]===exp,`stelle del puzzle 1: oro avanzato ${gold} → ${'★'.repeat(exp)} (salvate: ${pz.stars&&pz.stars[1]})`)}
   // alcuni puzzle per sezione: la soluzione pensata funziona anche nel gioco vero (non solo nel generatore)
   for(const n of process.env.QUICK?[]:await p.evaluate(()=>window.FF_PUZZLES.slice(1).filter(x=>x.sol).map(x=>x.n))){
     await p.evaluate(n=>{document.getElementById('banner').classList.add('hidden');window.__pz(n)},n);await p.waitForFunction(()=>window.__g().phase==='shop');

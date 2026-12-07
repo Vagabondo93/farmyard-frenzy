@@ -20,6 +20,10 @@ const out=await p.evaluate(([L,seeds])=>{const A=window.__api,res=[];
     for(const sol of P.solutions||[]){const wins=SE.filter(s=>fight(sol,s)).length;r.push({buy:'SOL '+sol.map(x=>x.type+(x.order?'/'+x.order:'')).join('+'),wins,of:SE.length})}
     res.push({title:P.title,r})}
   return res},[L,seeds]);
-for(const x of out){console.log('\n== '+x.title);for(const r of x.r.sort((a,b)=>b.wins-a.wins))console.log((r.wins===r.of?'  ✅ ':r.wins?'  ⚠️ ':'  ❌ ')+r.buy+(r.cost!=null?' ('+r.cost+' oro)':'')+'  '+r.wins+'/'+r.of)}
+for(const x of out){console.log('\n== '+x.title);for(const r of x.r.sort((a,b)=>b.wins-a.wins))console.log((r.wins===r.of?'  ✅ ':r.wins?'  ⚠️ ':'  ❌ ')+r.buy+(r.cost!=null?' ('+r.cost+' oro)':'')+'  '+r.wins+'/'+r.of);
+  // stelle: 1 se si usa tutto l'oro, 2 se ne avanza 1, 3 se ne avanzano 2 o più; conta la vittoria più economica sicura
+  const gold=(L.find(P=>P.title===x.title)||{}).gold,wins=x.r.filter(r=>r.cost!=null&&r.wins===r.of).sort((a,b)=>a.cost-b.cost);
+  if(wins.length){const st=c=>gold-c>=2?3:gold-c===1?2:1,best=st(wins[0].cost);console.log(`  Stelle possibili: ${'★'.repeat(best)+'☆'.repeat(3-best)} con ${wins[0].buy} (avanzano ${gold-wins[0].cost} oro)`+[...new Set(wins.map(w=>st(w.cost)))].sort().reverse().map(s=>'').join(''));
+    for(const s of [3,2,1]){const w=wins.filter(r=>st(r.cost)===s);if(w.length)console.log(`    ${'★'.repeat(s)}: ${w.map(r=>r.buy).join(', ')}`)}}}
 if(process.env.DBG)console.log((await p.evaluate(()=>window.__dbg)).join('\n'));
 if(errs.length)console.log('ERRORI',errs);await b.close();fs.unlinkSync(tmp)})();
