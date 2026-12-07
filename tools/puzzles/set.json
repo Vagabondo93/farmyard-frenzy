@@ -237,5 +237,410 @@
    2,
    3
   ]
+ },
+ {
+  "title": "L'isola dell'uovo",
+  "desc": "Il tuo uovo è su un'isola: ci arriva solo chi vola o nuota. La Gazza ★★ nemica parte invisibile e il Trombettiere la fa correre. Hai 7 oro per difenderlo.",
+  "hint": "Servono occhi e colpi contro i Volanti, ma la Gazza va fermata proprio sull'uovo.",
+  "win": "Il Riccio sull'uovo punge la Gazza appena lo tocca; il Corvo la scopre e la becca, l'Oca nuota fino all'isola e la colpisce: insieme la finiscono prima che scappi.",
+  "goal": "defend",
+  "variant": "classic",
+  "gold": 7,
+  "shop": [
+   [
+    "oca",
+    1
+   ],
+   [
+    "cacciatore",
+    1
+   ],
+   [
+    "corvo",
+    1
+   ],
+   [
+    "oca",
+    1
+   ],
+   [
+    "riccio",
+    1
+   ],
+   [
+    "cacciatore",
+    1
+   ]
+  ],
+  "orders": [],
+  "mine": [],
+  "enemy": [
+   {
+    "type": "gazza",
+    "star": 2,
+    "order": "mimetica",
+    "px": 454,
+    "py": 270
+   },
+   {
+    "type": "trombettiere",
+    "star": 1,
+    "order": null,
+    "px": 401,
+    "py": 269
+   }
+  ],
+  "props": [
+   {
+    "k": "acqua",
+    "x": 31,
+    "y": 356,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 113,
+    "y": 349,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 176,
+    "y": 355,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 230,
+    "y": 356,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 300,
+    "y": 357,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 378,
+    "y": 354,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 436,
+    "y": 359,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 196,
+    "y": 300,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 196,
+    "y": 239,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 196,
+    "y": 182,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 114,
+    "y": 171,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 40,
+    "y": 171,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 30,
+    "y": 417,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 91,
+    "y": 397,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 165,
+    "y": 406,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 245,
+    "y": 405,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 327,
+    "y": 407,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 399,
+    "y": 415,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 452,
+    "y": 413,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 456,
+    "y": 508,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 459,
+    "y": 459,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 291,
+    "y": 445,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 226,
+    "y": 454,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 347,
+    "y": 459,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 392,
+    "y": 463,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 292,
+    "y": 72,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 296,
+    "y": 14,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 416,
+    "y": 27,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 358,
+    "y": 29,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 442,
+    "y": 26,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 435,
+    "y": 222,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 434,
+    "y": 271,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 298,
+    "y": 129,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 361,
+    "y": 88,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 433,
+    "y": 72,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 372,
+    "y": 129,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 310,
+    "y": 231,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 436,
+    "y": 325,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 356,
+    "y": 306,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 260,
+    "y": 178,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 313,
+    "y": 296,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 340,
+    "y": 175,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 437,
+    "y": 113,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 245,
+    "y": 241,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 262,
+    "y": 295,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 441,
+    "y": 171,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 425,
+    "y": 173,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 378,
+    "y": 205,
+    "w": 90,
+    "h": 70
+   },
+   {
+    "k": "acqua",
+    "x": 373,
+    "y": 252,
+    "w": 90,
+    "h": 70
+   }
+  ],
+  "seed": 20261204,
+  "sec": 1,
+  "sol": [
+   0,
+   2,
+   4
+  ]
  }
 ]
