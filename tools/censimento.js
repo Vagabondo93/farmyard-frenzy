@@ -44,7 +44,7 @@ const VERIFICATI={cane:['×1,9'],coltivatore:['0,75'],benefattore:['2,5'],oca:['
   // parole ammesse in "batte/perde" oltre ai nomi dei personaggi
   const GEN=/^(animali|umani|selvatici|domestici|volanti|ladri|ladri visibili|ladri lenti|trappole|esche|tiratori|difensori|scavatori|invisibili|strutture|oggetti|piccoli|animali piccoli|corpo a corpo|chi vola|talpa scoperta|squadre|chi |tutti|staccionate|ladro invisibile)/i;
   console.log('Censimento del contenuto');
-  for(const k of Object.keys(U)){const u=U[k],sez='Personaggi',nm=`${u.n} (${k})`;if(u.hidden)continue;const pl=playable(k);
+  for(const k of Object.keys(U)){const u=U[k],sez='Personaggi',nm=`${u.n} (${k})`;if(u.hidden){tr('Traduzioni',u.n,`${nm} nome`);tr('Traduzioni',u.d,`${nm} descrizione`);continue}const pl=playable(k);
     // immagine
     if(!u.img)add(sez,'ERRORE',`${nm}: nessuna immagine`);
     else if(u.img.startsWith('data:'))add(sez,'AVVISO',`${nm}: usa ancora il disegno vettoriale, non un'illustrazione`);

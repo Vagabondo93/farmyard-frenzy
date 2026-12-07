@@ -662,6 +662,11 @@ html body.fpbig .ord .ic{grid-row:span 2}html body.fpbig .ord .nm{font-size:15px
 @media (max-height:520px){.evoart{width:80px}.evoname{font-size:18px}.evolist{font-size:12px}.evochoice{padding:8px;gap:4px}}
 .libbox{position:relative;width:min(1200px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow-y:auto;display:grid;gap:10px;align-content:start}
 .libbox>.lx{display:grid!important;position:absolute!important;top:10px;right:10px;left:auto!important;margin:0;float:none;z-index:3}
+.libsub{margin:22px 0 4px}.pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px}
+.piece{background:var(--chip);border-radius:14px;padding:10px 12px;display:grid;gap:6px;align-content:start;cursor:default}
+.pchead{display:flex;gap:10px;align-items:center}.pcimg{width:52px;height:52px;display:grid;place-items:center;font-size:34px;flex:none}.pcimg .uimg{width:52px;height:52px;object-fit:contain}
+.pcfrom{display:block;margin-top:2px;border:0;background:none;padding:0;color:var(--accent,#9a5b00);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline}
+.pchead small{display:block;font-size:12px;opacity:.75}.pcd{margin:0;font-size:13px}.pcst{border-collapse:collapse;font-size:13px;width:100%}.pcst th,.pcst td{padding:2px 6px;text-align:center;border-bottom:1px solid rgba(0,0,0,.08)}.pcst td:first-child{text-align:left;font-weight:700}.pcst th .uimg{width:22px;height:22px;vertical-align:middle}
 .libtabs{justify-self:start}.libmod{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}.libmod>div{background:var(--chip);border-radius:14px;padding:10px 12px;line-height:1.4}
 .libmod b{display:block;font-size:17px;margin-bottom:4px}.modimg{display:block;width:100%;border-radius:10px;margin-bottom:8px;box-shadow:0 2px 6px rgba(0,0,0,.2)}#libModal{z-index:65}
 .pager{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px}.pager:empty{display:none}.rank .rankme{border-top:2px dashed var(--line);margin-top:4px}
@@ -3101,7 +3106,7 @@ function step(S,dt){
       if(sp.type==='staccionata'&&u.def.wallHp){m.hp=m.maxHp=u.def.wallHp}
       achAdd(S,u.side,'spawn:'+sp.type);
       fx(S,u.x,u.y-22,sp.type==='monete'?'lascia monete':sp.type==='staccionata'?'costruisce una staccionata':sp.type==='arnia'?'piazza un\'arnia':'pianta un germoglio','#ffe6a8')}
-    u.spT=sp.every-(u.star===2?1:0);
+    u.spT=sp.every-(u.star===2?.5:0);
   }
   for(const u of live) if(u.alive&&u.def.regen) u.hp=Math.min(u.maxHp,u.hp+u.def.regen*dt);
   // Puzzola: nubi che fanno danni ai nemici dentro
@@ -3828,14 +3833,34 @@ function renderLib(){for(const b of document.querySelectorAll('[data-lt]'))b.cla
   const q=LIBT==='pg'||LIBT==='ord'?`<div class="libq"><input id="libQ" type="search" placeholder="Cerca: nome, ruolo, parola chiave (es. volante, invisibile, Nebbia)…" aria-label="Cerca nella libreria" autocomplete="off"><span id="libN"></span></div>`:'';
   $('libBody').innerHTML=q+(LIBT==='pg'?`<div class="rolelegend">${RO.map(r=>`<span><i style="background:var(--r${r})"></i><b>${ROLES[r].n}</b> · ${ROLES[r].d}</span>`).join('')}</div>
     <p class="empty" style="margin:8px 0">Tocca una carta per aprirla e vedere come cambiano le statistiche a ★★ e ★★★.</p>
-    <div class="tcggrid${LIBSMALL()?' libtiles':''}">${ks.map(k=>LIBSMALL()?libTile(k):`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>`
+    <div class="tcggrid${LIBSMALL()?' libtiles':''}">${ks.map(k=>LIBSMALL()?libTile(k):`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:1" aria-label="Scheda ${UNITS[k].n}">${tcgCard(k,1)}</div>`).join('')}</div>${piecesHTML()}`
    :LIBT==='ord'?`<p class="empty" style="margin:0 0 8px">Ogni ordine costa ${ORDER_COST} oro e resta al personaggio nei round successivi. Nel market compaiono solo quelli che hanno effetto su chi hai selezionato.</p><div class="ords">${ordGrouped(Object.keys(ORDERS),k=>{const o=ORDERS[k];return `<div class="ord"><span class="ic">${OIC(o)}</span><span class="nm">${o.n}</span><span class="ds">${o.d}</span></div>`})}</div>`
      :`<div class="libmod">${MODES.map((m,i)=>{const f=['classic','fog','classic','duo'][i];return `<div>${f?`<img class="modimg" src="icons/campo/${f}.webp" alt="" loading="lazy">`:''}<b>${m[0]}</b>${m[1]}</div>`}).join('')}</div>`);
   const inp=$('libQ');if(inp){inp.value=LIBQ;inp.oninput=()=>{LIBQ=inp.value;libFilter()};libFilter()}}
+// pezzi senza carta propria (evocati, costruzioni, evoluzioni): da chi vengono e come cambiano con le stelle di chi li crea
+const PIECES=[
+ {k:'arnia',from:'apicoltore',d:"Piazzata dall'Apicoltore all'inizio del round. Aura 85: le api fanno 5 danni al secondo e rallentano del 40% i nemici vicini."},
+ {k:'germoglio',from:'coltivatore',d:"Esca 140 (Animali): Faina e Gazza si fermano 0,75 s a mangiarlo."},
+ {k:'monete',from:'benefattore',d:"Esca 120 (Umani): ogni Umano nemico si ferma a raccoglierle; +1 oro al market per Umano corrotto (massimo 3)."},
+ {k:'staccionata',from:'carpentiera',d:"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano. Si trova anche nei puzzle."},
+ {k:'buca',from:'tasso'},
+ {k:'cucbaby',from:'cuculo',s3:true},
+ {k:'becco',from:'capretta',s3:true},{k:'capralatte',from:'capretta',s3:true},
+ {k:'barile',from:null}];
+function pieceRows(x){const d=UNITS[x.k],f=x.from&&UNITS[x.from],p3=x.from&&P3[x.from]&&P3[x.from].m||{},S=[1,2,3],row=(l,v)=>`<tr><td>${l}</td>${v.map(c=>`<td>${c}</td>`).join('')}</tr>`,n=v=>String(v).replace('.',',');
+  if(x.s3){const st=statsOf(x.k==='cucbaby'?'cuculo':x.k,3);
+    return `<table class="pcst"><tr><th></th><th>★★★</th></tr>${x.k==='cucbaby'?row('Vita',[`${Math.round(st.hp/2)} (metà del Cuculo)`]):row('Vita',[st.hp])+row('Danno',[st.atk||'–'])}${row('Velocità',[x.k==='cucbaby'?st.spd:st.spd])}</table>`}
+  if(!f)return `<table class="pcst"><tr><th></th><th>—</th></tr>${row('Vita',[d.hp])}${d.boom?row('Esplosione',[`${d.boom.dmg} entro ${d.boom.r}`]):''}</table>`;
+  if(x.k==='buca')return `<table class="pcst"><tr><th>${IC(f)}</th>${S.map(s=>`<th>${'★'.repeat(s)}</th>`).join('')}</tr>${row('Vita',S.map(s=>70*(s===3&&p3.holeHp||1)))}${row('Una ogni',S.map(s=>n(s===3&&p3.digger||f.digger)+' s'))}</table>`;
+  const sp=s=>s===3&&p3.spawns||f.spawns,ev=s=>sp(s).every>=99?"all'inizio":n(sp(s).every-(s===2?.5:0))+' s';
+  return `<table class="pcst"><tr><th>${IC(f)}</th>${S.map(s=>`<th>${'★'.repeat(s)}</th>`).join('')}</tr>${row('Vita',S.map(s=>x.k==='staccionata'&&s===3&&p3.wallHp||d.hp))}${row('Una ogni',S.map(ev))}${row('Massimo',S.map(s=>sp(s).max))}${x.k==='monete'?row('Sosta Umani',S.map(s=>n(s>=2?2.5:d.eat)+' s')):''}</table>`}
+function piecesHTML(){return `<h3 class="libsub">🧩 Pezzi senza carta</h3><p class="empty" style="margin:0 0 8px">Non si comprano: li crea un altro personaggio. Le colonne sono le stelle di chi li crea; tocca la fonte per aprirne la carta.</p>
+  <div class="pieces">${PIECES.filter(x=>UNITS[x.k]).map(x=>{const d=UNITS[x.k],f=x.from&&UNITS[x.from];return `<div class="piece tcgbtn"><div class="pchead"><span class="pcimg">${IC(d)}</span><div><b>${d.n}</b>${f?`<button class="pcfrom" data-card="${x.from}:${x.s3?3:1}"><span>da</span> <span>${f.n}</span>${x.s3?' ★★★':''} ›</button>`:'<small>Solo nei puzzle</small>'}</div></div>
+    <p class="pcd">${x.d||d.d||''}</p>${pieceRows(x)}</div>`}).join('')}</div>`}
 // ricerca in libreria: tutte le parole devono comparire nella carta (testo a schermo, quindi anche tradotto, più i nomi delle icone)
 let LIBQ='';
 const normQ=t=>String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-function libFilter(){const ws=normQ(LIBQ).split(/\s+/).filter(Boolean),items=[...document.querySelectorAll('#libBody .tcggrid>.tcgbtn,#libBody .ords>.ord')];let n=0;
+function libFilter(){const ws=normQ(LIBQ).split(/\s+/).filter(Boolean),items=[...document.querySelectorAll('#libBody .tcggrid>.tcgbtn,#libBody .ords>.ord,#libBody .pieces>.piece')];let n=0;
   for(const el of items){const txt=normQ(el.textContent+' '+[...el.querySelectorAll('img[alt]')].map(i=>i.alt).join(' '));const ok=ws.every(w=>txt.includes(w));el.hidden=!ok;if(ok)n++}
   const c=$('libN');if(c)c.textContent=ws.length?(n?`${n} risultati`:'Nessun risultato'):''}
 // sul telefono le carte intere sono troppo grandi: ritratti tondi con nome, ruolo e rarità; un tocco apre la carta completa
