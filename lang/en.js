@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Puzzle creato da": "Puzzle created by",
 "Clicca per ingrandire": "Click to enlarge",
 "Torna indietro": "Go back",
 "Hanno superato i nostri test: giocali e dai un voto. A fine contest i migliori diventano ufficiali, divisi per categoria e difficoltà.": "They passed our tests: play them and rate them. When the contest ends, the best ones become official, sorted by category and difficulty.",
