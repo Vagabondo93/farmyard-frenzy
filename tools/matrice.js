@@ -5,6 +5,8 @@
 // > 0: A rende meno pericoloso B (A batte B). Toglie di mezzo la forza generale di A e di B.
 // Uso: node tools/matrice.js [K=48] [oro contorno=10]    → riepilogo + tools/matrice.md (+ tools/matrice.json)
 //      SOLO=cane,mucca node tools/matrice.js            → solo le affermazioni di questi personaggi
+//      NONSCRITTE=1 node tools/matrice.js               → prova le coppie che nessuna carta cita, cerca vantaggi non scritti
+//      RIPROVA=smentita (o scoperta, con NONSCRITTE=1)  → ripete solo quelle col verdetto dato nell'ultimo .json
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),os=require('os');
 const K=+process.argv[2]||48,BUDGET=+process.argv[3]||10,PAR=Math.max(1,Math.min(4,os.cpus().length));
 (async()=>{
@@ -22,12 +24,17 @@ const claims=await pages[0].evaluate(()=>{const U=window.__api.UNITS(),N=new Map
       // "A batte B" e "B perde contro A" sono la stessa affermazione: la tengo una volta, orientata da A
       const key=a<bk?a+'|'+bk:bk+'|'+a,sign=a<bk?sg:-sg,c=out.get(key)||{a:a<bk?a:bk,b:a<bk?bk:a,sign,src:[]};
       if(c.sign!==sign)c.conflict=true;c.src.push(`${u.n} ${lab} ${w.trim()}`);out.set(key,c)}}
-  return [...out.values()]});
+  const list=[...out.values()];
+  // coppie che nessuna carta cita (A<B in ordine alfabetico, orientate da A)
+  const keys=Object.keys(U).filter(k=>!U[k].hidden).sort(),free=[];
+  for(let i=0;i<keys.length;i++)for(let j=i+1;j<keys.length;j++)if(!out.has(keys[i]+'|'+keys[j]))free.push({a:keys[i],b:keys[j],sign:1,free:true,src:[`${U[keys[i]].n} contro ${U[keys[j]].n}`]});
+  return {list,free}});
+const NS=!!process.env.NONSCRITTE,BASE=NS?'matrice-nonscritte':'matrice',ALL=NS?claims.free:claims.list;
 const SOLO=process.env.SOLO?process.env.SOLO.split(','):null;
 // RIPROVA=smentita: ripete solo le affermazioni con quel verdetto nell'ultimo tools/matrice.json
-const RIP=process.env.RIPROVA?new Set(JSON.parse(fs.readFileSync(path.join(__dirname,'matrice.json'),'utf8')).filter(r=>process.env.RIPROVA.split(',').includes(r.v)).map(r=>r.a+'|'+r.b)):null;
-const todo=claims.filter(c=>(!SOLO||SOLO.includes(c.a)||SOLO.includes(c.b))&&(!RIP||RIP.has(c.a+'|'+c.b)));
-console.log(`${claims.length} affermazioni (${todo.length} da provare), ${K} quartetti ciascuna, contorno ${BUDGET} oro, ${PAR} processi`);
+const RIP=process.env.RIPROVA?new Set(JSON.parse(fs.readFileSync(path.join(__dirname,BASE+'.json'),'utf8')).filter(r=>process.env.RIPROVA.split(',').includes(r.v)).map(r=>r.a+'|'+r.b)):null;
+const todo=ALL.filter(c=>(!SOLO||SOLO.includes(c.a)||SOLO.includes(c.b))&&(!RIP||RIP.has(c.a+'|'+c.b)));
+console.log(`${ALL.length} ${NS?'coppie non scritte':'affermazioni'} (${todo.length} da provare), ${K} quartetti ciascuna, contorno ${BUDGET} oro, ${PAR} processi`);
 const runClaim=(p,c,seed)=>p.evaluate(({c,K,BUDGET,seed})=>{const A=window.__api,U=A.UNITS(),C=A.COST(),rng=A.mul(seed);
   const cost=t=>U[t].cost??C[U[t].t];
   const fog=U[c.a].fogOnly||U[c.b].fogOnly,cls=U[c.a].classicOnly||U[c.b].classicOnly||U[c.a].noFog||U[c.b].noFog;if(fog&&cls)return {skip:'mappe diverse (una solo Nebbia, l\'altra solo classica)'};
@@ -52,17 +59,18 @@ await Promise.all(pages.map(async p=>{while(next<todo.length){const c=todo[next+
 await b.close();fs.unlinkSync(tmp);
 // verdetto: l'interazione va nel verso dichiarato (sign) e oltre 1,5 errori standard
 const U=await (async()=>{const x={};return x})();
-const verdict=r=>{if(r.skip)return 'saltata';const z=r.I*r.sign/(r.se||1e-9);return z>1.5?'confermata':z<-1.5?'smentita':'incerta'};
+const verdict=r=>{if(r.skip)return 'saltata';if(r.free){const z=Math.abs(r.I)/(r.se||1e-9);return z>2.5&&Math.abs(r.I)>=.06?'scoperta':'nessun effetto'}const z=r.I*r.sign/(r.se||1e-9);return z>1.5?'confermata':z<-1.5?'smentita':'incerta'};
 for(const r of res)r.v=verdict(r);
 const cnt=v=>res.filter(r=>r.v===v).length,pc=x=>(x*100).toFixed(0)+'%';
 let md=`# Matrice batte / perde\n\n_${res.length} affermazioni, ${K} quartetti di partite ciascuna, contorno ${BUDGET} oro (\`node tools/matrice.js\`)._\n\n`+
   `Interazione: quanto la presenza di A cambia l'effetto di B sul risultato (punti percentuali). Positiva = A batte B.\n\n`+
-  `Confermate ${cnt('confermata')} · incerte ${cnt('incerta')} · **smentite ${cnt('smentita')}** · saltate ${cnt('saltata')}\n\n`;
-for(const v of ['smentita','incerta','confermata','saltata']){const L=res.filter(r=>r.v===v).sort((x,y)=>(x.I*x.sign)-(y.I*y.sign));if(!L.length)continue;
+  `Scoperte ${cnt('scoperta')} · nessun effetto ${cnt('nessun effetto')} · confermate ${cnt('confermata')} · incerte ${cnt('incerta')} · **smentite ${cnt('smentita')}** · saltate ${cnt('saltata')}\n\n`;
+for(const v of ['scoperta','smentita','incerta','confermata','nessun effetto','saltata']){const L=res.filter(r=>r.v===v).sort((x,y)=>(x.I*x.sign)-(y.I*y.sign));if(!L.length)continue;
   md+=`## ${v[0].toUpperCase()+v.slice(1)} (${L.length})\n\n| Affermazione | Interazione | ± | Mappa |\n|---|---|---|---|\n`+
     L.map(r=>`| ${r.src.join(' · ')}${r.conflict?' ⚠️ carte in contraddizione':''} | ${r.skip?'–':(r.I*r.sign>=0?'+':'')+pc(r.I*r.sign)} | ${r.skip?r.skip:pc(r.se)} | ${r.VAR||''} |`).join('\n')+'\n\n'}
-const suf=process.env.RIPROVA?'-riprova':'';fs.writeFileSync(path.join(__dirname,'matrice'+suf+'.md'),md);fs.writeFileSync(path.join(__dirname,'matrice'+suf+'.json'),JSON.stringify(res));
-console.log(`Confermate ${cnt('confermata')}, incerte ${cnt('incerta')}, smentite ${cnt('smentita')}, saltate ${cnt('saltata')} · ${Math.round((Date.now()-t0)/1000)} s`);
+const suf=process.env.RIPROVA?'-riprova':'';fs.writeFileSync(path.join(__dirname,BASE+suf+'.md'),md);fs.writeFileSync(path.join(__dirname,BASE+suf+'.json'),JSON.stringify(res));
+console.log(`Scoperte ${cnt('scoperta')}, nessun effetto ${cnt('nessun effetto')}, confermate ${cnt('confermata')}, incerte ${cnt('incerta')}, smentite ${cnt('smentita')}, saltate ${cnt('saltata')} · ${Math.round((Date.now()-t0)/1000)} s`);
 for(const r of res.filter(r=>r.v==='smentita'))console.log(`  SMENTITA  ${r.src.join(' · ')}  (${pc(r.I*r.sign)} ± ${pc(r.se)})`);
-console.log('Report: tools/matrice'+(process.env.RIPROVA?'-riprova':'')+'.md');if(errs.length)console.log('ERRORI: '+errs.slice(0,3).join(' | '));
+for(const r of res.filter(r=>r.v==='scoperta').sort((x,y)=>Math.abs(y.I)-Math.abs(x.I))){const [w,l]=r.I>0?[r.a,r.b]:[r.b,r.a];console.log(`  NON SCRITTA  ${w} batte ${l}  (+${pc(Math.abs(r.I))} ± ${pc(r.se)})`)}
+console.log('Report: tools/'+BASE+(process.env.RIPROVA?'-riprova':'')+'.md');if(errs.length)console.log('ERRORI: '+errs.slice(0,3).join(' | '));
 })();
