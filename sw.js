@@ -2,7 +2,7 @@
 // Pagina e script: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata.
 // Immagini: prima la copia salvata. Quando cambi immagini già esistenti, aumenta VERSION.
 // tools/test-pwa.js controlla che tutte le icone siano in PRECACHE.
-const VERSION='ff-v29';
+const VERSION='ff-v30';
 const PRECACHE=[
  "icons/card/rar1.webp",
  "icons/card/rar2.webp",
@@ -49,7 +49,7 @@ const PRECACHE=[
  "news.js",
  "puzzles.js",
  "icons/pz/sec1.webp","icons/pz/sec2.webp","icons/pz/sec3.webp","icons/pz/sec4.webp","icons/pz/sec5.webp","icons/pz/sec6.webp",
- "icons/avatar/sp/creatore1.webp","icons/avatar/sp/creatore3.webp","icons/avatar/sp/creatore5.webp","icons/avatar/sp/creatore10.webp","icons/avatar/sp/creatore20.webp","icons/avatar/sp/pz1.webp","icons/avatar/sp/pz2.webp","icons/avatar/sp/pz3.webp","icons/avatar/sp/pz4.webp","icons/avatar/sp/pz5.webp","icons/avatar/sp/pz6.webp","icons/avatar/sp/pzm1.webp","icons/avatar/sp/pzm2.webp","icons/avatar/sp/pzm3.webp","icons/avatar/sp/pzm4.webp","icons/avatar/sp/pzm5.webp","icons/avatar/sp/pzm6.webp",
+ "icons/avatar/sp/creatore1.webp","icons/avatar/sp/creatore3.webp","icons/avatar/sp/creatore5.webp","icons/avatar/sp/creatore10.webp","icons/avatar/sp/creatore20.webp","icons/avatar/sp/hd/creatore1.webp","icons/avatar/sp/hd/creatore3.webp","icons/avatar/sp/hd/creatore5.webp","icons/avatar/sp/hd/creatore10.webp","icons/avatar/sp/hd/creatore20.webp","icons/avatar/sp/pz1.webp","icons/avatar/sp/pz2.webp","icons/avatar/sp/pz3.webp","icons/avatar/sp/pz4.webp","icons/avatar/sp/pz5.webp","icons/avatar/sp/pz6.webp","icons/avatar/sp/pzm1.webp","icons/avatar/sp/pzm2.webp","icons/avatar/sp/pzm3.webp","icons/avatar/sp/pzm4.webp","icons/avatar/sp/pzm5.webp","icons/avatar/sp/pzm6.webp",
  "tips.js",
  "lang/en.js",
  "lang/es.js",
