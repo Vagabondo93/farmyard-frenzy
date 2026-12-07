@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Squadre lente, Mucca": "Équipes lentes, Vache",
+"Volanti, Talpa": "Volants, Taupe",
 "Se lo distruggono esplode: 55 danni a tutti entro 80, di entrambe le squadre.": "S'il est détruit, il explose : 55 dégâts à tous dans un rayon de 80, des deux équipes.",
 "Barile esplosivo": "Baril explosif",
 "Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano.": "Structure : les ennemis au sol doivent la contourner ou l'abattre. Volants et fouisseurs passent.",

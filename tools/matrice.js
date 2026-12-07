@@ -23,7 +23,10 @@ const claims=await pages[0].evaluate(()=>{const U=window.__api.UNITS(),N=new Map
       const key=a<bk?a+'|'+bk:bk+'|'+a,sign=a<bk?sg:-sg,c=out.get(key)||{a:a<bk?a:bk,b:a<bk?bk:a,sign,src:[]};
       if(c.sign!==sign)c.conflict=true;c.src.push(`${u.n} ${lab} ${w.trim()}`);out.set(key,c)}}
   return [...out.values()]});
-const SOLO=process.env.SOLO?process.env.SOLO.split(','):null;const todo=claims.filter(c=>!SOLO||SOLO.includes(c.a)||SOLO.includes(c.b));
+const SOLO=process.env.SOLO?process.env.SOLO.split(','):null;
+// RIPROVA=smentita: ripete solo le affermazioni con quel verdetto nell'ultimo tools/matrice.json
+const RIP=process.env.RIPROVA?new Set(JSON.parse(fs.readFileSync(path.join(__dirname,'matrice.json'),'utf8')).filter(r=>process.env.RIPROVA.split(',').includes(r.v)).map(r=>r.a+'|'+r.b)):null;
+const todo=claims.filter(c=>(!SOLO||SOLO.includes(c.a)||SOLO.includes(c.b))&&(!RIP||RIP.has(c.a+'|'+c.b)));
 console.log(`${claims.length} affermazioni (${todo.length} da provare), ${K} quartetti ciascuna, contorno ${BUDGET} oro, ${PAR} processi`);
 const runClaim=(p,c,seed)=>p.evaluate(({c,K,BUDGET,seed})=>{const A=window.__api,U=A.UNITS(),C=A.COST(),rng=A.mul(seed);
   const cost=t=>U[t].cost??C[U[t].t];
@@ -58,8 +61,8 @@ let md=`# Matrice batte / perde\n\n_${res.length} affermazioni, ${K} quartetti d
 for(const v of ['smentita','incerta','confermata','saltata']){const L=res.filter(r=>r.v===v).sort((x,y)=>(x.I*x.sign)-(y.I*y.sign));if(!L.length)continue;
   md+=`## ${v[0].toUpperCase()+v.slice(1)} (${L.length})\n\n| Affermazione | Interazione | ± | Mappa |\n|---|---|---|---|\n`+
     L.map(r=>`| ${r.src.join(' · ')}${r.conflict?' ⚠️ carte in contraddizione':''} | ${r.skip?'–':(r.I*r.sign>=0?'+':'')+pc(r.I*r.sign)} | ${r.skip?r.skip:pc(r.se)} | ${r.VAR||''} |`).join('\n')+'\n\n'}
-fs.writeFileSync(path.join(__dirname,'matrice.md'),md);fs.writeFileSync(path.join(__dirname,'matrice.json'),JSON.stringify(res));
+const suf=process.env.RIPROVA?'-riprova':'';fs.writeFileSync(path.join(__dirname,'matrice'+suf+'.md'),md);fs.writeFileSync(path.join(__dirname,'matrice'+suf+'.json'),JSON.stringify(res));
 console.log(`Confermate ${cnt('confermata')}, incerte ${cnt('incerta')}, smentite ${cnt('smentita')}, saltate ${cnt('saltata')} · ${Math.round((Date.now()-t0)/1000)} s`);
 for(const r of res.filter(r=>r.v==='smentita'))console.log(`  SMENTITA  ${r.src.join(' · ')}  (${pc(r.I*r.sign)} ± ${pc(r.se)})`);
-console.log('Report: tools/matrice.md');if(errs.length)console.log('ERRORI: '+errs.slice(0,3).join(' | '));
+console.log('Report: tools/matrice'+(process.env.RIPROVA?'-riprova':'')+'.md');if(errs.length)console.log('ERRORI: '+errs.slice(0,3).join(' | '));
 })();

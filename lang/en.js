@@ -931,6 +931,8 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Squadre lente, Mucca": "Slow teams, Cow",
+"Volanti, Talpa": "Fliers, Mole",
 "Se lo distruggono esplode: 55 danni a tutti entro 80, di entrambe le squadre.": "If destroyed it explodes: 55 damage to everyone within 80, on both teams.",
 "Barile esplosivo": "Explosive barrel",
 "Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano.": "Structure: enemies on the ground must go around it or knock it down. Fliers and diggers get through.",
