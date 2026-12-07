@@ -7,7 +7,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   if(f==='/firebase-config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end('window.FF_FIREBASE=null;')}
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;').replace('const BAN_MS=35000','const BAN_MS=/banms/.test(location.search)?3000:35000').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);window.__op=(i,n)=>openProfile(i,n);');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;window.__x={buy:(p,i)=>buyUnit(p,i,Math.random),sub:()=>submitTurn(),chk:r=>pvpCheckRes(r),hr:d=>handleRoom(d)};').replace('const BAN_MS=35000','const BAN_MS=/banms/.test(location.search)?3000:35000').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);window.__op=(i,n)=>openProfile(i,n);');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b){await b.click().catch(()=>{});const cf=await p.waitForSelector('#cmBuy [data-bconf]:not([disabled])',{timeout:1500}).catch(()=>null);if(cf)await cf.click().catch(()=>{});else if(await p.isVisible('#cardModal'))await p.click('#cmClose').catch(()=>{})}}}if(all)return;await ps[0].waitForTimeout(150)}};
@@ -121,6 +121,17 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   const rooms=await Promise.all([eva,fede].map(p=>p.evaluate(()=>window.__g().room)));
   ok(rooms[0]===rooms[1],'Eva e Fede trovano la partita rapida nella stessa stanza '+rooms[0]);
   ok(await eva.evaluate(()=>!window.__g().pool.some(k=>false)),'personaggi in gioco dopo i 4 ban: '+banned);
+  // a fine round ognuno scrive il risultato calcolato: devono coincidere; se no compare un avviso. Se per l'altro la partita è finita, ci si ferma.
+  {for(const p of [eva,fede]){await p.bringToFront();await p.evaluate(()=>{window.__mpx=6});await p.evaluate(()=>{const g=window.__g(),me=g.players[g.me];for(let i=0;i<5&&me.gold>=3;i++)window.__x.buy(me,i);window.__x.sub()})}
+   for(let i=0;i<120;i++){let done=true;for(const p of [eva,fede]){await p.bringToFront();await p.waitForTimeout(400);if(!(await p.evaluate(()=>{const g=window.__g();return !!(g.resMe&&g.resMe[1]!==undefined&&g.resOpp&&g.resOpp[1]!==undefined)})))done=false}if(done)break}
+   await eva.bringToFront();
+   const rr=await eva.evaluate(()=>[window.__g().resMe&&window.__g().resMe[1],window.__g().resOpp&&window.__g().resOpp[1]]);
+   ok(rr[0]!==undefined&&rr[0]===rr[1],'il risultato del round 1 è lo stesso per Eva e per Fede ('+rr.join(' e ')+')');
+   await eva.evaluate(()=>{window.__g().resOpp[1]=7;window.__x.chk(1)});ok((await eva.textContent('#toast')).includes('finito in modo diverso'),'se i risultati non coincidono compare un avviso');
+   await fede.bringToFront();await fede.waitForFunction(()=>window.__g().phase==='result'||window.__g().phase==='shop',null,{timeout:60000}).catch(()=>{});if(await fede.isVisible('#bBtn'))await fede.click('#bBtn').catch(()=>{});
+   await fede.waitForFunction(()=>window.__g().phase==='shop',null,{timeout:10000}).catch(()=>{});
+   await fede.evaluate(()=>window.__x.hr({status:'done',forfeit:null}));
+   ok(await fede.evaluate(()=>window.__g().phase==='over')&&(await fede.textContent('#bText')).includes('già finita'),'se per l\'avversario la partita è già finita, Fede si ferma invece di continuare da solo')}
   // fase di ban bloccata: chi ha creato la stanza (Gina) perde la connessione e non banna più; finito il tempo, Hugo banna al suo posto e la partita parte
   {const gina=await open('gina','&banms=1'),hugo=await open('hugo','&banms=1');
    await gina.evaluate(()=>openPlay('ranked','classic')).then(()=>gina.click('#quickRanked'));await hugo.evaluate(()=>openPlay('ranked','classic')).then(()=>hugo.click('#quickRanked'));

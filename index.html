@@ -3641,6 +3641,7 @@ function endRound(){
     flushLog();const last=lastRound();
     if(G.score[0]>=G.win||G.score[1]>=G.win||G.round>=last){const w=G.score[0]>G.score[1]?0:G.score[1]>G.score[0]?1:-1;specOver(`${w<0?'Pareggio':'Vince '+G.specNames[w]}: ${G.score[0]}–${G.score[1]}.`);return}
     showBanner(title,text,'Smetti di guardare',()=>specLeave());roundScore();setTimeout(()=>{if(G&&G.spec&&G.phase==='result'){G.round++;startShop()}},G.speed>1?600:3000);renderAll();return}
+  if(G.mode==='pvp'&&G.room&&DB){const r=G.round,v=o.winner==null?-1:o.winner;(G.resMe=G.resMe||{})[r]=v;DB.doc(`rooms/${G.room}/turns/r${r}s${me}`).update({res:v}).catch(()=>{});pvpCheckRes(r)}
   if(o.winner!==null){G.score[o.winner]++;G.lost[1-o.winner]=true;if(G.score[me]===0&&G.score[1-me]>=2)G.down02=true;
     title=o.winner===me?'Uovo rubato!':'Ti hanno rubato l\'uovo!';
     text=`${o.by.def.n} ${G.duo?(o.winner===me?'(della tua squadra)':'(squadra avversaria)'):o.winner===me?'(tuo)':`(di ${G.oppName})`} lo porta nel nido.`+(o.winner!==me?' Ricevi +1 oro nel prossimo market.':'');}
@@ -4908,6 +4909,9 @@ function memberLi(m){const fr=isFriend(m.id),me=m.id===UID;
 function handleRoom(d){
   if(G&&G.mode==='pvp'&&!G.spec)G.roomD=d;
   if(G&&G.mode==='pvp'&&d.forfeit&&d.forfeit!==UID&&G.phase!=='over') finishMatch(1,`${G.oppName} ha abbandonato la partita.`);
+  // per l'avversario la partita è già finita mentre qui si sta comprando per un altro round: i due risultati non coincidono, ci si ferma qui (senza vincere a tavolino)
+  else if(G&&G.mode==='pvp'&&!G.spec&&d.status==='done'&&!d.forfeit&&(G.phase==='shop'||G.phase==='waiting')){const me=G.me,res=G.score[me]>G.score[1-me]?1:G.score[me]<G.score[1-me]?0:.5;
+    finishMatch(res,`Per ${G.oppName} la partita è già finita: un round è venuto diverso sui vostri due dispositivi. Ricaricate la pagina. Punteggio qui: ${G.score[me]}–${G.score[1-me]}.`)}
 }
 // Rientro in partita (1 contro 1 online): lo stato si salva sul dispositivo a ogni round
 const RESK='ff-resume';
@@ -4981,9 +4985,17 @@ function cleanBoard(list){
     star:[1,2,3].includes(b.star)?b.star:1,order:ORDERS[b.order]?b.order:null,bench:false,
     px:clamp(+b.px||100,26,UNITS[b.type].role==='static'?W-26:W/2-26),py:clamp(+b.py||H/2,26,H-26)}));
 }
+// impronta della versione del gioco (hash del codice): se i due giocatori hanno versioni diverse i round possono venire diversi
+const SIMV=(()=>{let h=0x811c9dc5;try{const t=[...document.scripts].map(x=>x.textContent).reduce((a,b)=>b.length>a.length?b:a,'');for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)>>>0}}catch(e){}return h.toString(36)})();
+// a fine round ognuno scrive il risultato che ha calcolato; se non coincide con quello dell'avversario lo segnala (e manda i dati per capire il perché)
+function pvpCheckRes(round){if(!G||G.mode!=='pvp'||G.spec)return;const a=(G.resMe||{})[round],b=(G.resOpp||{})[round];if(a===undefined||b===undefined||a===b)return;
+  G.desync=G.desync||{};if(G.desync[round])return;G.desync[round]=1;
+  toast(`Attenzione: il round ${round} è finito in modo diverso per te e per ${G.oppName}. Ricaricate la pagina prima della prossima partita.`);
+  if(DB&&UID)DB.doc(`feedback/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE?PROFILE.nick:'',kind:'desync',text:`Round ${round} diverso: per me vince ${a}, per l'avversario ${b} (lati 0=host 1=ospite; -1 nessuno)`,room:G.room,round,me:G.me,res:[a,b],sv:SIMV,svOpp:(G.oppDoc&&G.oppDoc.sv)||'',score:G.score,at:Date.now(),lang:LANG,agent:navigator.userAgent.slice(0,200)}).catch(()=>{})}
 function pvpWatch(){
   const round=G.round,opp=1-G.me;
   const un=DB.doc(`rooms/${G.room}/turns/r${round}s${opp}`).onSnapshot(sn=>{
+    if(G&&sn.exists&&sn.data().res!==undefined){(G.resOpp=G.resOpp||{})[round]=sn.data().res;pvpCheckRes(round)}
     if(!G||G.round!==round||!sn.exists) return;
     const d=sn.data();G.oppDoc=d;setDeadline(d.at||Date.now());
     if(G.phase==='waiting') pvpResolve();
@@ -4998,7 +5010,7 @@ async function submitTurn(){
   let ex=null;try{ex=await mine.get()}catch(e){}
   if(ex&&ex.exists&&ex.data().afk){ME().ovr=[];toast('Eri fuori tempo: questo round la tua squadra non scende in campo.')}
   else{const at=Date.now();
-    try{await mine.set({board,by:UID,at})}catch(e){G.phase='shop';hideBanner();toast('Invio non riuscito, premi di nuovo Pronto.');renderAll();return}
+    try{await mine.set({board,by:UID,at,sv:SIMV})}catch(e){G.phase='shop';hideBanner();toast('Invio non riuscito, premi di nuovo Pronto.');renderAll();return}
     G.myAt=at;setDeadline(at);saveResume();
     // la mia squadra passa dallo stesso filtro dell'avversario, così entrambi simulano dati identici
     const cl=cleanBoard(board);G.players[G.me].board.filter(b=>!b.bench).forEach((b,i)=>{b.px=cl[i].px;b.py=cl[i].py});}
@@ -5006,6 +5018,7 @@ async function submitTurn(){
 }
 function pvpResolve(){
   if(!G||G.phase!=='waiting'||!G.oppDoc) return;
+  if(G.oppDoc.sv&&G.oppDoc.sv!==SIMV&&!G.svWarn){G.svWarn=1;toast(`Tu e ${G.oppName} avete versioni diverse del gioco: i round potrebbero non coincidere. A fine partita ricaricate la pagina.`)}
   const opp=1-G.me;G.players[opp].board=cleanBoard(G.oppDoc.board);
   startBattle();
 }
