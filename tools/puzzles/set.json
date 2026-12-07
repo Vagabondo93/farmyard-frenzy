@@ -3,7 +3,7 @@
   "title": "Il fiume e il ponte",
   "goal": "steal",
   "variant": "fog",
-  "gold": 3,
+  "gold": 5,
   "shop": [
    [
     "faina",
@@ -49,13 +49,14 @@
   "sec": 1,
   "sol": [
    2
-  ]
+  ],
+  "best": 3
  },
  {
   "title": "Le spine e le ali",
   "goal": "steal",
   "variant": "classic",
-  "gold": 7,
+  "gold": 9,
   "shop": [
    [
     "topi",
@@ -98,13 +99,14 @@
   "sol": [
    1,
    2
-  ]
+  ],
+  "best": 3
  },
  {
   "title": "Sotto la staccionata",
   "goal": "steal",
   "variant": "classic",
-  "gold": 4,
+  "gold": 6,
   "shop": [
    [
     "faina",
@@ -181,13 +183,14 @@
   "sec": 1,
   "sol": [
    1
-  ]
+  ],
+  "best": 3
  },
  {
   "title": "Occhi nel buio",
   "goal": "defend",
   "variant": "classic",
-  "gold": 7,
+  "gold": 9,
   "shop": [
    [
     "lupo",
@@ -229,23 +232,24 @@
   ],
   "props": [],
   "seed": 51,
-  "desc": "Due Ladri invisibili arrivano scortati da una Mucca. Con 7 oro prendi solo due carte: scegli bene.",
+  "desc": "Due Ladri invisibili arrivano scortati da una Mucca. Hai 9 oro: con due carte giuste avanzi qualcosa.",
   "hint": "Prima bisogna vederli; poi serve chi fa più danni ai ladri.",
   "win": "Il Corvo scopre i Ladri e il Cane, che fa più danni ai ladri, li ferma. Lupo e Montone si fermano a picchiare la Mucca.",
   "sec": 1,
   "sol": [
    2,
    3
-  ]
+  ],
+  "best": 3
  },
  {
   "title": "L'isola dell'uovo",
-  "desc": "Il tuo uovo è su un'isola: ci arriva solo chi vola o nuota. La Gazza ★★ nemica parte invisibile e il Trombettiere la fa correre. Hai 7 oro per difenderlo.",
+  "desc": "Il tuo uovo è su un'isola: ci arriva solo chi vola o nuota. La Gazza ★★ nemica parte invisibile e il Trombettiere la fa correre. Hai 9 oro per difenderlo.",
   "hint": "Servono occhi e colpi contro i Volanti, ma la Gazza va fermata proprio sull'uovo.",
   "win": "Il Riccio sull'uovo punge la Gazza appena lo tocca; il Corvo la scopre e la becca, l'Oca nuota fino all'isola e la colpisce: insieme la finiscono prima che scappi.",
   "goal": "defend",
   "variant": "classic",
-  "gold": 7,
+  "gold": 9,
   "shop": [
    [
     "oca",
@@ -641,7 +645,8 @@
    0,
    2,
    4
-  ]
+  ],
+  "best": 3
  },
  {
   "title": "Bosco Lungo",
