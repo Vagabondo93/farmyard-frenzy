@@ -252,14 +252,17 @@ body.spectating #game .quicknav,body.spectating #readyBtn,body.spectating #shopP
 .playbox.pzmode>*:not(.ptabs):not(#pzBox):not(.row){display:none!important}
 body.isadm .ptabs{grid-template-columns:repeat(4,1fr)!important}
 .pzhead{margin:4px 0 8px}.pzic{width:38px;height:38px;object-fit:contain;vertical-align:middle;margin-right:6px}.pzedit{position:fixed;inset:0;z-index:90;background:rgba(20,14,8,.72);overflow:auto;padding:10px}
-.pzebox{max-width:1100px;margin:0 auto;background:var(--card,#fff8e8);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.pzebox{max-width:1100px;margin:0 auto;background:var(--panel);color:var(--ink);border-radius:16px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .pzetop{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between}.pzeacts{display:flex;flex-wrap:wrap;gap:6px}
 .pzeset{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.pzeset label{display:flex;flex-direction:column;font-size:12px;font-weight:700}.pzeset .wide{grid-column:1/-1}
-.pzeset input,.pzeset select,.pzetools select,.pzeshop select,.pzesel select{font:inherit;padding:4px 6px;border-radius:8px;border:2px solid var(--line,#c9a86a)}
+.pzeset input,.pzeset select,.pzetools select,.pzeshop select,.pzesel select,.pzeprop select,.pzeprop textarea{font:inherit;padding:4px 6px;border-radius:8px;border:2px solid var(--line,#c9a86a);background:var(--bg);color:var(--ink)}
+.pzeprop{display:grid;gap:6px;background:var(--chip);border-radius:12px;padding:8px 10px}.pzeprop label{display:flex;flex-direction:column;font-size:12px;font-weight:700}.pzeprop textarea{resize:vertical}.pzefoc{display:flex;flex-wrap:wrap;gap:5px}.pzefoc label{flex-direction:row;align-items:center;gap:4px;font-size:13px;font-weight:600;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:2px 8px;cursor:pointer}.pzefoc input{margin:0}
+.pzwip{background:#ffe9a8;color:#3a2a08;border-radius:12px;padding:8px 10px;margin:4px 0 8px;font-size:13.5px}.pzwip b{display:block}
+.pplist li .pmeta{font-size:12.5px;color:var(--muted)}.pplist li .pst{font-weight:800}.pplist li .pst.ok{color:#3c8f2a}.pplist li .pst.no{color:#c0392b}.pplist li div.pacts{display:flex;flex-wrap:wrap;gap:6px}
 .pzetools,.pzesel,.pzeshop,.pzeord{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pzetools .btn,.pzesel .btn,.pzeshop .btn{padding:4px 8px;font-size:13px}.pzetools .btn.on,.pzesel .btn.on{outline:3px solid #6b4fa0}
 .pzelab{font-weight:800;font-size:12px;opacity:.7}.pzehelp{opacity:.7;width:100%}.pzecard{display:inline-flex;gap:3px;align-items:center;background:rgba(0,0,0,.05);border-radius:8px;padding:3px}
-.pzeo{border:2px solid var(--line,#c9a86a);background:#fff;border-radius:10px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;opacity:.55}.pzeo.on{opacity:1;background:#e7dcff;border-color:#6b4fa0}
-.pzebox h4{margin:4px 0 0}#pzEdit .pzegold{background:#ffe9a8;border-radius:10px;padding:4px 8px}#pzEdit .pzegold input{font-size:18px;font-weight:800}#pzeOut{display:flex;flex-direction:column;gap:4px}#pzeOut.hidden{display:none}#pzeTxt{width:100%;font:12px monospace;border-radius:8px;border:2px solid var(--line,#c9a86a)}
+.pzeo{border:2px solid var(--line,#c9a86a);background:var(--bg);color:var(--ink);border-radius:10px;padding:3px 8px;font:inherit;font-size:13px;cursor:pointer;opacity:.55}.pzeo.on{opacity:1;background:#e7dcff;color:#22281b;border-color:#6b4fa0}
+.pzebox h4{margin:4px 0 0}#pzEdit .pzegold{background:#ffe9a8;color:#3a2a08;border-radius:10px;padding:4px 8px}#pzEdit .pzegold input{font-size:18px;font-weight:800}#pzeOut{display:flex;flex-direction:column;gap:4px}#pzeOut.hidden{display:none}#pzeTxt{width:100%;font:12px monospace;border-radius:8px;border:2px solid var(--line,#c9a86a)}
 .pzefield{position:relative;width:100%;aspect-ratio:960/540;background:linear-gradient(90deg,#7cb85a,#8cc466 50%,#7cb85a);border-radius:12px;border:3px solid #4a7a2e;overflow:hidden;touch-action:none;user-select:none}
 .pzemid{position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(255,255,255,.5)}
 .pzeriver{position:absolute;top:0;bottom:0;background:#4f9fcc}
@@ -1222,8 +1225,9 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   <div class="modal hidden" id="mailModal" role="dialog" aria-modal="true" aria-labelledby="mailT">
     <div class="mbox mailbox">
       <div class="row" style="align-items:center"><h2 id="mailT" style="margin:0">✉️ Posta</h2><button class="linkbtn" id="mailClose">Chiudi</button></div>
-      <div class="seg" role="tablist"><button class="on" data-mt="in">In arrivo</button><button data-mt="new">Scrivi</button><button data-mt="fb">Idee e bug</button></div>
+      <div class="seg" role="tablist"><button class="on" data-mt="in">In arrivo</button><button data-mt="new">Scrivi</button><button data-mt="fb">Idee e bug</button><button data-mt="pz" class="hidden" id="mailPzTab">🧩 Proposte <span id="mailPzN"></span></button></div>
       <div id="mailIn"><ol class="maillist" id="mailList"></ol></div>
+      <div id="mailPz" class="hidden"><p class="empty" style="margin:0 0 6px">Proposte di puzzle dei giocatori. Aprile nell'editor per provarle; ✅ Valida conta per gli avatar Creatore di chi l'ha mandata (1, 3, 5, 20, 50 proposte verificate).</p><ol class="maillist pplist" id="mailPzList"></ol></div>
       <div id="mailNew" class="hidden" style="display:grid;gap:8px">
         <label for="mailTo" style="font-weight:700">A chi</label><input id="mailTo" list="recentList" maxlength="16" placeholder="Nickname di un giocatore" autocomplete="off">
         <label for="mailText" style="font-weight:700">Messaggio</label><textarea id="mailText" rows="4" maxlength="600"></textarea>
@@ -1398,6 +1402,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   <div class="pzesel" id="pzeSel"></div>
   <h4>🛒 Market del giocatore <small>(con l'oro di partenza scelto sopra)</small></h4><div class="pzeshop" id="pzeShop"></div>
   <h4>📜 Ordini che il giocatore può dare <small>(agli ordini del bot pensi tu, toccando i suoi personaggi)</small></h4><div class="pzeord" id="pzeOrd"></div>
+  <h4>📨 Invia la proposta</h4><div class="pzeprop" id="pzeProp"></div>
 </div></div>
 <script src="news.js"></script>
 <script src="puzzles.js"></script>
@@ -4224,7 +4229,7 @@ function renderBanner(){setTimeout(()=>{try{fitHero()}catch(e){}},0);const b=SIT
 $('uidBtn').onclick=async()=>{if(!UID)return;try{await navigator.clipboard.writeText(UID);lobbyMsg('ID copiato: '+UID)}catch(e){lobbyMsg('Il tuo ID: '+UID)}};
 $('sbClose').onclick=()=>{try{sessionStorage.setItem('ff-sbhide',String(SITEBANNER&&SITEBANNER.at))}catch(e){}$('siteBanner').classList.add('hidden')};
 function admMsg(t){$('admMsg').textContent=t}
-function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);
+function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);startProps();
   if(ISADMIN){const g=(id,attr,on)=>{$(id).innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${on(k)?' on':''}" ${attr}="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('')};
     g('admNew','data-admnew',k=>!!UNITS[k].nuovo);g('admRank','data-admrank',k=>RANKOFF.includes(k))}if(ISADMIN)$('admOff').innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${DISABLED.includes(k)?' on':''}" data-admoff="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('');syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
   if(SITEBANNER&&document.activeElement!==$('admBText')&&!$('admBText').value){$('admBText').value=SITEBANNER.text||'';$('admBLevel').value=SITEBANNER.level||'work'}
@@ -4439,6 +4444,11 @@ const SPECIAL=[
   {id:'serpente_veleno',n:'Morso velenoso',d:'Nemici avvelenati dai tuoi Serpenti',k:'poison',need:300},
   {id:'tasso_gallerie',n:'Talpa onoraria',d:'Gallerie scavate dai tuoi Tassi',k:'badger',need:100},
   {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500},
+  {id:'creatore1',n:'Primo puzzle',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:1},
+  {id:'creatore3',n:'Apprendista creatore',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:3},
+  {id:'creatore5',n:'Creatore di puzzle',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:5},
+  {id:'creatore20',n:'Architetto di puzzle',d:'Proposte di puzzle verificate',rare:true,v:()=>PZCRE,need:20},
+  {id:'creatore50',n:'Leggenda dei puzzle',d:'Proposte di puzzle verificate',rare:true,v:()=>PZCRE,need:50},
   {id:'pz1',n:'Puzzle: Primi passi',d:'Puzzle risolti nella sezione Primi passi',v:()=>pzSec(1),needF:()=>pzSecN(1)},
   {id:'pzm1',n:'Medaglia: Primi passi',d:'Puzzle risolti nella sezione Primi passi',rare:true,v:()=>pzSec(1),needF:()=>pzSecN(1)},
   {id:'pz2',n:'Puzzle: I ladri',d:'Puzzle risolti nella sezione I ladri',v:()=>pzSec(2),needF:()=>pzSecN(2)},
@@ -4452,6 +4462,8 @@ const SPECIAL=[
   {id:'pz6',n:'Puzzle: Maestri',d:'Puzzle risolti nella sezione Maestri',v:()=>pzSec(6),needF:()=>pzSecN(6)},
   {id:'pzm6',n:'Medaglia: Maestri',d:'Puzzle risolti nella sezione Maestri',rare:true,v:()=>pzSec(6),needF:()=>pzSecN(6)}];
 const SPIDS=new Set(SPECIAL.map(x=>x.id));
+// icone ancora da disegnare: si usa provvisoriamente un'altra immagine (togliere la riga quando arriva icons/avatar/sp/<id>.webp)
+const SPIMG={creatore1:'pz1',creatore3:'pz2',creatore5:'pz3',creatore20:'pzm1',creatore50:'pzm6'};
 const BUYABLE=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
 // ★★★: la Capretta conta anche quando cresce in Becco o Capra da latte
 function s3Chars(a){const L=BUYABLE(),ok=k=>a['s3:'+k]||(k==='capretta'&&(a['s3:becco']||a['s3:capralatte']));return{done:L.filter(ok).length,all:L.length}}
@@ -4476,7 +4488,7 @@ function achMerged(){const a={...((PROFILE&&PROFILE.ach)||{})};for(const k in (G
 const AVBASE=['ragazzo','ragazza','nonno','nonna','maialino','gallo','pecora','gatto','pulcino','mucca'],AVBUY=15;
 // personaggi che hanno già il ritratto da profilo (cerchio dorato, come gli avatar di base); gli altri usano l'icona del gioco
 const PGAV=new Set(['apicoltore','asino','assassino','avicoltore','becco','benefattore','bracconiere','cacciatore','cane','capralatte','capretta','carpentiera','castoro','chioccia','cinghiale','coltivatore','corvo','cuculo','faina','falco','gallico','gatto','gazza','gufo','ladro','lepre','lupo','mais','montone','mucca','oca','picchio','poliziotto','postina','procione','puzzola','riccio','serpente','spaventa','spazzino','tacchino','talpa','tartaruga','tasso','topi','toro','trombettiere','veterinario','volpe']),pgAv=k=>PGAV.has(k)?`icons/avatar/pg/${k}.webp`:UNITS[k].img;
-const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));if(a.startsWith('sp:')&&SPIDS.has(a.slice(3)))return `icons/avatar/sp/${a.slice(3)}.webp`;const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
+const avSrc=a=>{a=String(a||'');if(a.startsWith('pg:')&&UNITS[a.slice(3)])return pgAv(a.slice(3));if(a.startsWith('sp:')&&SPIDS.has(a.slice(3)))return `icons/avatar/sp/${SPIMG[a.slice(3)]||a.slice(3)}.webp`;const k=a.startsWith('av:')?a.slice(3):'';return `icons/avatar/${AVBASE.includes(k)?k:'pulcino'}.webp`};
 const myBlocked=()=>((RAW&&RAW.blocked)||[]);const isBlocked=id=>myBlocked().includes(id);
 const MODEK=[['classic','Classica'],['fog','🌫️ Nebbia'],['rumble','👑 Rumble'],['duo','👥 2v2'],['bot','🤖 Bot']];
 // a fine partita: storico (ultime 15), vittorie per modalità, personaggi usati e vincenti, acquisti (servono per gli avatar)
@@ -4522,7 +4534,7 @@ function renderAvPicker(d){const buy=d.buy||{},cur=d.avatar||'av:pulcino';
   const pg=Object.keys(UNITS).filter(k=>(!UNITS[k].hidden||AVEVO[k])&&UNITS[k].img).map(k=>{const n=buy[k]||0,need=AVEVO[k]||AVBUY,ok=n>=need;
     return `<button class="avb pg${ok?'':' lock'}${cur==='pg:'+k?' on':''}" ${ok?`data-av="pg:${k}"`:'disabled'} title="${UNITS[k].n}${ok?'':AVEVO[k]?` · si sblocca facendo crescere la Capretta in ${UNITS[k].n} ${need} volte (${n}/${need})`:` · si sblocca comprandolo ${need} volte (${n}/${need})`}"><img src="${pgAv(k)}" alt="">${ok?'':`<small>${n}/${need}</small>`}</button>`}).join('');
   const ach=d.ach||{},fmt=n=>n>=10000?Math.round(n/1000)+'k':n>=1000?(n/1000).toFixed(1).replace('.0','')+'k':n;
-  const sp=SPECIAL.filter(x=>ISADMIN||!/^pzm?\d$/.test(x.id)).map(x=>{const pr=spProg(x,ach);return `<button class="avb sp${x.rare?' rare':''}${pr.ok?'':' lock'}${cur==='sp:'+x.id?' on':''}" ${pr.ok?`data-av="sp:${x.id}"`:'disabled'} title="${x.n} · ${x.d}: ${pr.v}/${pr.need}"><img src="icons/avatar/sp/${x.id}.webp" alt="">${pr.ok?'':`<small>${fmt(pr.v)}/${fmt(pr.need)}</small>`}</button>`}).join('');
+  const sp=SPECIAL.filter(x=>ISADMIN||!/^pzm?\d$/.test(x.id)).map(x=>{const pr=spProg(x,ach);return `<button class="avb sp${x.rare?' rare':''}${pr.ok?'':' lock'}${cur==='sp:'+x.id?' on':''}" ${pr.ok?`data-av="sp:${x.id}"`:'disabled'} title="${x.n} · ${x.d}: ${pr.v}/${pr.need}"><img src="${avSrc('sp:'+x.id)}" alt="">${pr.ok?'':`<small>${fmt(pr.v)}/${fmt(pr.need)}</small>`}</button>`}).join('');
   $('pfAvs').innerHTML=base+`<p class="avsep">Personaggi: si sbloccano comprandone uno ${AVBUY} volte (Becco e Capra da latte: facendo crescere la Capretta in quella forma ${AVEVO.becco} volte)</p>`+pg+`<p class="avsep">Icone speciali: si sbloccano con le imprese in partita (tocca un'icona per vedere quanto manca)</p>`+sp;
   for(const b of document.querySelectorAll('[data-priv]'))b.classList.toggle('on',b.dataset.priv===(d.privacy||'public'))}
 async function setMine(up){if(!DB||!UID||!PROFILE)return;try{await DB.doc('players/'+UID).update(up);Object.assign(RAW,up);renderProfile();renderTop&&renderLobby()}catch(e){$('pfMsg').textContent='Modifica non salvata, riprova.'}}
@@ -4693,7 +4705,8 @@ let MAIL=[],MAILTAB='in';
 function startMail(){
   $('mailBtn').classList.remove('hidden');
   SUBS.push(DB.collection(`mail/${UID}/inbox`).onSnapshot(sn=>{MAIL=sn.docs.map(d=>({id:d.id,...d.data()})).filter(m=>m&&m.text).sort((a,b)=>b.at-a.at);
-    const un=MAIL.filter(m=>!m.read).length;$('mailN').textContent=un;$('mailN').classList.toggle('hidden',!un);renderMail()},()=>{}));
+    mailBadge();renderMail()},()=>{}));
+  SUBS.push(DB.doc('pzok/'+UID).onSnapshot(s=>{PZCRE=(s&&s.exists&&+(s.data()||{}).n)||0},()=>{}));
   SUBS.push(()=>$('mailBtn').classList.add('hidden'));
 }
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-maildel]');if(!b||!DB||!UID)return;b.disabled=true;
@@ -4702,7 +4715,7 @@ var FRPAGE=0;document.addEventListener('click',e=>{const b=e.target.closest('[da
 function renderMail(){
   if($('mailModal').classList.contains('hidden'))return;
   for(const b of document.querySelectorAll('[data-mt]'))b.classList.toggle('on',b.dataset.mt===MAILTAB);
-  $('mailIn').classList.toggle('hidden',MAILTAB!=='in');$('mailNew').classList.toggle('hidden',MAILTAB!=='new');$('mailFb').classList.toggle('hidden',MAILTAB!=='fb');
+  $('mailIn').classList.toggle('hidden',MAILTAB!=='in');$('mailPz').classList.toggle('hidden',MAILTAB!=='pz');$('mailPzTab').classList.toggle('hidden',!ISADMIN);renderProps();$('mailNew').classList.toggle('hidden',MAILTAB!=='new');$('mailFb').classList.toggle('hidden',MAILTAB!=='fb');
   const fmt=t=>{try{return new Date(t).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
   $('mailList').innerHTML=MAIL.length?MAIL.slice(0,50).map(m=>`<li class="${m.read?'':'unread'}"><div class="mh"><b data-notr>${esc(m.fromNick)}</b><span data-notr>${esc(fmt(m.at))}</span></div><div class="mt" data-notr>${esc(m.text)}</div><div><button class="linkbtn" data-reply="${esc(m.fromNick)}">Rispondi</button> <button class="linkbtn" data-maildel="${esc(m.id)}">🗑 Elimina</button></div></li>`).join(''):'<li class="empty">Nessun messaggio.</li>';
   if(MAILTAB==='in') for(const m of MAIL) if(!m.read) DB.doc(`mail/${UID}/inbox/${m.id}`).update({read:true}).catch(()=>{});
@@ -5564,13 +5577,13 @@ function progPop(k){if(PROG.seen[k])return;PROG.seen[k]=1;progSave();
   $('unlockT').textContent=t[0];$('unlockP').textContent=t[1];$('unlockModal').classList.remove('hidden')}
 let PT='bot',PM='classic',LVL=(()=>{try{return +localStorage.getItem('ff-lvl')||3}catch(e){return 3}})();
 function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;const done=Object.keys(PZ.solved).length;
-  const edb='<p><button class="btn primary" data-pzeact="open">✏️ Editor dei puzzle</button> <small>Solo admin: crea un puzzle, provalo e scarica il file.</small></p>';
+  const edb=`<div class="pzwip"><b>🚧 Puzzle in creazione</b><span>Ne stiamo preparando tanti, divisi per difficoltà e argomento. Puoi aiutarci: crea un puzzle con l'editor e mandacelo. Ogni proposta verificata conta per gli avatar Creatore.</span></div><p><button class="btn primary" data-pzeact="open">✏️ Crea un puzzle</button></p>`;
   if(!L.length){box.innerHTML=edb+'<p class="empty">I puzzle stanno arrivando.</p>';return}
   const secs=[];for(const x of L){let sc=secs.find(z=>z.n===x.sec);if(!sc)secs.push(sc={n:x.sec,t:x.sec+'. '+(PZSEC[x.sec]||['',''])[0],d:(PZSEC[x.sec]||['',''])[1],l:[]});sc.l.push(x)}
   box.innerHTML=edb+`<p class="pzhead"><b>${done}/${L.length} risolti · ${L.reduce((a,x)=>a+(PZ.stars[x.n]||(PZ.solved[x.n]?1:0)),0)}/${L.length*3} ★</b><br><span>Ogni puzzle è un solo round con un market fisso: scegli chi comprare, dove metterli e quali ordini dare.</span> <span>Usa meno oro per più stelle: ★ se lo spendi tutto, ★★ se avanzi 1 oro, ★★★ se ne avanzi 2.</span></p>`+
    secs.map(sc=>`<details class="pzsec" ${sc.l.some(x=>!PZ.solved[x.n]&&pzUnlocked(x.n))?'open':''}><summary><img class="pzic" src="icons/pz/sec${sc.n}.webp" alt=""><b>${sc.t}</b> <small>${sc.l.filter(x=>PZ.solved[x.n]).length}/${sc.l.length}</small></summary><p class="empty" style="margin:2px 0 6px">${sc.d}</p><div class="pzgrid">${
      sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':'🎯'}${x.n}${ok?`<small class="pzbst">${pzStarIc(PZ.stars[x.n]||1)}</small>`:''}</button>`}).join('')}</div></details>`).join('')}
-// ---------- editor dei puzzle (solo admin): campo, market, ordini, squadre, oggetti di scena; prova e scarica il file ----------
+// ---------- editor dei puzzle (per tutti; le proposte arrivano all'admin nella Posta): campo, market, ordini, squadre, oggetti di scena; prova e scarica il file ----------
 const PZEK='ff-pzedit';
 const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile e invalicabile per tutti, di entrambe le squadre: né a piedi, né in volo, né sottoterra. Si aggira. Copertura: chi spara a terra non colpisce chi sta dietro.'],
  acqua:['💧','Pozza d\'acqua','Ci passa solo chi nuota (Oca, più lenta); i Volanti sopra, gli scavatori sotto. Nessuno la distrugge.'],
@@ -5604,11 +5617,11 @@ function pzeLoad(P){const items=[];let id=1;
   for(const o of P.props||[]){const it={id:id++,cat:'p',...o,side:o.side||0};if(o.hz){it.rot=90;delete it.hz}items.push(it)}
   for(const y of P.bridges||[])items.push({id:id++,cat:'p',k:'ponte',x:RX,y});
   PZE={title:P.title||('Puzzle '+(P.n||'')),desc:P.desc||'',hint:P.hint||'',win:P.win||'',goal:P.goal||'steal',variant:P.variant||'classic',gold:P.gold||0,shop:(P.shop||[]).map(x=>[x[0],x[1]||1]),orders:[...(P.orders||[])],items,nid:id};PZMS.clear();PZSEL=null;pzeSave()}
-function openPzEdit(){if(!ISADMIN)return;$('playModal').classList.add('hidden');$('pzEdit').classList.remove('hidden');pzeRender()}
+function openPzEdit(){$('playModal').classList.add('hidden');$('pzEdit').classList.remove('hidden');pzeRender()}
 function pzeRender(){const E=PZE,box=$('pzEdit');if(!box)return;
   const unitOpts=sel=>PZUN().map(k=>`<option value="${k}"${k===sel?' selected':''}>${UNITS[k].i} ${UNITS[k].n}</option>`).join('');
   $('pzeSet').innerHTML=`<label class="pzegold">💰 Oro di partenza del giocatore <input type="number" min="0" max="30" data-pze="gold" value="${E.gold}"></label><label>Titolo <input data-pze="title" value="${esc(E.title)}"></label>
-   <label>Obiettivo <select data-pze="goal"><option value="steal"${E.goal==='steal'?' selected':''}>Ruba l'uovo</option><option value="defend"${E.goal==='defend'?' selected':''}>Difendi l'uovo</option></select></label>
+   <label>Obiettivo <select data-pze="goal"><option value="steal"${E.goal==='steal'?' selected':''}>🎯 Ruba l'uovo nemico</option><option value="defend"${E.goal==='defend'?' selected':''}>🛡️ Difendi il tuo uovo</option></select></label>
    <label>Mappa <select data-pze="variant"><option value="classic"${E.variant!=='fog'?' selected':''}>Classica</option><option value="fog"${E.variant==='fog'?' selected':''}>Nebbia</option></select></label>
 
    <label class="wide">Testo d'inizio <input data-pze="desc" value="${esc(E.desc)}" placeholder="es. Il nemico non ha difese contro i volanti…"></label>
@@ -5621,8 +5634,8 @@ function pzeRender(){const E=PZE,box=$('pzEdit');if(!box)return;
     <span class="pzelab">Di chi è l'oggetto</span>${pzOwnBtns(PZOWN,'data-pzown',true)}<small class="pzehelp">${PZOWNS[PZOWN][1]}</small>
     <span class="pzelab">Oggetti</span>`+Object.entries(PZPROPS).filter(([k])=>k!=='ponte'||E.variant==='fog').map(([k,v])=>`<button class="btn${PZTOOL&&PZTOOL.k===k?' on':''}" data-pztool="p:${k}" title="${v[2]}">${v[0]} ${v[1]}</button>`).join('')+
     `<small class="pzehelp">${PZTOOL?'Tocca il campo per piazzare. Tocca di nuovo lo strumento per smettere.':'Scegli uno strumento, poi tocca il campo. Trascina per spostare, tocca per modificare. Shift+clic o Shift+trascina per selezionarne più di uno. Tastiera: Canc elimina, Ctrl+C copia, Ctrl+X taglia, Ctrl+V incolla, Ctrl+A seleziona tutto.'}</small>`;
-  $('pzeRules').innerHTML=Object.values(PZPROPS).map(v=>`<p><b>${v[0]} ${v[1]}</b>: ${v[2]}</p>`).join('');
-  pzeField();pzeSelPanel()}
+  $('pzeRules').innerHTML=Object.values(PZPROPS).map(v=>`<p><b>${v[0]} ${v[1]}</b> <span>${v[2]}</span></p>`).join('');
+  pzePropRender();pzeField();pzeSelPanel()}
 function pzeField(){const E=PZE,f=$('pzeField'),pc=(v,t)=>v/t*100+'%';
   let h=`<div class="pzeegg" style="left:${pc(HOME[0].x,W)};top:${pc(HOME[0].y,H)}">🥚</div><div class="pzeegg bot" style="left:${pc(HOME[1].x,W)};top:${pc(HOME[1].y,H)}">🥚</div><div class="pzemid"></div>`;
   if(E.variant==='fog')h+=`<div class="pzeriver" style="left:${pc(RX-RW,W)};width:${pc(RW*2,W)}"></div>`;
@@ -5718,6 +5731,56 @@ document.addEventListener('change',e=>{if(e.target.id!=='pzeFile')return;const f
     else return;
     e.preventDefault();pzeSave();pzeField();pzeSelPanel()})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(b)startPuzzle(+b.dataset.pz);if(e.target.closest('[data-pzeact="open"]'))openPzEdit()});
+// ---------- proposte di puzzle: chiunque abbia un profilo le manda dall'editor; l'admin le vede nella Posta e le valida ----------
+// pzprop/<id>: la proposta (puzzle in json + difficoltà, argomenti, soluzioni). pzok/<uid>: proposte verificate (le scrive solo l'admin) → avatar Creatore.
+const PZDIFF=[['','Scegli…'],['1','🟢 Facile'],['2','🟡 Media'],['3','🟠 Difficile'],['4','🔴 Esperto']];
+const PZFOC=[['pg','Personaggi specifici'],['cat','Categorie (Umani, Selvatici, Domestici)'],['ord','Ordini'],['obj','Oggetti e terreno'],['pos','Posizionamento'],['star','Stelle e oro avanzato'],['mkt','Scelte del market']];
+const PZPK='ff-pzprop';let PZP=(()=>{try{const v=JSON.parse(localStorage.getItem(PZPK)||'null');if(v&&Array.isArray(v.focus))return v}catch(e){}return{diff:'',focus:[],about:'',sols:'',sent:''}})();
+const pzpSave=()=>{try{localStorage.setItem(PZPK,JSON.stringify(PZP))}catch(e){}};
+let PROPS=[],PROPUN=null,PZCRE=0;
+function pzePropRender(){const b=$('pzeProp');if(!b)return;const on=!!(DB&&UID&&PROFILE);
+  b.innerHTML=`<p class="empty" style="margin:0">Prima provalo con ▶ Prova e vincilo. Lascia un po' di oro in più: chi vince spendendo meno prende più stelle (★ tutto speso, ★★ avanza 1 oro, ★★★ ne avanzano 2). Va benissimo se ha più di una soluzione.</p>
+   <label>Difficoltà secondo te <select data-pzp="diff">${PZDIFF.map(([v,t])=>`<option value="${v}"${PZP.diff===v?' selected':''}>${t}</option>`).join('')}</select></label>
+   <span class="pzelab">Cosa approfondisce</span><div class="pzefoc">${PZFOC.map(([k,t])=>`<label><input type="checkbox" data-pzpf="${k}"${PZP.focus.includes(k)?' checked':''}> ${t}</label>`).join('')}</div>
+   <label>Quali personaggi, ordini o oggetti, e cosa deve capire chi gioca <textarea data-pzp="about" rows="2" maxlength="600" placeholder="es. Il Tasso scava sotto le staccionate; contro tre Cacciatrici serve il Mirino: Tiratori.">${esc(PZP.about)}</textarea></label>
+   <label>Come si vince (le tue soluzioni: chi compri, dove li metti, quali ordini) <textarea data-pzp="sols" rows="2" maxlength="600">${esc(PZP.sols)}</textarea></label>
+   <div><button class="btn primary" id="pzeSend"${on?'':' disabled'}>📨 Invia la proposta</button> <small id="pzePropMsg">${on?'':'Per inviarla serve un profilo online: accedi dalla home.'}</small></div>`}
+async function pzeSend(){const P=pzeBuild(),m=$('pzePropMsg');
+  if(!DB||!UID||!PROFILE){m.textContent='Per inviarla serve un profilo online: accedi dalla home.';return}
+  const bad=!String(P.title||'').trim()?'Dai un titolo al puzzle.':!P.enemy.length&&!P.mine.length?'Il campo è vuoto: metti almeno un personaggio.':!P.shop.length||!P.gold?'Servono oro e almeno una carta nel market.':!PZP.diff?'Scegli la difficoltà.':!PZP.sols.trim()?'Scrivi come si vince: ci serve per verificarlo.':'';
+  if(bad){m.textContent=bad;return}
+  const js=JSON.stringify(P);if(PZP.sent===js){m.textContent='Hai già inviato questa versione del puzzle.';return}
+  $('pzeSend').disabled=true;
+  try{await DB.doc(`pzprop/${Date.now()}_${UID}`).set({by:UID,nick:PROFILE.nick,at:Date.now(),title:String(P.title).slice(0,60),diff:+PZP.diff,focus:PZP.focus.slice(0,8),about:PZP.about.slice(0,600),sols:PZP.sols.slice(0,600),json:js.slice(0,60000),status:'new',lang:LANG});
+    PZP.sent=js;pzpSave();m.textContent='Grazie! La proposta è arrivata: quando la verifichiamo conta per gli avatar Creatore.'}
+  catch(e){m.textContent='Invio non riuscito, riprova.'}
+  $('pzeSend').disabled=false}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pzp){PZP[t.dataset.pzp]=t.value;pzpSave()}
+  if(t.dataset.pzpf){const k=t.dataset.pzpf;PZP.focus=t.checked?[...new Set([...PZP.focus,k])]:PZP.focus.filter(x=>x!==k);pzpSave()}});
+document.addEventListener('click',e=>{if(e.target.closest('#pzeSend'))pzeSend()});
+// admin: elenco delle proposte nella Posta
+function startProps(){if(!ISADMIN||!DB){if(PROPUN){PROPUN();PROPUN=null}PROPS=[];return}if(PROPUN)return;
+  try{PROPUN=DB.collection('pzprop').orderBy('at','desc').limit(100).onSnapshot(sn=>{PROPS=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.json);
+    const n=PROPS.filter(x=>x.status==='new').length;$('mailPzN').textContent=n?'('+n+')':'';mailBadge();renderProps()},()=>{})}catch(e){}}
+function mailBadge(){const un=MAIL.filter(m=>!m.read).length+(ISADMIN?PROPS.filter(x=>x.status==='new').length:0);$('mailN').textContent=un;$('mailN').classList.toggle('hidden',!un)}
+function renderProps(){const ul=$('mailPzList');if(!ul||!ISADMIN||$('mailModal').classList.contains('hidden'))return;
+  const fmt=t=>{try{return new Date(t).toLocaleString(LANG,{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+  ul.innerHTML=PROPS.length?PROPS.map(x=>{const id=esc(x.id),st=x.status==='ok'?'ok':x.status==='no'?'no':'new';
+    return `<li class="${st==='new'?'unread':''}"><div class="mh"><b data-notr>${esc(x.title||'')}</b><span data-notr>${esc(x.nick||'')} · ${esc(fmt(x.at))}</span></div>
+     <div class="pmeta">${(PZDIFF.find(d=>d[0]===String(x.diff))||['','?'])[1]}${(x.focus||[]).length?' · '+(x.focus||[]).map(f=>(PZFOC.find(z=>z[0]===f)||['',''])[1]).filter(Boolean).join(', '):''}</div>
+     ${x.about?`<div class="mt" data-notr>${esc(x.about)}</div>`:''}${x.sols?`<div class="mt" data-notr>🏆 ${esc(x.sols)}</div>`:''}
+     <div class="pmeta">Stato: <span class="pst ${st}">${st==='ok'?'✅ verificata':st==='no'?'❌ scartata':'🆕 da verificare'}</span></div>
+     <div class="pacts"><button class="btn" data-pp="edit" data-ppid="${id}">✏️ Apri nell'editor</button><button class="btn" data-pp="down" data-ppid="${id}">⬇ Scarica JSON</button><button class="btn" data-pp="copy" data-ppid="${id}">📋 Copia JSON</button>${st!=='ok'?`<button class="btn primary" data-pp="ok" data-ppid="${id}">✅ Valida</button>`:''}${st!=='no'?`<button class="btn" data-pp="no" data-ppid="${id}">❌ Scarta</button>`:''}</div></li>`}).join(''):'<li class="empty">Nessuna proposta.</li>'}
+const propJSON=x=>{let P={};try{P=JSON.parse(x.json)}catch(e){}return JSON.stringify({...P,proposta:{id:x.id,by:x.by,nick:x.nick,at:x.at,diff:x.diff,focus:x.focus,about:x.about,sols:x.sols,lang:x.lang}},null,1)};
+async function propSet(x,st){const ref=DB.doc('pzok/'+x.by);let d={};try{const s=await ref.get();d=(s.exists&&s.data())||{}}catch(e){}
+  const ids=(d.ids||[]).filter(i=>i!==x.id);if(st==='ok')ids.push(x.id);
+  await DB.doc('pzprop/'+x.id).update({status:st,vAt:Date.now()});await ref.set({n:ids.length,ids:ids.slice(-500)});
+  if(st==='ok')try{await DB.doc(`mail/${x.by}/inbox/${Date.now()}_${UID}`).set({from:UID,fromNick:PROFILE?PROFILE.nick:'Farmyard Frenzy',text:`La tua proposta di puzzle «${x.title}» è stata verificata. Grazie! Proposte verificate: ${ids.length}.`,at:Date.now(),read:false})}catch(e){}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pp]');if(!b||!ISADMIN||!DB)return;const x=PROPS.find(p=>p.id===b.dataset.ppid);if(!x)return;const a=b.dataset.pp;
+  if(a==='edit'){if(!confirm('Aprire la proposta nell\'editor? Il puzzle che hai nell\'editor viene sostituito.'))return;try{pzeLoad(JSON.parse(x.json))}catch(err){toast('Proposta non valida.');return}$('mailModal').classList.add('hidden');openPzEdit();return}
+  if(a==='down'){const bl=new Blob([propJSON(x)],{type:'application/json'}),u=URL.createObjectURL(bl),l=document.createElement('a');l.href=u;l.download='proposta-'+String(x.title||'puzzle').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return}
+  if(a==='copy'){const t=propJSON(x);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('JSON copiato: incollalo in chat.'),()=>{prompt('Copia il JSON:',t)});return}
+  if(a==='ok'||a==='no'){b.disabled=true;try{await propSet(x,a);$('mailMsg').textContent=a==='ok'?`Proposta validata: ${x.nick} ha ora una proposta verificata in più.`:'Proposta scartata.'}catch(err){$('mailMsg').textContent='Non riesco a salvarlo: non hai i permessi.'}b.disabled=false}});
 function renderPlay(){
   // sblocchi: prima del tutorial solo il tutorial; poi i livelli uno alla volta; Nebbia, Rumble, 2v2, partita rapida e classificate dopo l'Intermedio
   const full=progFull(),tut=progTut();
@@ -5734,7 +5797,7 @@ function renderPlay(){
     else if(PT==='ranked'&&!progRanked(rkm))h=`<b>🔒 Classificata ${MODEN[rkm]}:</b> si sblocca dopo ${PR} amichevoli complete in ${MODEN[rkm]}, contro il bot o online <span class="pbar"><i style="width:${(PROG.f[rkm]||0)/PR*100}%"></i></span> ${PROG.f[rkm]||0}/${PR}`;
     box.innerHTML=h;box.classList.toggle('hidden',!h)}
   for(const b of document.querySelectorAll('[data-pt]'))b.classList.toggle('on',b.dataset.pt===PT);
-  if(!ISADMIN&&PT==='puzzle')PT='bot';document.body.classList.toggle('isadm',!!ISADMIN);for(const b of document.querySelectorAll('[data-pt="puzzle"]'))b.classList.toggle('hidden',!ISADMIN);
+  document.body.classList.toggle('isadm',!!ISADMIN);
   for(const b of document.querySelectorAll('[data-pt]'))b.classList.toggle('on',b.dataset.pt===PT);
   document.querySelector('#playModal .playbox').classList.toggle('pzmode',PT==='puzzle');$('pzBox').classList.toggle('hidden',PT!=='puzzle');if(PT==='puzzle')renderPuzzles();
   for(const b of document.querySelectorAll('[data-pm]'))b.classList.toggle('on',b.dataset.pm===PM);

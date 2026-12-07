@@ -11,7 +11,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   ok(L.length>=1&&L.every((x,i)=>x.n===i+1),L.length+' puzzle numerati');
   ok(L.every(x=>x.sec>=1&&x.sec<=6)&&L.some(x=>x.goal==='defend'),'sezioni valide, con puzzle di difesa');
   await p.evaluate(()=>openPlay('puzzle'));
-  ok(await p.isHidden('[data-pt="puzzle"]')&&await p.isHidden('#pzBox'),'senza admin la scheda Puzzle non si vede');
+  ok(await p.isVisible('[data-pt="puzzle"]')&&await p.isVisible('#pzBox')&&(await p.textContent('#pzBox')).includes('Puzzle in creazione')&&await p.isVisible('#pzBox [data-pzeact="open"]'),'la scheda Puzzle si vede anche senza admin, con l\'avviso «in creazione» e il pulsante Crea un puzzle');
   await p.evaluate(()=>{window.__adm(true);openPlay('puzzle')});
   ok(await p.isVisible('#pzBox [data-pz="1"]')&&await p.isDisabled('#pzBox .pzb[title]:nth-child(2)')&&await p.isHidden('#botBtn'),'Gioca → Puzzle: elenco, il 2 è bloccato');
   ok((await p.textContent('#pzBox')).includes('Primi passi'),'titoli delle sezioni');

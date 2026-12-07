@@ -788,5 +788,336 @@
     270
    ]
   ]
+ },
+ {
+  "title": "4 Muri",
+  "desc": "Quattro file di staccionate, due Mucche e tre Cacciatrici proteggono l'uovo nemico. Hai 13 oro.",
+  "hint": "Sotto le staccionate si può passare, e chi spara va tolto di mezzo per primo.",
+  "win": "I Tassi scavano sotto le staccionate e abbattono le Cacciatrici: la Tartaruga, che non si ferma, porta a casa l'uovo.",
+  "goal": "steal",
+  "variant": "classic",
+  "gold": 13,
+  "shop": [
+   [
+    "tasso",
+    1
+   ],
+   [
+    "tasso",
+    1
+   ],
+   [
+    "tartaruga",
+    1
+   ],
+   [
+    "lepre",
+    1
+   ],
+   [
+    "gazza",
+    1
+   ],
+   [
+    "cacciatore",
+    1
+   ],
+   [
+    "spazzino",
+    1
+   ]
+  ],
+  "orders": [
+   "mimetica",
+   "attesa",
+   "mirinoT",
+   "mirinoS"
+  ],
+  "mine": [],
+  "enemy": [
+   {
+    "type": "mucca",
+    "star": 1,
+    "order": null,
+    "px": 395,
+    "py": 321
+   },
+   {
+    "type": "mucca",
+    "star": 1,
+    "order": null,
+    "px": 398,
+    "py": 166
+   },
+   {
+    "type": "cane",
+    "star": 1,
+    "order": null,
+    "px": 59,
+    "py": 269
+   },
+   {
+    "type": "cacciatore",
+    "star": 1,
+    "order": null,
+    "px": 528,
+    "py": 71
+   },
+   {
+    "type": "cacciatore",
+    "star": 1,
+    "order": "guardia",
+    "px": 202,
+    "py": 483
+   },
+   {
+    "type": "cacciatore",
+    "star": 1,
+    "order": null,
+    "px": 439,
+    "py": 72
+   }
+  ],
+  "props": [
+   {
+    "k": "staccionata",
+    "x": 281,
+    "y": 10,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 279,
+    "y": 80,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 280,
+    "y": 144,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 280,
+    "y": 204,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 278,
+    "y": 271,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 280,
+    "y": 335,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 277,
+    "y": 398,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 277,
+    "y": 461,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 279,
+    "y": 514,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 487,
+    "y": 24,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 485,
+    "y": 72,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 486,
+    "y": 136,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 486,
+    "y": 196,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 484,
+    "y": 263,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 486,
+    "y": 327,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 483,
+    "y": 390,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 483,
+    "y": 453,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 485,
+    "y": 506,
+    "side": 0
+   },
+   {
+    "k": "staccionata",
+    "x": 385,
+    "y": 47,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 385,
+    "y": 112,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 384,
+    "y": 178,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 384,
+    "y": 246,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 382,
+    "y": 317,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 384,
+    "y": 386,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 381,
+    "y": 450,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 382,
+    "y": 513,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 384,
+    "y": 10,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 614,
+    "y": 59,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 614,
+    "y": 124,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 613,
+    "y": 190,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 613,
+    "y": 258,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 611,
+    "y": 329,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 613,
+    "y": 398,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 610,
+    "y": 462,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 611,
+    "y": 523,
+    "side": 1
+   },
+   {
+    "k": "staccionata",
+    "x": 613,
+    "y": 20,
+    "side": 1
+   }
+  ],
+  "seed": 20261204,
+  "best": 3,
+  "sec": 1,
+  "sol": [
+   [
+    0,
+    "mirinoT",
+    332,
+    242
+   ],
+   [
+    2,
+    null,
+    408,
+    508
+   ],
+   [
+    1,
+    null,
+    458,
+    501
+   ]
+  ]
  }
 ]

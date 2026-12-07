@@ -37,6 +37,18 @@ service cloud.firestore {
     match /feedback/{id} {
       allow create: if request.auth != null;
     }
+    // proposte di puzzle: chi ha fatto l'accesso ne manda a proprio nome (stato «new»); le legge e le valida solo l'amministratore
+    match /pzprop/{id} {
+      allow create: if request.auth != null && request.resource.data.by == request.auth.uid
+        && request.resource.data.status == 'new' && request.resource.data.json is string && request.resource.data.json.size() <= 60000;
+      allow read: if request.auth != null && (resource.data.by == request.auth.uid || exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      allow update, delete: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    // proposte verificate per giocatore (avatar Creatore): tutti leggono, scrive solo l'amministratore
+    match /pzok/{uid} {
+      allow read: if true;
+      allow write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
     // statistiche anonime delle partite (sezione Meta): tutti leggono, chi ha fatto l'accesso aggiunge, nessuno modifica
     match /telemetry/{id} {
       allow read: if true;
