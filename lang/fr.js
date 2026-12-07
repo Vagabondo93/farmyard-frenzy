@@ -933,7 +933,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Tutte": "Toutes",
 "Se lo distruggono esplode: 55 danni a tutti entro 80, di entrambe le squadre.": "S'il est détruit, il explose : 55 dégâts à tous dans un rayon de 80, des deux équipes.",
 "Barile esplosivo": "Baril explosif",
-"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano. Si trova anche nei puzzle.": "Structure : les ennemis au sol doivent la contourner ou l'abattre. Volants et fouisseurs passent. On la trouve aussi dans les puzzles.",
+"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano.": "Structure : les ennemis au sol doivent la contourner ou l'abattre. Volants et fouisseurs passent.",
 "Esca 120 (Umani): ogni Umano nemico si ferma a raccoglierle; +1 oro al market per Umano corrotto (massimo 3).": "Appât 120 (Humains) : chaque Humain ennemi s'arrête pour les ramasser ; +1 or au marché par Humain corrompu (maximum 3).",
 "Esca 140 (Animali): Faina e Gazza si fermano 0,75 s a mangiarlo.": "Appât 140 (Animaux) : Fouine et Pie s'arrêtent 0,75 s pour le manger.",
 "Piazzata dall'Apicoltore all'inizio del round. Aura 85: le api fanno 5 danni al secondo e rallentano del 40% i nemici vicini.": "Posée par l'Apiculteur au début de la manche. Aura 85 : les abeilles font 5 dégâts par seconde et ralentissent de 40 % les ennemis proches.",

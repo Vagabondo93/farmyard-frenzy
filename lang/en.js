@@ -933,7 +933,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Tutte": "All",
 "Se lo distruggono esplode: 55 danni a tutti entro 80, di entrambe le squadre.": "If destroyed it explodes: 55 damage to everyone within 80, on both teams.",
 "Barile esplosivo": "Explosive barrel",
-"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano. Si trova anche nei puzzle.": "Structure: enemies on the ground must go around it or knock it down. Fliers and diggers get through. Also found in puzzles.",
+"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano.": "Structure: enemies on the ground must go around it or knock it down. Fliers and diggers get through.",
 "Esca 120 (Umani): ogni Umano nemico si ferma a raccoglierle; +1 oro al market per Umano corrotto (massimo 3).": "Bait 120 (Humans): every enemy Human stops to pick them up; +1 gold at the market per bribed Human (up to 3).",
 "Esca 140 (Animali): Faina e Gazza si fermano 0,75 s a mangiarlo.": "Bait 140 (Animals): Marten and Magpie stop 0.75 s to eat it.",
 "Piazzata dall'Apicoltore all'inizio del round. Aura 85: le api fanno 5 danni al secondo e rallentano del 40% i nemici vicini.": "Placed by the Beekeeper at the start of the round. Aura 85: the bees deal 5 damage per second and slow nearby enemies by 40%.",

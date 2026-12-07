@@ -3842,11 +3842,10 @@ const PIECES=[
  {k:'arnia',from:'apicoltore',d:"Piazzata dall'Apicoltore all'inizio del round. Aura 85: le api fanno 5 danni al secondo e rallentano del 40% i nemici vicini."},
  {k:'germoglio',from:'coltivatore',d:"Esca 140 (Animali): Faina e Gazza si fermano 0,75 s a mangiarlo."},
  {k:'monete',from:'benefattore',d:"Esca 120 (Umani): ogni Umano nemico si ferma a raccoglierle; +1 oro al market per Umano corrotto (massimo 3)."},
- {k:'staccionata',from:'carpentiera',d:"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano. Si trova anche nei puzzle."},
+ {k:'staccionata',from:'carpentiera',d:"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano."},
  {k:'buca',from:'tasso'},
  {k:'cucbaby',from:'cuculo',s3:true},
- {k:'becco',from:'capretta',s3:true},{k:'capralatte',from:'capretta',s3:true},
- {k:'barile',from:null}];
+ {k:'becco',from:'capretta',s3:true},{k:'capralatte',from:'capretta',s3:true}];// gli oggetti dei puzzle (barile, muro…) non si mostrano
 function pieceRows(x){const d=UNITS[x.k],f=x.from&&UNITS[x.from],p3=x.from&&P3[x.from]&&P3[x.from].m||{},S=[1,2,3],row=(l,v)=>`<tr><td>${l}</td>${v.map(c=>`<td>${c}</td>`).join('')}</tr>`,n=v=>String(v).replace('.',',');
   if(x.s3){const st=statsOf(x.k==='cucbaby'?'cuculo':x.k,3);
     return `<table class="pcst"><tr><th></th><th>★★★</th></tr>${x.k==='cucbaby'?row('Vita',[`${Math.round(st.hp/2)} (metà del Cuculo)`]):row('Vita',[st.hp])+row('Danno',[st.atk||'–'])}${row('Velocità',[x.k==='cucbaby'?st.spd:st.spd])}</table>`}

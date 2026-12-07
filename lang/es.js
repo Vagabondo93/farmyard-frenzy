@@ -933,7 +933,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Tutte": "Todas",
 "Se lo distruggono esplode: 55 danni a tutti entro 80, di entrambe le squadre.": "Si lo destruyen explota: 55 de daño a todos a 80, de ambos equipos.",
 "Barile esplosivo": "Barril explosivo",
-"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano. Si trova anche nei puzzle.": "Estructura: los enemigos en tierra deben rodearla o derribarla. Voladores y excavadores pasan. También aparece en los puzles.",
+"Struttura: i nemici a terra devono aggirarla o abbatterla. Volanti e scavatori passano.": "Estructura: los enemigos en tierra deben rodearla o derribarla. Voladores y excavadores pasan.",
 "Esca 120 (Umani): ogni Umano nemico si ferma a raccoglierle; +1 oro al market per Umano corrotto (massimo 3).": "Cebo 120 (Humanos): cada Humano enemigo se para a recogerlas; +1 de oro en el mercado por Humano sobornado (máximo 3).",
 "Esca 140 (Animali): Faina e Gazza si fermano 0,75 s a mangiarlo.": "Cebo 140 (Animales): Garduña y Urraca se paran 0,75 s a comérselo.",
 "Piazzata dall'Apicoltore all'inizio del round. Aura 85: le api fanno 5 danni al secondo e rallentano del 40% i nemici vicini.": "La coloca el Apicultor al inicio de la ronda. Aura 85: las abejas hacen 5 de daño por segundo y ralentizan un 40% a los enemigos cercanos.",
