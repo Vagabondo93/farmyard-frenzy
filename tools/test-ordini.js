@@ -77,7 +77,7 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
       const S=T.makeSim(9);g.players[0].ovr=null;g.players[1].ovr=null;const e=S.units.find(u=>u.side===1&&u.type===t);let h=e.hp,first=0;
       for(let k=0;k<6*60&&!S.over&&!first;k++){T.step(S,1/60);if(e.hp<h)first=h-e.hp;h=e.hp}return first};
     return {lupo:hit('lupo'),cane:hit('gatto')}});
-    ok(r.lupo>0&&r.cane>0&&Math.abs(r.lupo/r.cane-1.25)<.06,`la Cacciatrice fa +25% ai Selvatici: colpo al Lupo ${r.lupo.toFixed(1)}, al Gatto (Domestico) ${r.cane.toFixed(1)}`)}
+    ok(r.lupo>0&&r.cane>0&&Math.abs(r.lupo/r.cane-1.25*1.1/0.9)<.08,`la Cacciatrice fa +25% ai Selvatici, più il triangolo (+10% ai Selvatici, −10% ai Domestici): colpo al Lupo ${r.lupo.toFixed(1)}, al Gatto (Domestico) ${r.cane.toFixed(1)}`)}
   // Asino: esca che si difende
   console.log('Asino');
   await p.click('#menuBtn');if(await p.isVisible('#leaveYes'))await p.click('#leaveYes');await p.evaluate(()=>openPlay('bot','classic'));await p.click('#botBtn');await p.waitForSelector('#game:not(.hidden)');

@@ -291,7 +291,7 @@ body.isadm .ptabs{grid-template-columns:repeat(4,1fr)!important}
 .pzb.ok{background:#cfe8b8;border-color:#6aa84f}.pzb.lock{opacity:.4;cursor:not-allowed}
 .specrep{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:13px;color:#eef0e0}.specrep .btn{padding:4px 10px;font-size:13px}
 .bscore{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);margin:0 0 8px}
-.bsp{display:grid;justify-items:center;gap:4px;min-width:84px;max-width:150px}.bsp img,.bsbot{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.bsp img{border-bottom:4px solid #2f6fe0;border-radius:0 0 6px 6px;padding-bottom:2px}.bsp.r img{border-bottom-color:#d23f2d}.bsbot{border-radius:50%;background:#fff8e0;border:3px solid #2f6fe0;display:grid;place-items:center;font-size:32px}
+.bsp{display:grid;justify-items:center;gap:4px;min-width:84px;max-width:150px}.bsp img,.bsbot{width:clamp(48px,7vw,72px);height:clamp(48px,7vw,72px);object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}.bsp b{border-bottom:3px solid #2f6fe0;padding-bottom:1px}.bsp.r b{border-bottom-color:#d23f2d}.bsbot{border-radius:50%;background:#fff8e0;border:3px solid #2f6fe0;display:grid;place-items:center;font-size:32px}
 .bsp.r .bsbot{border-color:#d23f2d}.bsp b{font-size:14px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .bsn{font-family:var(--f-display);font-size:clamp(40px,7vw,64px);line-height:1;color:#fff;display:flex;gap:10px}.bsn i{font-style:normal;opacity:.6}.bsn.lead{color:#9be37a}.bsn.trail{color:#ff9d8a}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
@@ -2195,7 +2195,7 @@ function newMatch(o={}){
   G.tutorial=!!o.tutorial;G.puzzle=o.puzzle||null;if(G.puzzle)G.tel=null;G.opts=o;if(o.oppUid)loadOppAv(o.oppUid);if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
-  G.bans=o.bans||[];G.picks=o.picks||[];
+  G.bans=o.bans||[];G.picks=o.picks||[];G.myPicks=o.myPicks||[];G.oppPicks=o.oppPicks||[];
   // Principiante: nel market escono tutti i personaggi del livello, non una parte estratta a caso
   if(G.lvl===1&&G.mode!=='duo'&&G.mode!=='rumble'){const v=G.variant,ex=[...lvlEx(1),...(o.off||DISABLED)];G.pool=Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!ex.includes(k)&&(v==='fog'?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))}
   // statistiche anonime delle scelte (sezione Meta della home); il tutorial e i livelli Principiante e Intermedio non contano
@@ -2277,8 +2277,10 @@ function mixWeight(p,k,cur){const m=mixOf(p);if(!m)return 1;const r=roleOf(k);
   const seen=(m.c[r]||0)+(cur?cur.filter(t=>t&&roleOf(t)===r).length:0),want=tot/MIXR.length;
   return Math.max(.3,Math.min(3,1+1.6*(want-seen)/Math.max(1,want)))}
 function pickW(L,rng,w){const ws=L.map(w),T=ws.reduce((a,x)=>a+x,0);if(!(T>0))return L[Math.floor(rng()*L.length)];let r=rng()*T;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i]}return L[L.length-1]}
+// i personaggi che hai scelto nella fase di ban escono un po' più spesso nel tuo market (+25% dentro la loro rarità)
+const PICKB=1.25,pickBoost=(p,k)=>G&&(p.isMe?G.myPicks||[]:G.oppPicks||[]).includes(k)?PICKB:1;
 function rollUnit(rng,round,p,cur){
-  const pk=L=>p?pickW(L,rng,k=>mixWeight(p,k,cur)):L[Math.floor(rng()*L.length)];
+  const pk=L=>p?pickW(L,rng,k=>mixWeight(p,k,cur)*pickBoost(p,k)):L[Math.floor(rng()*L.length)];
   const w=round<=2?[.62,.38,0]:round<=4?[.4,.42,.18]:[.3,.45,.25];
   const r=rng(); let tier=r<w[0]?1:r<w[0]+w[1]?2:3;
   let base=(G&&G.pool)||Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
@@ -2821,7 +2823,10 @@ function attack(u,t,S){
   // toc-toc: il Picchio becca velocissimo, ma lo stordimento attorno scatta al massimo una volta al secondo
   if(u.def.knock&&t.def.tags.includes('Oggetto')&&(u.def.objCd&&(u.cd=u.def.cd*u.def.objCd),!(u.knockT>S.t))){u.knockT=S.t+.6;S.rings=S.rings||[];S.rings.push({x:t.x,y:t.y,r:u.def.knock,t:0,col:'255,230,160'});
     for(const e of S.units)if(e.alive&&e.side!==u.side&&e.role!=='static'&&!e.def.unstoppable&&dist(e,t)<u.def.knock)e.stun=Math.max(e.stun,.3)}
-  if(u.def.bonusCat){const c=catOf(t.type);if(c&&u.def.bonusCat[c])dmg*=u.def.bonusCat[c]}// triangolo Umano › Selvatico › Domestico
+  // triangolo Umano › Selvatico › Domestico › Umano: +10% di danno alla categoria che batti, −10% di danno subito da lei
+  // (non nei puzzle: sono stati verificati senza il triangolo)
+  if(!(G&&G.puzzle)){const ca=catOf(u.type),ct=catOf(t.type);if(ca&&ct){if(CATBEAT[ca]===ct)dmg*=1+TRI;else if(CATBEAT[ct]===ca)dmg*=1-TRI}}
+  if(u.def.bonusCat){const c=catOf(t.type);if(c&&u.def.bonusCat[c])dmg*=u.def.bonusCat[c]}// specialisti: +25% in più verso una categoria
   // Castoro: sul suo ponte fa danno triplo (chi passa di lì lo trova a difenderlo)
   if(u.def.bridge&&u.hold&&Math.abs(t.y-u.hold.y)<BW+14&&Math.abs(t.x-RX)<RW+30){dmg*=3;if(!u.brFx||S.t-u.brFx>2){u.brFx=S.t;fx(S,t.x,t.y-26,'il mio ponte!','#ffe6a8')}}
   if(u.def.ambush&&!u.ambushed){u.ambushed=true;achAdd(S,u.side,'ambush:'+u.type);dmg*=u.def.ambush;u.invis=0;fx(S,t.x,t.y-26,'Agguato!','#fff6c4')}
@@ -3801,10 +3806,11 @@ const roleOf=k=>ROLEOF[k]||'sup';
 // "Animale" resta il tag usato da esche e Mirino Animali; la categoria è una sola per personaggio. Gli oggetti non ne hanno.
 const DOMESTICI=['tacchino','cane','gallico','oca','gatto','mucca','toro','montone','asino','chioccia','capretta','becco','capralatte'];
 const catOf=k=>{const d=UNITS[k];if(!d||d.tags.includes('Oggetto'))return null;return d.tags.includes('Umano')?'umano':DOMESTICI.includes(k)?'domestico':'selvatico'};
+const CATBEAT={umano:'selvatico',selvatico:'domestico',domestico:'umano'};let TRI=.1;
 const CATS={umano:{n:'Umano',i:'🧑'},selvatico:{n:'Selvatico',i:'🌲'},domestico:{n:'Domestico',i:'🏡'}};
 const CATIMG=new Set(['umano','selvatico','domestico']);// simboli disegnati in icons/card/cat-<categoria>.webp: finché mancano si usa l'emoji
 const catIc=c=>c?(CATIMG.has(c)?`<img src="icons/card/cat-${c}.webp" alt="${CATS[c].n}" title="${CATS[c].n}">`:`<span class="tcat" title="${CATS[c].n}" role="img" aria-label="${CATS[c].n}">${CATS[c].i}</span>`):'';
-const tagsOf=(k,roleTag)=>{const d=UNITS[k],c=catOf(k);return [...(c&&c!=='umano'?[`<span class="tcatw" title="${c==='selvatico'?'Selvatico: animale selvatico':'Domestico: animale da fattoria'}">${CATS[c].n}</span>`]:[]),...d.tags.filter(t=>t!==roleTag&&t!=='Animale').map(t=>t==='Piccolo'?'<span class="tpic" title="Piccolo: il Gatto gli fa +40% di danno e lo caccia per primo; anche il Gufo lo caccia per primo">Piccolo</span>':t)].join(' · ')};
+const tagsOf=(k,roleTag)=>{const d=UNITS[k],c=catOf(k);return [...(c&&c!=='umano'?[`<span class="tcatw" title="${c==='selvatico'?'Selvatico: animale selvatico. Batte i Domestici (+10% di danno, −10% subito), perde con gli Umani.':'Domestico: animale da fattoria. Batte gli Umani (+10% di danno, −10% subito), perde con i Selvatici.'}">${CATS[c].n}</span>`]:[]),...d.tags.filter(t=>t!==roleTag&&t!=='Animale').map(t=>t==='Umano'?'<span class="tcatw" title="Umano: batte i Selvatici (+10% di danno, −10% subito), perde con i Domestici.">Umano</span>':t==='Piccolo'?'<span class="tpic" title="Piccolo: il Gatto gli fa +40% di danno e lo caccia per primo; anche il Gufo lo caccia per primo">Piccolo</span>':t)].join(' · ')};
 const rarIc=t=>`<img class="trr" src="icons/card/rar${t}.webp" alt="${RARITY[t]}" title="${RARITY[t]}">`;
 function tcgCard(k,star,o={}){const d=UNITS[k],s=statsOf(k,star),r=roleOf(k);
   const roleTag={thief:'Ladro',def:'Guardiano'}[r];
@@ -4372,9 +4378,17 @@ const isOn=p=>p&&+p.at>Date.now()-ONLINE_MS;
 const myFriends=()=>(RAW&&Array.isArray(RAW.friends))?RAW.friends.filter(f=>f&&f.id):[];
 const isFriend=id=>myFriends().some(f=>f.id===id);
 const reqPending=id=>FREQ.some(r=>r.status==='pending'&&((r.from===UID&&r.to===id)||(r.to===UID&&r.from===id)));
+// connessione al server bloccata: se il segnale di presenza o un'azione online non arrivano, dopo due tentativi si propone di ricaricare la pagina
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+let CONNBAD=0,CONNASK=false;
+function connOk(){CONNBAD=0}
+function connBad(){if(++CONNBAD<2||CONNASK)return;CONNASK=true;lobbyMsg('Connessione al server persa: ricarica la pagina.');
+  if(!(G&&!G.finished&&G.mode!=='bot')&&confirm(tr('Connessione al server persa. Ricaricare la pagina?')))location.reload();else CONNASK=false}
+addEventListener('unhandledrejection',e=>{const m=String(e.reason&&e.reason.message||e.reason||'');if(/INTERNAL ASSERTION FAILED/i.test(m)){CONNBAD=1;connBad()}});
+addEventListener('error',e=>{if(/INTERNAL ASSERTION FAILED/i.test(String(e.message||''))){CONNBAD=1;connBad()}});
 function startSocial(){
   if(!DB||!PROFILE)return;SOCIAL=true;
-  const beat=()=>{if(!PROFILE)return;DB.doc('presence/'+UID).set({nick:PROFILE.nick,elo:Math.round(PROFILE.elo),eloFog:Math.round(PROFILE.eloFog??1000),eloRumble:Math.round(PROFILE.eloRumble??1000),at:Date.now(),busy:!!(G&&G.mode!=='bot'&&!G.finished&&!G.spec),room:G&&G.mode==='pvp'&&!G.finished&&!G.spec&&!G.duo?G.room:null}).catch(()=>{})};
+  const beat=()=>{if(!PROFILE)return;withTO(DB.doc('presence/'+UID).set({nick:PROFILE.nick,elo:Math.round(PROFILE.elo),eloFog:Math.round(PROFILE.eloFog??1000),eloRumble:Math.round(PROFILE.eloRumble??1000),at:Date.now(),busy:!!(G&&G.mode!=='bot'&&!G.finished&&!G.spec),room:G&&G.mode==='pvp'&&!G.finished&&!G.spec&&!G.duo?G.room:null}),15000).then(connOk,connBad)};
   beat();const t1=setInterval(beat,25000),t2=setInterval(()=>{if(!G)renderSocial()},15000);
   SUBS.push(()=>{clearInterval(t1);clearInterval(t2);SOCIAL=false});
   SUBS.push(DB.collection('presence').onSnapshot(sn=>{PRES=sn.docs.map(d=>({id:d.id,...d.data()}));if(!G)renderSocial()},()=>{}));
@@ -4636,6 +4650,7 @@ const nBanOf=d=>d.nBan??(d.banOrder||[]).length;
 // personaggi della fase di ban: in classificata niente personaggi nuovi (come nel resto della partita)
 const allChars=d=>{const fog=d.variant==='fog',ex=lvlEx(d.ranked?3:d.lvl);return Object.keys(UNITS).filter(k=>!UNITS[k].hidden&&!(d.ranked&&NEWUNITS().includes(k))&&!ex.includes(k)&&(fog?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly))};
 function pickable(d){const used=(d.bans||[]).map(b=>b.k),off=offList(d);return allChars(d).filter(k=>!used.includes(k)&&!off.includes(k))}
+const picksBy=(d,who)=>(d.bans||[]).filter(b=>b.pick&&b.by===who).map(b=>b.k);
 const bansOf=d=>(d.bans||[]).filter(b=>!b.pick).map(b=>b.k),picksOf=d=>(d.bans||[]).filter(b=>b.pick).map(b=>b.k);
 function lobbyPool(d){return makePool(d.variant==='fog'?'fog':'classic',mulberry((+d.seed||1)^0x51ed27),d.type==='rumble'||!!d.ranked||!!d.bansOn,[...(d.ranked?NEWUNITS():[]),...lvlEx(d.ranked?3:d.lvl),...offList(d)],d.newAll&&!d.ranked?newPicks(d.variant):[])}
 function nickOf(d,uid){if(d.type==='rumble'){const p=(d.players||[]).find(x=>x.uid===uid);return p?p.nick:'?'}return uid===d.host?d.hostNick:d.guestNick}
@@ -4650,7 +4665,7 @@ function draftHead(sides,order,nBan,bans,left){
   const total=order.length,step=Math.min(n+1,total),bstep=Math.min(n+1,nBan);
   const mid=`<div class="dmid"><span class="dphase">${done?'Fatto':picking?`Scelta ${step-nBan}/${total-nBan}`:`Ban ${bstep}/${nBan}`}</span><b class="dturn${tn&&tn.me?' me':''}">${done?'Si parte!':tn?(tn.me?(picking?'Tocca a te: scegli':'Tocca a te: banna'):`Tocca a ${esc(tn.name)}`):''}</b>
     <span class="dtime">${done?'':left}</span><span class="dbar"><i style="width:${done?0:Math.max(0,Math.min(100,left/(BAN_MS/1000)*100))}%"></i></span>
-    <span class="dleg"><img class="bi" src="icons/card/ban.webp" alt="">bannato <img class="bi" src="icons/card/scelta.webp" alt="">scelto: di sicuro in partita</span></div>`;
+    <span class="dleg"><img class="bi" src="icons/card/ban.webp" alt="">bannato <img class="bi" src="icons/card/scelta.webp" alt="">scelto: di sicuro in partita, più spesso nel market di chi lo sceglie</span></div>`;
   if(sides.length===2){const me=sides.find(x=>x.me)||sides[0],op=sides.find(x=>x!==me);return side(me,false)+mid+side(op,true)}
   return mid+`<div class="dmany">${sides.map(x=>side(x,false)).join('')}</div>`}
 // filtri della griglia: ruolo e ricerca, uguali per tutte le fasi di ban
@@ -4680,7 +4695,8 @@ function banTick(){
   $('banHead').innerHTML=draftHead(banSides(d),d.banOrder,nBanOf(d),d.bans||[],left);
   $('banText').textContent=picking?(turn===UID?`Fase di scelta: tocca a te, scegli un personaggio che sarà di sicuro nella partita (${left} s).`:`Fase di scelta: tocca a ${nickOf(d,turn)} (${left} s).`)
     :turn===UID?`Fase di ban: tocca a te, scegli un personaggio da escludere dalla partita (${left} s).`:`Fase di ban: tocca a ${nickOf(d,turn)} (${left} s).`;
-  if(left<=0&&(L.host||turn===UID)&&!L.autoBan){L.autoBan=n;const pool=pickable(d);doBan(L.code,pool[Math.floor(Math.random()*pool.length)],true).finally(()=>{if(L.autoBan===n)L.autoBan=null})}
+  // tempo scaduto: banna a caso chi ha il turno o chi ha creato la stanza; se non rispondono (connessione persa), dopo 4 s lo fa chiunque sia nella stanza
+  if(left<=0&&(L.host||turn===UID||Date.now()>d.banAt+BAN_MS+4000)&&!L.autoBan){L.autoBan=n;const pool=pickable(d);doBan(L.code,pool[Math.floor(Math.random()*pool.length)],true).finally(()=>{if(L.autoBan===n)L.autoBan=null})}
 }
 async function doBan(code,k,auto){
   const ref=DB.doc('rooms/'+code);try{const l=await ref.acquire({holder:UID,ttlMs:3000});if(!l.acquired)return;
@@ -4688,7 +4704,7 @@ async function doBan(code,k,auto){
     if(!auto&&who!==UID)return;if(auto&&Date.now()<cur.banAt+BAN_MS)return;if(bans.some(b=>b.k===k))return;
     const pick=bans.length>=nBanOf(cur);if(pick&&!pickable(cur).includes(k))return;
     const nb=[...bans,pick?{by:who,k,pick:true}:{by:who,k}],up={bans:nb,banAt:Date.now()};if(nb.length>=cur.banOrder.length)up.status='playing';
-    await ref.update(up)}catch(e){lobbyMsg('Ban non riuscito, riprova.')}
+    await withTO(ref.update(up),10000)}catch(e){lobbyMsg('Ban non riuscito, riprova.');connBad()}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ban]');if(b&&LOBBY&&LOBBY.ban)openBanCard('room',b.dataset.ban)});
 function lobbyChat(code){if(PREV)closePrev();
@@ -4706,7 +4722,7 @@ $('lobbyInvBtn').onclick=async()=>{const nick=$('lobbyInvIn').value.trim();if(!n
 function closeLobbyUI(){const L=LOBBY;if(L){if(L.chatUn)L.chatUn();if(L.banT)clearInterval(L.banT)}LOBBY=null;$('roomBox').classList.add('hidden');$('banBox').classList.add('hidden');document.querySelector('#roomBox .mbox').classList.remove('drafting');BANF={r:'all',q:''};renderSocial()}
 async function leaveLobby(){
   const L=LOBBY;if(roomUnsub){roomUnsub();roomUnsub=null}closeLobbyUI();if(!L)return;
-  try{const ref=DB.doc('rooms/'+L.code),d=(await ref.get()).data();if(d&&d.status==='waiting'){
+  try{const ref=DB.doc('rooms/'+L.code),d=(await ref.get()).data();if(d&&d.status==='banning'&&L.kind==='pvp'){await ref.update({status:'closed',left:UID});return}if(d&&d.status==='waiting'){
     if(L.host)await ref.update({status:'closed'});
     else if(L.kind==='pvp')await ref.update({guest:null,guestNick:null,guestElo:null});
     else await ref.update({players:(d.players||[]).filter(p=>p.uid!==UID)})}}catch(e){}
@@ -4754,7 +4770,7 @@ $('fbSend').onclick=async()=>{
 async function quickMatch(ranked){
   if(!PROFILE||!DB||QUEUE||G)return;const v=variant();
   QUEUE={ranked,variant:v,since:Date.now(),busy:false};
-  try{await DB.doc('queue/'+UID).set({nick:PROFILE.nick,elo:eloOf(v),variant:v,ranked,win:v==='fog'?7:winTarget(),at:Date.now(),room:null})}catch(e){QUEUE=null;lobbyMsg('Non riesco a entrare in coda, riprova.');return}
+  try{await withTO(DB.doc('queue/'+UID).set({nick:PROFILE.nick,elo:eloOf(v),variant:v,ranked,win:v==='fog'?7:winTarget(),at:Date.now(),room:null}),10000)}catch(e){QUEUE=null;renderMM();renderLobby();lobbyMsg('Non riesco a entrare in coda, riprova.');connBad();return}
   QUEUE.un=DB.doc('queue/'+UID).onSnapshot(sn=>{const d=sn.exists&&sn.data();if(QUEUE&&d&&d.room)joinMatched(d.room)},()=>{});
   QUEUE.t=setInterval(mmTick,2000);renderMM();renderLobby();
 }
@@ -4868,7 +4884,8 @@ function watchPvpLobby(code,host){
       $('roomWait').textContent=host?(d.guest?'Il tuo avversario è entrato: premi Avvia quando siete pronti.':'In attesa che entri l\'avversario…'):'Sei nella stanza: la partita parte quando chi l\'ha creata preme Avvia.';
     }
     if(d.status==='banning'&&!G) renderBan(d,code);
-    if(d.status==='closed'&&!G&&!host){closeLobbyUI();lobbyMsg('La stanza è stata chiusa.')}
+    if(d.status==='closed'&&!G&&d.left&&d.left!==UID){closeLobbyUI();lobbyMsg('L\'avversario è uscito durante la fase di ban: la partita è annullata, l\'Elo non cambia.')}
+    else if(d.status==='closed'&&!G&&!host&&!d.left){closeLobbyUI();lobbyMsg('La stanza è stata chiusa.')}
     if(d.status==='playing'&&d.guest&&!G){closeLobbyUI();startPvp(code,d,d.host===UID?0:1)}
     handleRoom(d)},()=>{});
 }
@@ -4910,7 +4927,7 @@ addEventListener('pointerdown',()=>{if(!tryLandscape.t||Date.now()-tryLandscape.
 async function spectate(code){
   if(!DB||G)return;let d=null;try{d=(await DB.doc('rooms/'+code).get()).data()}catch(e){}
   if(!d||d.type||!d.guest||d.status!=='playing'||d.forfeit){toast('Questa partita non si può guardare: è finita o non è ancora iniziata.');return}
-  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll&&!d.ranked?newPicks(d.variant):[])],variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
+  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll&&!d.ranked?newPicks(d.variant):[])],myPicks:picksBy(d,UID),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me:0,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:String(d.guestNick||'Ospite').slice(0,16),spec:true,specNames:[String(d.hostNick||'Host').slice(0,16),String(d.guestNick||'Ospite').slice(0,16)]});
   G.tel=null;
   document.body.classList.add('spectating');startChat(code);
   G.unsub.push(DB.collection(`rooms/${code}/turns`).onSnapshot(sn=>{if(!G||!G.spec)return;for(const x of sn.docs)G.specT[x.id]=x.data();specCheck()},()=>{}));
@@ -4941,7 +4958,7 @@ function specLeave(){if(G&&G.unsub){G.unsub.forEach(f=>f());G.unsub=[]}document.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-spec]');if(b){b.disabled=true;spectate(b.dataset.spec)}});
 function startPvp(code,d,me){
   const opp=String((me?d.hostNick:d.guestNick)||'Avversario').slice(0,16);
-  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll&&!d.ranked?newPicks(d.variant):[])],variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppUid:me?d.host:d.guest,oppElo:+(me?d.hostElo:d.guestElo)||1000});
+  newMatch({mode:'pvp',maxR:d.maxR,off:offList(d),lvl:+d.lvl||3,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll&&!d.ranked?newPicks(d.variant):[])],myPicks:picksBy(d,UID),variant:d.variant,win:[1,2,3,5,7].includes(+d.win)?+d.win:3,me,room:code,ranked:!!d.ranked,big:!!(d.ranked||d.bansOn),seed:+d.seed||1,oppName:opp,oppUid:me?d.host:d.guest,oppElo:+(me?d.hostElo:d.guestElo)||1000});
   G.oppId=me?d.host:d.guest;G.startedAt=Date.now();  startChat(code);rememberOpponents([{id:me?d.host:d.guest,nick:opp}]);
   toast(`Partita ${d.ranked?'classificata':'amichevole'} contro ${opp}, a ${[1,2,3,5,7].includes(+d.win)?+d.win:3} prese. Il tuo market è privato: l'avversario vede la tua squadra solo in battaglia.`);
 }
@@ -5342,7 +5359,7 @@ function watchRumbleRoom(code,host){
   },()=>{});
 }
 function startRumbleOnline(code,d,meIdx){
-  newMatch({mode:'rumble',online:true,ranked:!!d.ranked,bans:bansOf(d),picks:picksOf(d),room:code,seed:+d.seed||1,botBase:d.botBase==null?.5:+d.botBase,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
+  newMatch({mode:'rumble',online:true,ranked:!!d.ranked,bans:bansOf(d),picks:picksOf(d),myPicks:picksBy(d,UID),room:code,seed:+d.seed||1,botBase:d.botBase==null?.5:+d.botBase,players:d.players.map(p=>({name:String(p.nick||'Giocatore').slice(0,16),uid:p.uid||null,bot:!!p.bot})),meIdx});
   const un=DB.collection(`rooms/${code}/rr`).onSnapshot(s=>{if(!G||!G.rmb)return;G.rmb.docs=s.docs.map(x=>x.data());
     for(const d of G.rmb.docs) if(d.round===G.round&&!d.afk) setDeadline(d.at);
     rumbleTry()},()=>{});
@@ -5901,7 +5918,7 @@ function botBanChoice(){const d=BB.d;if(d.bans.length>=BB.nBan){const c=pickable
 function botBanDo(k){
   if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan,by=BB.order[d.bans.length];d.bans.push(pick?{by,k,pick:true}:{by,k});BB.at=Date.now();
   if(d.bans.length>=BB.order.length){const b=BB;clearInterval(b.t);BB=null;$('botBanModal').classList.add('hidden');
-    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),poolSeed:d.seed,big:true,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll?newPicks(d.variant):[])],lvl:d.lvl});return}
+    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),poolSeed:d.seed,big:true,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll?newPicks(d.variant):[])],myPicks:picksBy(d,'me'),oppPicks:d.bans.filter(x=>x.pick&&x.by!=='me').map(x=>x.k),lvl:d.lvl});return}
   renderBotBan();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB)openBanCard('bot',b.dataset.bban)});

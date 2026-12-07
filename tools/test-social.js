@@ -7,7 +7,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   if(f==='/firebase-config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end('window.FF_FIREBASE=null;')}
   const p=path.join(ROOT,f);if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);window.__op=(i,n)=>openProfile(i,n);');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('const isPC=()=>','const isPC=()=>false&&').replace('let G;','let G;window.__g=()=>G;').replace('const BAN_MS=35000','const BAN_MS=/banms/.test(location.search)?3000:35000').replace('window.openPlay=openPlay;','window.openPlay=openPlay;window.__spec=c=>spectate(c);window.__op=(i,n)=>openProfile(i,n);');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){if(await p.isHidden('#game')){all=false;const b=await p.$('#banPool [data-ban]:not([aria-disabled="true"])');if(b){await b.click().catch(()=>{});const cf=await p.waitForSelector('#cmBuy [data-bconf]:not([disabled])',{timeout:1500}).catch(()=>null);if(cf)await cf.click().catch(()=>{});else if(await p.isVisible('#cardModal'))await p.click('#cmClose').catch(()=>{})}}}if(all)return;await ps[0].waitForTimeout(150)}};
@@ -121,6 +121,21 @@ const doBans=async(ps)=>{for(let i=0;i<300;i++){let all=true;for(const p of ps){
   const rooms=await Promise.all([eva,fede].map(p=>p.evaluate(()=>window.__g().room)));
   ok(rooms[0]===rooms[1],'Eva e Fede trovano la partita rapida nella stessa stanza '+rooms[0]);
   ok(await eva.evaluate(()=>!window.__g().pool.some(k=>false)),'personaggi in gioco dopo i 4 ban: '+banned);
+  // fase di ban bloccata: chi ha creato la stanza (Gina) perde la connessione e non banna più; finito il tempo, Hugo banna al suo posto e la partita parte
+  {const gina=await open('gina','&banms=1'),hugo=await open('hugo','&banms=1');
+   await gina.evaluate(()=>openPlay('ranked','classic')).then(()=>gina.click('#quickRanked'));await hugo.evaluate(()=>openPlay('ranked','classic')).then(()=>hugo.click('#quickRanked'));
+   await gina.waitForSelector('#banPool [data-ban]',{timeout:20000});await gina.evaluate(()=>{doBan=async()=>{}});
+   await doBans([hugo]);await hugo.waitForSelector('#game:not(.hidden)',{timeout:60000}).catch(()=>{});
+   ok(await hugo.isVisible('#game'),'ban bloccato: chi ha il turno non risponde, l\'altro giocatore banna al suo posto e la partita parte');
+   await gina.close();await hugo.close()}
+  // uscire durante la fase di ban annulla la partita, e l'avversario lo vede
+  {const ivo=await open('ivo'),lia=await open('lia');
+   await ivo.evaluate(()=>openPlay('ranked','classic')).then(()=>ivo.click('#quickRanked'));await lia.evaluate(()=>openPlay('ranked','classic')).then(()=>lia.click('#quickRanked'));
+   await lia.waitForSelector('#banBox:not(.hidden)',{timeout:20000});await ivo.waitForSelector('#banBox:not(.hidden)',{timeout:20000});
+   await ivo.evaluate(()=>document.getElementById('lobbyLeave').click());await lia.waitForFunction(()=>document.getElementById('lobbyMsg').textContent.includes('uscito durante la fase di ban'),null,{timeout:10000}).catch(()=>{});
+   ok((await lia.textContent('#lobbyMsg')).includes('uscito durante la fase di ban')&&await lia.isHidden('#banBox'),'se l\'avversario esce durante il ban la partita è annullata e Lia torna libera');
+   await ivo.evaluate(()=>openPlay('ranked','classic'));ok(!(await ivo.isDisabled('#quickRanked')),'chi è uscito può cercare subito un\'altra partita');
+   await ivo.close();await lia.close()}
   // rientro in partita: Bruno ricarica la pagina, il pulsante Gioca diventa Riconnettiti e lo riporta in partita
   {for(const n of ['anna','bruno']){const p=P[n];await p.bringToFront();await p.waitForFunction(()=>window.__g().phase==='result',null,{timeout:30000}).catch(()=>{});if(await p.isVisible('#bBtn'))await p.click('#bBtn');await p.waitForFunction(()=>window.__g().round===2&&window.__g().phase==='shop',null,{timeout:10000})}
    await P.bruno.bringToFront();await P.bruno.goto(url+'?u=bruno&view=1');await P.bruno.waitForSelector('#homeNav .hn-play.hn-reconnect',{timeout:15000});
