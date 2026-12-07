@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.fr={
 "Arrivano in sei invece che in tre.": "Elles arrivent à six au lieu de trois.",
 "📊 Meta dei giocatori": "📊 Méta des joueurs",
 "Tutte": "Toutes",
+"Torna indietro": "Revenir",
 "Hanno superato i nostri test: giocali e dai un voto. A fine contest i migliori diventano ufficiali, divisi per categoria e difficoltà.": "Ils ont réussi nos tests : joue-les et note-les. À la fin du concours, les meilleurs deviennent officiels, classés par catégorie et difficulté.",
 "Puzzle verificati": "Puzzles vérifiés",
 "5 · 💀 Esperto": "5 · 💀 Expert",

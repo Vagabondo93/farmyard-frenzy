@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Torna indietro": "Volver",
 "Hanno superato i nostri test: giocali e dai un voto. A fine contest i migliori diventano ufficiali, divisi per categoria e difficoltà.": "Han superado nuestros tests: juégalos y vótalos. Al final del concurso los mejores serán oficiales, divididos por categoría y dificultad.",
 "Puzzle verificati": "Puzles verificados",
 "5 · 💀 Esperto": "5 · 💀 Experto",

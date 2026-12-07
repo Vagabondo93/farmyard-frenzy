@@ -575,7 +575,7 @@ body[data-view="play"] #playModal .playbox>.row:first-child{display:none}body[da
 .tvs .good{color:var(--good);font-weight:800}.tvs .bad{color:var(--bad);font-weight:800}
 .tpow{font-size:12.5px;border:2px dashed var(--line);border-radius:12px;padding:6px 9px;color:var(--muted)}
 .tpow.on{border-style:solid;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--ink)}
-.qn-roster{display:none!important}
+.qn-roster{display:none!important}.qn-pzexit{display:none!important}
 .fpbtn.on{background:linear-gradient(180deg,#ffd75e,#e0a91c);color:#3a2600}
 /* vista compatta su schermi grandi: il campo usa tutto lo spazio, la colonna di destra resta stretta */
 .sidetabs{display:none}
@@ -948,7 +948,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
   /* la Riserva lascia visibili sotto Pronto, Market, Squadra e Riserva, come i pannelli del market e della squadra */
   #rosterModal{padding:64px 8px 66px!important}#rosterModal .rbox{max-height:calc(100dvh - 132px)!important}
   #speedBox{position:fixed;left:calc(max(16px,env(safe-area-inset-left,0px)) + 8px);bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:45}#speedBox .btn{padding:4px 10px!important;font-size:13px!important;box-shadow:0 3px 10px rgba(0,0,0,.35)}
-  #game .quicknav [data-go="arenaSec"]{display:none!important}#game .quicknav .qn-roster{display:grid!important}
+  #game .quicknav [data-go="arenaSec"]{display:none!important}#game .quicknav .qn-roster{display:grid!important}body.inpuzzle #game .quicknav .qn-roster{display:none!important}body.inpuzzle #game .quicknav .qn-pzexit{display:grid!important}
   #rosterModal,#cardModal{padding:8px}
   .rbox{max-height:calc(100dvh - 16px)}
   /* scheda del personaggio distesa: a sinistra immagine e numeri, al centro testo, a destra oro, Compra, stelle e Chiudi */
@@ -1314,6 +1314,7 @@ button.buylbl{border:0;font-family:inherit;cursor:pointer}
       <button data-go="shopPanel" aria-label="Market e ordini"><img class="qni" src="icons/nav/market.webp" alt=""><span>Market</span></button>
       <button data-go="teamPanel" aria-label="Squadra e panchina"><img class="qni" src="icons/nav/squadra.webp" alt=""><span>Squadra</span></button>
       <button data-roster class="qn-roster" aria-label="Riserva: campo e panchina"><img class="qni" src="icons/nav/riserva.webp" alt=""><span>Riserva</span></button>
+      <button data-pzexit class="qn-pzexit" aria-label="Torna indietro">↩️<span>Indietro</span></button>
     </nav>
     <section class="arena" id="arenaSec">
       <canvas id="field" width="960" height="540" aria-label="Campo di gioco"></canvas>
@@ -2391,7 +2392,7 @@ function puzzleEnd(o){const P=G.puzzle,ok=P.goal==='defend'?o.winner!==1-G.me:o.
   if(ok)$('bText').insertAdjacentHTML('beforebegin',`<p class="pzstars"><span class="pzst">${pzStarIc(st)}</span> ${left?`Oro avanzato: ${left}.`:'Hai usato tutto l\'oro.'} ${st<3?`<small>${st===1?'Avanza 1 oro per ★★, 2 per ★★★.':'Avanza 2 oro per ★★★.'}</small>`:''}${!P.custom&&best>st?` <small>Il tuo record: ${pzStarIc(best)}</small>`:''}</p>`);
   $('bText').insertAdjacentHTML('afterend','<div id="specRep" class="specrep">'+(P.custom?'':pzVoteHTML(P.n))+(P.custom?'<button class="btn" data-pzedback>✏️ Torna all\'editor</button>':'<button class="btn" data-pzmenu>🧩 Elenco puzzle</button>')+(ok?`<button class="btn" data-pzagain>↺ Rifai</button>`:'')+'</div>');renderAll();
   if(!P.custom)pzVotesLoad().then(()=>{const bx=document.querySelector(`[data-pzvbox="${P.n}"]`);if(bx)bx.outerHTML=pzVoteHTML(P.n)})}
-document.addEventListener('click',e=>{if(e.target.closest('[data-pzedback]')){showLobby();openPzEdit()}if(e.target.closest('[data-pzmenu]')){showLobby();openPlay('puzzle')}if(e.target.closest('[data-pzagain]')&&G&&G.puzzle)startPuzzle(G.puzzle.n)});
+document.addEventListener('click',e=>{if(e.target.closest('[data-pzexit]')&&G&&G.puzzle){const c=G.puzzle.custom;G.finished=true;G.phase='over';hideBanner();showLobby();if(c)openPzEdit();else openPlay('puzzle');return}if(e.target.closest('[data-pzedback]')){showLobby();openPzEdit()}if(e.target.closest('[data-pzmenu]')){showLobby();openPlay('puzzle')}if(e.target.closest('[data-pzagain]')&&G&&G.puzzle)startPuzzle(G.puzzle.n)});
 function startShop(){
   if(G.spec){specWait();return}
   G.phase='shop';G.deadline=null;G.oppDoc=null;G.myAt=null;G.afkSent=false;for(const p of G.players)p.ovr=null;
@@ -3718,7 +3719,7 @@ function renderAll0(){
   renderTop();
   const p=ME(),shop=G.phase==='shop';
   $('goldN').textContent=p.gold;$('topGoldN').textContent=p.gold;
-  $('readyBtn').classList.toggle('hidden',!shop);syncReady();document.body.classList.toggle('inbattle',!shop);if(!shop)setPop(null);
+  $('readyBtn').classList.toggle('hidden',!shop);syncReady();document.body.classList.toggle('inbattle',!shop);document.body.classList.toggle('inpuzzle',!!G.puzzle);if(!shop)setPop(null);
   $('speedBox').classList.toggle('hidden',shop||isMP());
   $('rerollBtn').disabled=!shop||p.gold<REROLL;
   for(const id of ['rerollBtn','lockBtn'])$(id).classList.toggle('hidden',!!G.puzzle);// nei puzzle il market è fisso
@@ -4049,7 +4050,7 @@ function showGame(on){
   for(const id of ['topTitle','scoreBox','topGold','roundPill','phasePill','menuBtn']) $(id).classList.toggle('hidden',!on);
   tip.classList.add('hidden');
 }
-function showLobby(){wakeOff();const hadGame=!!G;
+function showLobby(){wakeOff();const hadGame=!!G;document.body.classList.remove('inpuzzle');
   if(G&&G.room&&DB)openPrevChat(G.room,G.spec&&G.specNames?G.specNames.join(' – '):G.oppName);
   if(G&&G.unsub) G.unsub.forEach(f=>f());
   G=null; if(roomUnsub){roomUnsub();roomUnsub=null}closeLobbyUI();$('chatPanel').classList.add('hidden');
