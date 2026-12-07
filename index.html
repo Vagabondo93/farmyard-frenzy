@@ -3691,7 +3691,7 @@ function flushLog(){
   const S=G.sim;if(!S)return;const el=$('log');
   while(G.logN<S.log.length){const d=document.createElement('div');d.innerHTML=`<span style="color:var(--muted);font-variant-numeric:tabular-nums">${S.t.toFixed(0).padStart(2,'0')}s</span> ${trHTML(S.log[G.logN++])}`;el.prepend(d)}
 }
-function showBanner(t,p,btn,fn){{const x=document.getElementById('specRep');if(x)x.remove()}$('bScore').classList.add('hidden');$('bTitle').textContent=t;$('bText').textContent=p;const b=$('bBtn');b.classList.toggle('hidden',!btn);b.textContent=btn||'';b.onclick=fn||null;$('banner').classList.remove('hidden')}
+function showBanner(t,p,btn,fn){{const x=document.getElementById('specRep');if(x)x.remove();document.querySelectorAll('#banner .pzstars').forEach(y=>y.remove())}$('bScore').classList.add('hidden');$('bTitle').textContent=t;$('bText').textContent=p;const b=$('bBtn');b.classList.toggle('hidden',!btn);b.textContent=btn||'';b.onclick=fn||null;$('banner').classList.remove('hidden')}
 // fine round: punteggio grande con icona e nome dei due giocatori (o delle due squadre nel 2 contro 2)
 function roundScore(){if(!G||G.mode==='rumble'||G.tutorial)return;const me=G.spec?0:G.me,op=1-me;
   const bot='icons/avatar/pulcino.webp',av=s=>G.spec?(G.specAv||[])[s]||bot:s===me?avSrc(PROFILE?myAv():'av:pulcino'):G.oppAv?avSrc(G.oppAv):null;

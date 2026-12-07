@@ -74,6 +74,7 @@ const login=async(p,url,nick)=>{await p.goto(url);await p.waitForSelector('#nick
   ok((await g.textContent('[data-pzvbox="1"] small')).includes('4,0')&&(await g.$$('[data-pzvbox="1"] .pzh.on')).length===4,'Giovanna vota 4: media 4,0 · 1 voto, 4 cuori accesi');
   await g.click('[data-pzvbox="1"] [data-pzvote="5"]');await g.waitForFunction(()=>document.querySelector('[data-pzvbox="1"] small').textContent.includes('5,0'),null,{timeout:5000});
   ok((await g.textContent('[data-pzvbox="1"] small')).includes('1 voto'),'cambia il voto in 5: resta un solo voto (media 5,0)');
+  await play1(g);ok(await g.evaluate(()=>document.querySelectorAll('#banner .pzstars').length)===1,'rifacendo un puzzle la schermata finale mostra solo le stelle dell\'ultimo');
   await play1(a);await a.click('[data-pzvbox="1"] [data-pzvote="2"]');await a.waitForFunction(()=>document.querySelector('[data-pzvbox="1"] small').textContent.includes('2 voti'),null,{timeout:5000});
   ok((await a.textContent('[data-pzvbox="1"] small')).includes('3,5'),'un secondo giocatore vota 2: media 3,5 · 2 voti');
   await a.evaluate(()=>{document.getElementById('banner').classList.add('hidden');openPlay('puzzle')});
