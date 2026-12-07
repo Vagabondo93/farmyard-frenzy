@@ -49,6 +49,13 @@ service cloud.firestore {
       allow read: if true;
       allow write: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
+    // voti dei puzzle (1-5 cuori): tutti leggono, ognuno scrive solo il proprio voto, uno per puzzle (id <n>_<uid>)
+    match /pzvote/{id} {
+      allow read: if true;
+      allow create, update: if request.auth != null && id.split('_')[1] == request.auth.uid
+        && request.resource.data.uid == request.auth.uid && request.resource.data.v is int
+        && request.resource.data.v >= 1 && request.resource.data.v <= 5;
+    }
     // statistiche anonime delle partite (sezione Meta): tutti leggono, chi ha fatto l'accesso aggiunge, nessuno modifica
     match /telemetry/{id} {
       allow read: if true;

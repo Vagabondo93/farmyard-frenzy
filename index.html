@@ -154,6 +154,9 @@ button:focus-visible,.bu:focus-visible,select:focus-visible{outline:3px solid va
 @media (min-width:1150px){.lobby{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"hero hero hero" "profile play rank" "social play rank" "news news news" "meta meta meta";grid-template-rows:auto auto 1fr auto auto}}
 .news{display:grid;gap:8px;padding:12px 0;border-top:1px dashed var(--line)}.news:first-child{border-top:0;padding-top:0}
 .news .nhead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.news .ndate{color:var(--muted);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.news h5{margin:6px 0 0;font-size:15.5px}.news ol{margin:0;padding-left:22px;line-height:1.5;max-width:75ch}.news ol li{margin:2px 0}
+.nbadges{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:4px 0}.nbadge{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;background:var(--chip);border-radius:14px;padding:8px 6px}.nbadge img{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}.nbadge b{font-size:13.5px;line-height:1.2}.nbadge small{color:var(--muted);font-weight:800;font-size:12px}.nbadge.rare small{color:#b8860b}
+.pzvote{display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;width:100%;margin-bottom:4px}.pzvote>span{font-weight:800;margin-right:4px}.pzh{border:0;background:none;font-size:26px;line-height:1;color:#c9c2b0;cursor:pointer;padding:0 1px}.pzh.on{color:#e0453a}.pzvote small{width:100%;text-align:center;color:var(--muted)}.pzbv{display:block;font-size:10px;color:#e0453a;font-weight:800}
 .news h4{margin:0;font-size:18px}.news p{margin:0;max-width:75ch;line-height:1.5}.news ul{margin:0;padding-left:20px;line-height:1.5}
 .ncards{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}.ncards .tcgbtn{flex:0 0 200px;cursor:pointer}
 .nwr{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.nwr .box{background:var(--chip);border-radius:12px;padding:10px 12px}
@@ -2369,7 +2372,7 @@ PZ.stars=PZ.stars||{};const pzStarsOf=left=>left>=2?3:left===1?2:1,pzStarIc=n=>'
 const pzSave=()=>{try{localStorage.setItem(PZK,JSON.stringify(PZ))}catch(e){}};
 const PUZ=()=>window.FF_PUZZLES||[];
 const pzUnlocked=n=>n<=1||PZ.solved[n-1]||PZ.solved[n]||Object.keys(PZ.solved).length>=n-1;
-const PZSEC={1:['Primi passi',"Un ladro e poche difese: impara a rubare l'uovo."],2:['I ladri',"Ogni ladro ha il suo punto di forza: trova quello giusto contro questa difesa."],3:['Difendi il nido',"Resisti senza farti rubare l'uovo: scegli il difensore giusto."],4:['Gli ordini',"Il ladro è già in squadra: dagli l'ordine giusto."],5:['Stelle e poteri',"Carte ★★ nel market e personaggi ★★★ già in squadra: scopri i poteri."],6:['Maestri',"Difese enormi e poche soluzioni: allenati sul serio."]};
+const PZSEC={1:['Puzzle verificati',"Hanno superato i nostri test: giocali e dai un voto. A fine contest i migliori diventano ufficiali, divisi per categoria e difficoltà."],2:['I ladri',"Ogni ladro ha il suo punto di forza: trova quello giusto contro questa difesa."],3:['Difendi il nido',"Resisti senza farti rubare l'uovo: scegli il difensore giusto."],4:['Gli ordini',"Il ladro è già in squadra: dagli l'ordine giusto."],5:['Stelle e poteri',"Carte ★★ nel market e personaggi ★★★ già in squadra: scopri i poteri."],6:['Maestri',"Difese enormi e poche soluzioni: allenati sul serio."]};
 const pzHint=P=>P.hint?'Suggerimento: '+P.hint:P.tt==='order'&&ORDERS[P.key]?`Suggerimento: l'ordine giusto è ${ORDERS[P.key].n}.`:P.key&&UNITS[P.key]?`Suggerimento: il personaggio giusto è ${UNITS[P.key].n}.`:'Suggerimento: prova combinazioni diverse, a volte servono meno personaggi di quanti puoi comprare.';
 const pzWin=P=>P.win?P.win:P.tt==='order'&&ORDERS[P.key]?`${ORDERS[P.key].i} ${ORDERS[P.key].n}: ${ORDERS[P.key].d}`:P.key&&UNITS[P.key]?`${UNITS[P.key].i} ${UNITS[P.key].n}: ${UNITS[P.key].d}`:'Ottimo: hai trovato la soluzione.';
 const pzSec=k=>PUZ().filter(x=>x.sec===k&&PZ.solved[x.n]).length,pzSecN=k=>Math.max(1,PUZ().filter(x=>x.sec===k).length);
@@ -2386,7 +2389,8 @@ function puzzleEnd(o){const P=G.puzzle,ok=P.goal==='defend'?o.winner!==1-G.me:o.
   const nx=!P.custom&&PUZ().find(x=>x.n===P.n+1);
   showBanner(ok?(P.custom?'✅ Puzzle risolto!':`✅ Puzzle ${P.n} risolto!`):`❌ Non ancora`,ok?(P.best&&st<P.best?'Ce l\'hai fatta, ma c\'è una soluzione migliore: prova a vincere spendendo meno oro.':pzWin(P)):(o.reason?o.reason+' ':'')+((P.custom?P.tries>=2:PZ.fail&&PZ.fail[P.n]>=2)?pzHint(P):'Riprova cambiando squadra, posizioni o ordini.'),ok&&nx?'Prossimo ▶':'Riprova ↺',()=>{startPuzzle(ok&&nx?nx.n:P.custom?P:P.n)});
   if(ok)$('bText').insertAdjacentHTML('beforebegin',`<p class="pzstars"><span class="pzst">${pzStarIc(st)}</span> ${left?`Oro avanzato: ${left}.`:'Hai usato tutto l\'oro.'} ${st<3?`<small>${st===1?'Avanza 1 oro per ★★, 2 per ★★★.':'Avanza 2 oro per ★★★.'}</small>`:''}${!P.custom&&best>st?` <small>Il tuo record: ${pzStarIc(best)}</small>`:''}</p>`);
-  $('bText').insertAdjacentHTML('afterend','<div id="specRep" class="specrep">'+(P.custom?'<button class="btn" data-pzedback>✏️ Torna all\'editor</button>':'<button class="btn" data-pzmenu>🧩 Elenco puzzle</button>')+(ok?`<button class="btn" data-pzagain>↺ Rifai</button>`:'')+'</div>');renderAll()}
+  $('bText').insertAdjacentHTML('afterend','<div id="specRep" class="specrep">'+(P.custom?'':pzVoteHTML(P.n))+(P.custom?'<button class="btn" data-pzedback>✏️ Torna all\'editor</button>':'<button class="btn" data-pzmenu>🧩 Elenco puzzle</button>')+(ok?`<button class="btn" data-pzagain>↺ Rifai</button>`:'')+'</div>');renderAll();
+  if(!P.custom)pzVotesLoad().then(()=>{const bx=document.querySelector(`[data-pzvbox="${P.n}"]`);if(bx)bx.outerHTML=pzVoteHTML(P.n)})}
 document.addEventListener('click',e=>{if(e.target.closest('[data-pzedback]')){showLobby();openPzEdit()}if(e.target.closest('[data-pzmenu]')){showLobby();openPlay('puzzle')}if(e.target.closest('[data-pzagain]')&&G&&G.puzzle)startPuzzle(G.puzzle.n)});
 function startShop(){
   if(G.spec){specWait();return}
@@ -4261,6 +4265,7 @@ function renderNews(){
     <div class="nhead"><span class="ndate" data-notr>${esc(fmt(n.date))}</span><h4 data-notr>${esc(L(n.title))}</h4></div>
     ${n.text?`<p data-notr>${esc(L(n.text))}</p>`:''}
     ${n.list?`<ul data-notr>${L(n.list).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+    ${(n.parts||[]).map(x=>x.h?`<h5 data-notr>${esc(L(x.h))}</h5>`:x.p?`<p data-notr>${esc(L(x.p))}</p>`:x.ol?`<ol data-notr>${L(x.ol).map(y=>`<li>${esc(y)}</li>`).join('')}</ol>`:x.badges?`<div class="nbadges">${x.badges.map(id=>SPECIAL.find(z=>z.id===id)).filter(Boolean).map(z=>`<div class="nbadge${z.rare?' rare':''}"><img src="${avSrc('sp:'+z.id)}" alt=""><b>${esc(z.n)}</b><small>${z.need===1?'1 proposta verificata':z.need+' proposte verificate'}</small></div>`).join('')}</div>`:'').join('')}
     ${n.cards?`<div class="ncards${LIBSMALL()?' libtiles':''}">${n.cards.filter(k=>UNITS[k]).map(k=>LIBSMALL()?libTile(k).replace(`data-card="${k}:1"`,`data-card="${k}:${UNITS[k].evo?3:1}"`):`<div class="tcgbtn" role="button" tabindex="0" data-card="${k}:${UNITS[k].evo?3:1}">${tcgCard(k,UNITS[k].evo?3:1,{compact:true})}</div>`).join('')}</div>`:''}
     ${n.wr?`<div class="nwr"><div class="box"><b>Più forti</b>${n.wr.top.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
       <div class="box"><b>Più deboli</b>${n.wr.bottom.filter(x=>UNITS[x[0]]).map(x=>`<div class="row"><span>${UNITS[x[0]].n}</span><span>${String(x[1]).replace('.',LANG==='en'?'.':',')}%</span></div>`).join('')}</div>
@@ -4444,11 +4449,11 @@ const SPECIAL=[
   {id:'serpente_veleno',n:'Morso velenoso',d:'Nemici avvelenati dai tuoi Serpenti',k:'poison',need:300},
   {id:'tasso_gallerie',n:'Talpa onoraria',d:'Gallerie scavate dai tuoi Tassi',k:'badger',need:100},
   {id:'tacchino_oro',n:"Tacchino d'oro",d:'Round senza subire prese con il Tacchino in campo',rare:true,k:'tacchinoRound',need:500},
-  {id:'creatore1',n:'Vuoi fare un gioco?',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:1},
-  {id:'creatore3',n:'L\'enigma della Sfinge',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:3},
-  {id:'creatore5',n:'Il codice dell\'uovo',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:5},
-  {id:'creatore20',n:'L\'Enigmista',d:'Proposte di puzzle verificate',rare:true,v:()=>PZCRE,need:20},
-  {id:'creatore50',n:'Il labirinto della Faina',d:'Proposte di puzzle verificate',rare:true,v:()=>PZCRE,need:50},
+  {id:'creatore1',n:'L\'enigma della Sfinge',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:1},
+  {id:'creatore3',n:'Il codice dell\'uovo',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:3},
+  {id:'creatore5',n:'L\'Enigmista',d:'Proposte di puzzle verificate',v:()=>PZCRE,need:5},
+  {id:'creatore10',n:'Il labirinto della Faina',d:'Proposte di puzzle verificate',rare:true,v:()=>PZCRE,need:10},
+  {id:'creatore20',n:'Vuoi fare un gioco?',d:'Proposte di puzzle verificate',rare:true,v:()=>PZCRE,need:20},
   {id:'pz1',n:'Puzzle: Primi passi',d:'Puzzle risolti nella sezione Primi passi',v:()=>pzSec(1),needF:()=>pzSecN(1)},
   {id:'pzm1',n:'Medaglia: Primi passi',d:'Puzzle risolti nella sezione Primi passi',rare:true,v:()=>pzSec(1),needF:()=>pzSecN(1)},
   {id:'pz2',n:'Puzzle: I ladri',d:'Puzzle risolti nella sezione I ladri',v:()=>pzSec(2),needF:()=>pzSecN(2)},
@@ -4462,8 +4467,8 @@ const SPECIAL=[
   {id:'pz6',n:'Puzzle: Maestri',d:'Puzzle risolti nella sezione Maestri',v:()=>pzSec(6),needF:()=>pzSecN(6)},
   {id:'pzm6',n:'Medaglia: Maestri',d:'Puzzle risolti nella sezione Maestri',rare:true,v:()=>pzSec(6),needF:()=>pzSecN(6)}];
 const SPIDS=new Set(SPECIAL.map(x=>x.id));
-// icone ancora da disegnare: si usa provvisoriamente un'altra immagine (togliere la riga quando arriva icons/avatar/sp/<id>.webp)
-const SPIMG={creatore1:'pz1',creatore3:'pz2',creatore5:'pz3',creatore20:'pzm1',creatore50:'pzm6'};
+// icone ancora da disegnare: <id>:'<immagine provvisoria>' finché non arriva icons/avatar/sp/<id>.webp
+const SPIMG={};
 const BUYABLE=()=>Object.keys(UNITS).filter(k=>!UNITS[k].hidden);
 // ★★★: la Capretta conta anche quando cresce in Becco o Capra da latte
 function s3Chars(a){const L=BUYABLE(),ok=k=>a['s3:'+k]||(k==='capretta'&&(a['s3:becco']||a['s3:capralatte']));return{done:L.filter(ok).length,all:L.length}}
@@ -5576,13 +5581,13 @@ function progPop(k){if(PROG.seen[k])return;PROG.seen[k]=1;progSave();
   const m=k.startsWith('rk_')&&k.slice(3),t=m?[`🏆 Classificata ${MODEN[m]} sbloccata!`,`Hai giocato ${PR} amichevoli complete in ${MODEN[m]}: ora puoi sfidare giocatori di Elo simile e salire in classifica.`]:T[k];if(!t)return;
   $('unlockT').textContent=t[0];$('unlockP').textContent=t[1];$('unlockModal').classList.remove('hidden')}
 let PT='bot',PM='classic',LVL=(()=>{try{return +localStorage.getItem('ff-lvl')||3}catch(e){return 3}})();
-function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;const done=Object.keys(PZ.solved).length;
+function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;if(!PZV&&DB&&!PZVBUSY)pzVotesLoad().then(()=>{if(PZV&&PT==='puzzle')renderPuzzles()});const done=Object.keys(PZ.solved).length;
   const edb=`<div class="pzwip"><b>🚧 Puzzle in creazione</b><span>Ne stiamo preparando tanti, divisi per difficoltà e argomento. Puoi aiutarci: crea un puzzle con l'editor e mandacelo. Ogni proposta verificata conta per gli avatar Creatore.</span></div><p><button class="btn primary" data-pzeact="open">✏️ Crea un puzzle</button></p>`;
   if(!L.length){box.innerHTML=edb+'<p class="empty">I puzzle stanno arrivando.</p>';return}
   const secs=[];for(const x of L){let sc=secs.find(z=>z.n===x.sec);if(!sc)secs.push(sc={n:x.sec,t:x.sec+'. '+(PZSEC[x.sec]||['',''])[0],d:(PZSEC[x.sec]||['',''])[1],l:[]});sc.l.push(x)}
   box.innerHTML=edb+`<p class="pzhead"><b>${done}/${L.length} risolti · ${L.reduce((a,x)=>a+(PZ.stars[x.n]||(PZ.solved[x.n]?1:0)),0)}/${L.length*3} ★</b><br><span>Ogni puzzle è un solo round con un market fisso: scegli chi comprare, dove metterli e quali ordini dare.</span> <span>Usa meno oro per più stelle: ★ se lo spendi tutto, ★★ se avanzi 1 oro, ★★★ se ne avanzi 2.</span></p>`+
    secs.map(sc=>`<details class="pzsec" ${sc.l.some(x=>!PZ.solved[x.n]&&pzUnlocked(x.n))?'open':''}><summary><img class="pzic" src="icons/pz/sec${sc.n}.webp" alt=""><b>${sc.t}</b> <small>${sc.l.filter(x=>PZ.solved[x.n]).length}/${sc.l.length}</small></summary><p class="empty" style="margin:2px 0 6px">${sc.d}</p><div class="pzgrid">${
-     sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}">${x.goal==='defend'?'🛡️':'🎯'}${x.n}${ok?`<small class="pzbst">${pzStarIc(PZ.stars[x.n]||1)}</small>`:''}</button>`}).join('')}</div></details>`).join('')}
+     sc.l.map(x=>{const ok=!!PZ.solved[x.n],op=pzUnlocked(x.n);return `<button class="pzb${ok?' ok':''}${op?'':' lock'}" ${op?`data-pz="${x.n}"`:'disabled'} title="${x.goal==='defend'?'Difendi l\'uovo':'Ruba l\'uovo'}${pzAvg(x.n)?' · ♥ '+pzVoteTxt(x.n):''}">${x.goal==='defend'?'🛡️':'🎯'}${x.n}${ok?`<small class="pzbst">${pzStarIc(PZ.stars[x.n]||1)}</small>`:''}${pzAvg(x.n)?`<small class="pzbv">♥ ${pzAvg(x.n)}</small>`:''}</button>`}).join('')}</div></details>`).join('')}
 // ---------- editor dei puzzle (per tutti; le proposte arrivano all'admin nella Posta): campo, market, ordini, squadre, oggetti di scena; prova e scarica il file ----------
 const PZEK='ff-pzedit';
 const PZPROPS={muro:['🧱','Muretto','Pietra: indistruttibile e invalicabile per tutti, di entrambe le squadre: né a piedi, né in volo, né sottoterra. Si aggira. Copertura: chi spara a terra non colpisce chi sta dietro.'],
@@ -5733,13 +5738,13 @@ document.addEventListener('change',e=>{if(e.target.id!=='pzeFile')return;const f
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(b)startPuzzle(+b.dataset.pz);if(e.target.closest('[data-pzeact="open"]'))openPzEdit()});
 // ---------- proposte di puzzle: chiunque abbia un profilo le manda dall'editor; l'admin le vede nella Posta e le valida ----------
 // pzprop/<id>: la proposta (puzzle in json + difficoltà, argomenti, soluzioni). pzok/<uid>: proposte verificate (le scrive solo l'admin) → avatar Creatore.
-const PZDIFF=[['','Scegli…'],['1','🟢 Facile'],['2','🟡 Media'],['3','🟠 Difficile'],['4','🔴 Esperto']];
+const PZDIFF=[['','Scegli…'],['1','1 · 🟢 Facile'],['2','2 · 🟡 Media'],['3','3 · 🟠 Difficile'],['4','4 · 🔴 Molto difficile'],['5','5 · 💀 Esperto']];
 const PZFOC=[['pg','Personaggi specifici'],['cat','Categorie (Umani, Selvatici, Domestici)'],['ord','Ordini'],['obj','Oggetti e terreno'],['pos','Posizionamento'],['star','Stelle e oro avanzato'],['mkt','Scelte del market']];
 const PZPK='ff-pzprop';let PZP=(()=>{try{const v=JSON.parse(localStorage.getItem(PZPK)||'null');if(v&&Array.isArray(v.focus))return v}catch(e){}return{diff:'',focus:[],about:'',sols:'',sent:''}})();
 const pzpSave=()=>{try{localStorage.setItem(PZPK,JSON.stringify(PZP))}catch(e){}};
 let PROPS=[],PROPUN=null,PZCRE=0;
 function pzePropRender(){const b=$('pzeProp');if(!b)return;const on=!!(DB&&UID&&PROFILE);
-  b.innerHTML=`<p class="empty" style="margin:0">Prima provalo con ▶ Prova e vincilo. Lascia un po' di oro in più: chi vince spendendo meno prende più stelle (★ tutto speso, ★★ avanza 1 oro, ★★★ ne avanzano 2). Va benissimo se ha più di una soluzione.</p>
+  b.innerHTML=`<p class="empty" style="margin:0">Prima provalo con ▶ Prova e vincilo. Lascia un po' di oro in più: chi vince spendendo meno prende più stelle (★ tutto speso, ★★ avanza 1 oro, ★★★ ne avanzano 2). Può avere fino a 3 soluzioni, ma al massimo una da ★★★.</p>
    <label>Difficoltà secondo te <select data-pzp="diff">${PZDIFF.map(([v,t])=>`<option value="${v}"${PZP.diff===v?' selected':''}>${t}</option>`).join('')}</select></label>
    <span class="pzelab">Cosa approfondisce</span><div class="pzefoc">${PZFOC.map(([k,t])=>`<label><input type="checkbox" data-pzpf="${k}"${PZP.focus.includes(k)?' checked':''}> ${t}</label>`).join('')}</div>
    <label>Quali personaggi, ordini o oggetti, e cosa deve capire chi gioca <textarea data-pzp="about" rows="2" maxlength="600" placeholder="es. Il Tasso scava sotto le staccionate; contro tre Cacciatrici serve il Mirino: Tiratori.">${esc(PZP.about)}</textarea></label>
@@ -5758,6 +5763,18 @@ async function pzeSend(){const P=pzeBuild(),m=$('pzePropMsg');
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.pzp){PZP[t.dataset.pzp]=t.value;pzpSave()}
   if(t.dataset.pzpf){const k=t.dataset.pzpf;PZP.focus=t.checked?[...new Set([...PZP.focus,k])]:PZP.focus.filter(x=>x!==k);pzpSave()}});
 document.addEventListener('click',e=>{if(e.target.closest('#pzeSend'))pzeSend()});
+// voto dei puzzle: 1-5 cuori, uno per persona (pzvote/<n>_<uid>, si può cambiare); media e numero di voti
+let PZV=null,MYV={},PZVBUSY=false;
+async function pzVotesLoad(){if(!DB||PZVBUSY)return;PZVBUSY=true;
+  try{const sn=await DB.collection('pzvote').limit(5000).get(),A={},M={};for(const d of sn.docs){const x=d.data();if(!x||!(x.v>=1&&x.v<=5))continue;const a=A[x.p]||(A[x.p]={s:0,c:0});a.s+=x.v;a.c++;if(x.uid===UID)M[x.p]=x.v}PZV=A;MYV=M}catch(e){}
+  PZVBUSY=false}
+const pzAvg=n=>{const a=PZV&&PZV[n];return a&&a.c?(a.s/a.c).toFixed(1).replace('.',LANG==='en'?'.':','):''};
+const pzVoteTxt=n=>{const a=PZV&&PZV[n];return a&&a.c?`Media ${pzAvg(n)} · ${a.c} ${a.c===1?'voto':'voti'}`:'Ancora nessun voto'};
+function pzVoteHTML(n){const my=MYV[n]||0;return `<div class="pzvote" data-pzvbox="${n}"><span>Ti è piaciuto?</span>${[1,2,3,4,5].map(v=>`<button class="pzh${v<=my?' on':''}" data-pzvote="${v}" aria-label="${v} su 5">♥</button>`).join('')}<small>${pzVoteTxt(n)}</small></div>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-pzvote]');if(!b)return;const box=b.closest('[data-pzvbox]'),n=+box.dataset.pzvbox,v=+b.dataset.pzvote;
+  if(!DB||!UID||!PROFILE){toast('Per votare serve un profilo online: accedi dalla home.');return}
+  try{await DB.doc(`pzvote/${n}_${UID}`).set({p:n,uid:UID,v,at:Date.now()});MYV[n]=v;await pzVotesLoad();MYV[n]=v;
+    const bx=document.querySelector(`[data-pzvbox="${n}"]`);if(bx)bx.outerHTML=pzVoteHTML(n);toast('Grazie per il voto!')}catch(err){toast('Voto non salvato, riprova.')}});
 // admin: elenco delle proposte nella Posta
 function startProps(){if(!ISADMIN||!DB){if(PROPUN){PROPUN();PROPUN=null}PROPS=[];return}if(PROPUN)return;
   try{PROPUN=DB.collection('pzprop').orderBy('at','desc').limit(100).onSnapshot(sn=>{PROPS=sn.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x&&x.json);

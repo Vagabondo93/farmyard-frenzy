@@ -14,7 +14,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
   ok(await p.isVisible('[data-pt="puzzle"]')&&await p.isVisible('#pzBox')&&(await p.textContent('#pzBox')).includes('Puzzle in creazione')&&await p.isVisible('#pzBox [data-pzeact="open"]'),'la scheda Puzzle si vede anche senza admin, con l\'avviso «in creazione» e il pulsante Crea un puzzle');
   await p.evaluate(()=>{window.__adm(true);openPlay('puzzle')});
   ok(await p.isVisible('#pzBox [data-pz="1"]')&&await p.isDisabled('#pzBox .pzb[title]:nth-child(2)')&&await p.isHidden('#botBtn'),'Gioca → Puzzle: elenco, il 2 è bloccato');
-  ok((await p.textContent('#pzBox')).includes('Primi passi'),'titoli delle sezioni');
+  ok((await p.textContent('#pzBox')).includes('Puzzle verificati'),'titoli delle sezioni');
   await p.click('[data-pz="1"]');await p.waitForFunction(()=>window.__g()&&window.__g().phase==='shop');
   const st=await p.evaluate(()=>{const G=window.__g(),me=G.players[G.me];return{gold:me.gold,shop:me.shop.length,P:G.puzzle}});
   ok(st.gold===st.P.gold&&st.shop===st.P.shop.length&&await p.isHidden('#rerollBtn')&&await p.isHidden('#lockBtn'),'market e oro fissi del puzzle, senza Blocca e Rimescola');

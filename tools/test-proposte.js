@@ -7,7 +7,7 @@ const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1
 function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let f=q.url.split('?')[0];if(f==='/')f='/index.html';
   if(f==='/firebase-config.js'){r.writeHead(200,{'Content-Type':'text/javascript'});return r.end('window.FF_FIREBASE=null;')}
   const p=path.join(ROOT,decodeURIComponent(f));if(!fs.existsSync(p)){r.writeHead(404);return r.end()}
-  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__t={pze:()=>PZE,pzp:()=>PZP,cre:()=>PZCRE,props:()=>PROPS,adm:()=>ISADMIN,sp:id=>{const x=SPECIAL.find(s=>s.id===id);return spProg(x,{}).ok},img:a=>avSrc(a)};');
+  let body=fs.readFileSync(p);if(f==='/index.html')body=body.toString().replace('let G;','let G;window.__t={pze:()=>PZE,pzp:()=>PZP,cre:()=>PZCRE,props:()=>PROPS,adm:()=>ISADMIN,sp:id=>{const x=SPECIAL.find(s=>s.id===id);return spProg(x,{}).ok},img:a=>avSrc(a),pz:n=>startPuzzle(n),buy:(i)=>{const me=G.players[G.me];buyUnit(me,i);renderAll()},g:()=>G};');
   r.writeHead(200,{'Content-Type':f.endsWith('.html')?'text/html; charset=utf-8':f.endsWith('.js')?'text/javascript':'application/octet-stream'});r.end(body)});
   s.listen(0,'127.0.0.1',()=>res(s))})}
 const login=async(p,url,nick)=>{await p.goto(url);await p.waitForSelector('#nickIn,#meBox:not(.hidden)',{state:'visible'});if(await p.isVisible('#nickIn')){await p.fill('#nickIn',nick);await p.click('#regBtn')}await p.waitForSelector('#meBox:not(.hidden)')};
@@ -66,6 +66,22 @@ const login=async(p,url,nick)=>{await p.goto(url);await p.waitForSelector('#nick
   // l'admin apre la proposta nell'editor
   a.once('dialog',d=>d.accept());await a.click('#mailPzList [data-pp="edit"]');await a.waitForSelector('#pzEdit:not(.hidden)');
   ok((await a.evaluate(()=>window.__t.pze().title))==='Il cane da guardia'&&(await a.evaluate(()=>window.__t.pze().items.length))===1,'✏️ Apri nell\'editor: l\'admin la carica e la può provare');
+  // voto dei puzzle: a fine puzzle 1-5 cuori, uno per persona, media e numero di voti
+  const play1=async q=>{await q.evaluate(()=>{document.getElementById('pzEdit').classList.add('hidden');document.getElementById('mailModal').classList.add('hidden');window.__t.pz(1)});await q.waitForFunction(()=>window.__t.g().phase==='shop');
+    await q.evaluate(()=>{for(const s of window.__t.g().puzzle.sol)window.__t.buy([].concat(s)[0])});await q.click('#readyBtn');await q.waitForFunction(()=>window.__t.g().phase==='over',null,{timeout:120000});await q.waitForSelector('[data-pzvbox="1"]')};
+  await play1(g);ok((await g.textContent('[data-pzvbox="1"]')).includes('Ti è piaciuto?')&&(await g.$$('[data-pzvbox="1"] [data-pzvote]')).length===5,'a fine puzzle: «Ti è piaciuto?» con 5 cuori');
+  await g.click('[data-pzvbox="1"] [data-pzvote="4"]');await g.waitForFunction(()=>document.querySelector('[data-pzvbox="1"] small').textContent.includes('1 voto'),null,{timeout:5000});
+  ok((await g.textContent('[data-pzvbox="1"] small')).includes('4,0')&&(await g.$$('[data-pzvbox="1"] .pzh.on')).length===4,'Giovanna vota 4: media 4,0 · 1 voto, 4 cuori accesi');
+  await g.click('[data-pzvbox="1"] [data-pzvote="5"]');await g.waitForFunction(()=>document.querySelector('[data-pzvbox="1"] small').textContent.includes('5,0'),null,{timeout:5000});
+  ok((await g.textContent('[data-pzvbox="1"] small')).includes('1 voto'),'cambia il voto in 5: resta un solo voto (media 5,0)');
+  await play1(a);await a.click('[data-pzvbox="1"] [data-pzvote="2"]');await a.waitForFunction(()=>document.querySelector('[data-pzvbox="1"] small').textContent.includes('2 voti'),null,{timeout:5000});
+  ok((await a.textContent('[data-pzvbox="1"] small')).includes('3,5'),'un secondo giocatore vota 2: media 3,5 · 2 voti');
+  await a.evaluate(()=>{document.getElementById('banner').classList.add('hidden');openPlay('puzzle')});
+  await a.waitForFunction(()=>{const b=document.querySelector('#pzBox [data-pz="1"]');return b&&b.textContent.includes('♥')},null,{timeout:5000});
+  ok((await a.textContent('#pzBox [data-pz="1"]')).includes('♥ 3,5'),'nell\'elenco il puzzle mostra la media dei cuori');
+  // la notizia mostra i badge in grande, in ordine
+  const nb=await a.evaluate(()=>[...document.querySelectorAll('.nbadge')].map(x=>x.querySelector('small').textContent+'|'+x.querySelector('img').getAttribute('src')));
+  ok(nb.length===5&&nb[0].startsWith('1 proposta')&&nb[4].startsWith('20 proposte')&&nb.every(x=>/creatore\d+\.webp$/.test(x)),'nelle novità i 5 badge Creatore in ordine con le proposte necessarie: '+nb.map(x=>x.split('|')[0]).join(', '));
   }catch(e){ok(false,'errore: '+e.message.split('\n')[0])}
   ok(!errs.length,'nessun errore JavaScript'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
   await b.close();srv.close();
