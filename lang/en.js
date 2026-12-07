@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.en={
 "Arrivano in sei invece che in tre.": "They arrive as six instead of three.",
 "📊 Meta dei giocatori": "📊 Player meta",
 "Tutte": "All",
+"Gazza": "Magpie",
 "Usa meno oro per più stelle: ★ se lo spendi tutto, ★★ se avanzi 1 oro, ★★★ se ne avanzi 2.": "Use less gold for more stars: ★ if you spend it all, ★★ if you keep 1 gold, ★★★ if you keep 2.",
 "Ogni puzzle è un solo round con un market fisso: scegli chi comprare, dove metterli e quali ordini dare.": "Each puzzle is a single round with a fixed market: choose whom to buy, where to place them and which orders to give.",
 "Il tuo record: {0}": "Your best: {0}",

@@ -931,6 +931,7 @@ window.FF_I18N=window.FF_I18N||{};window.FF_I18N.es={
 "Arrivano in sei invece che in tre.": "Llegan seis en vez de tres.",
 "📊 Meta dei giocatori": "📊 Meta de los jugadores",
 "Tutte": "Todas",
+"Gazza": "Urraca",
 "Usa meno oro per più stelle: ★ se lo spendi tutto, ★★ se avanzi 1 oro, ★★★ se ne avanzi 2.": "Usa menos oro para más estrellas: ★ si lo gastas todo, ★★ si te sobra 1 de oro, ★★★ si te sobran 2.",
 "Ogni puzzle è un solo round con un market fisso: scegli chi comprare, dove metterli e quali ordini dare.": "Cada puzle es una sola ronda con un mercado fijo: elige a quién comprar, dónde colocarlos y qué órdenes dar.",
 "Il tuo record: {0}": "Tu récord: {0}",
