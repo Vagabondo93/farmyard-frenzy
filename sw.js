@@ -2,8 +2,10 @@
 // Pagina e script: prima la rete (così gli aggiornamenti arrivano subito), poi la copia salvata.
 // Immagini: prima la copia salvata. Quando cambi immagini già esistenti, aumenta VERSION.
 // tools/test-pwa.js controlla che tutte le icone siano in PRECACHE.
-const VERSION='ff-v31';
+const VERSION='ff-v32';
 const PRECACHE=[
+ "icons/ui/cursore-mais.svg",
+ "icons/ui/cursore-mais-clic.svg",
  "icons/card/rar1.webp",
  "icons/card/rar2.webp",
  "icons/card/rar3.webp",
