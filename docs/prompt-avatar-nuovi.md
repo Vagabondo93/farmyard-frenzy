@@ -1,6 +1,6 @@
 # Avatar di Cinghiale, Riccio, Picchio, Serpente e Tasso
 
-Gli avatar attuali sono provvisori (l'icona del personaggio su un disco arancione).
+Tutti e 10 gli avatar sono stati fatti e sono nel gioco.
 Per ognuno servono due immagini:
 - **base** (`icons/avatar/pg/<pg>.webp`): primo piano del personaggio, sfondo nel colore del ruolo (Difensore blu-verde, Attaccante arancione, Controllo ocra, Ladro viola, Supporto verde);
 - **avanzato** (`icons/avatar/sp/<id>.webp`): la scena dell'impresa che lo sblocca.
