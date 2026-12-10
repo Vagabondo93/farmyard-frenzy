@@ -96,7 +96,11 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
     // un Apicoltore nemico lontano: l'Asino lascia il centro e va ad aggredirlo
     {const S=sim([mk('asino',null,300,270),mk('ladro','attesa',60,60)],[mk('apicoltore',null,150,500),mk('tartaruga',null,40,40)],25);
      const a=S.units.find(u=>u.type==='asino'),k=S.units.find(u=>u.type==='apicoltore');var beek={dist:Math.round(Math.hypot(a.x-k.x,a.y-k.y)),hit:!k.alive||k.hp<k.maxHp}}
-    return{beek,lured,ord,hunter:q('cacciatore').toFixed(2),wolf:q('lupo').toFixed(2),human:Math.round(kick('poliziotto')),animal:Math.round(kick('cane'))}});
+    // la Cacciatrice al centro spara alla Postina che le passa davanti, anche se più in là c'è un Animale (prima lo inseguiva e la Postina passava indisturbata)
+    {const S0=(g.players[0].ovr=[mk('postina',null,300,270),mk('cane','attesa',380,60)],g.players[1].ovr=[mk('cacciatore','attesa',300,270),mk('tartaruga',null,40,40)],T.makeSim(11));g.players[0].ovr=g.players[1].ovr=null;
+     let hitFree=false;for(let k=0;k<20*60&&!S0.over;k++){T.step(S0,1/60);const po=S0.units.find(u=>u.type==='postina');if(po.hp<po.maxHp&&po.carrying===null){hitFree=true;break}if(po.carrying!==null)break}var postina=hitFree}
+    return{postina,beek,lured,ord,hunter:q('cacciatore').toFixed(2),wolf:q('lupo').toFixed(2),human:Math.round(kick('poliziotto')),animal:Math.round(kick('cane'))}});
+    ok(r.postina,'la Cacciatrice colpisce la Postina che le passa davanti prima che prenda l\'uovo, anche con un Animale più in là');
     ok(r.lured,'dopo il raglio la Cacciatrice nemica spara all\'Asino invece che al Cane più vicino');
     ok(r.ord===null,'l\'Asino non prende ordini (Guardia ignorata)');
     ok(r.beek.hit,`con un Apicoltore nemico l'Asino va ad aggredirlo (distanza finale ${r.beek.dist})`);
