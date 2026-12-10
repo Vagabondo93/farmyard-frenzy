@@ -26,6 +26,10 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
   await p.evaluate(()=>document.querySelector('#admRank [data-admrank="lupo"]').click());await p.waitForFunction(()=>window.__t.NEW().includes('lupo'),null,{timeout:5000});
   ok(await p.evaluate(()=>!window.__t.all({ranked:true,variant:'classic',lvl:3}).includes('lupo')&&window.__t.all({ranked:false,variant:'classic',lvl:3}).includes('lupo')),'il Lupo bloccato non c\'è in classificata, resta in amichevole');
   ok(await p.evaluate(()=>window.__t.all({ranked:true,variant:'classic',lvl:3}).includes('cuculo')),'il Cuculo, non più nuovo, entra in classificata');
+  // nuovo ma ammesso in classificata: tiene l'etichetta e esce anche in classificata
+  await p.evaluate(()=>document.querySelector('#admRankOk [data-admrankok="riccio"]').click());await p.waitForFunction(()=>!window.__t.NEW().includes('riccio'),null,{timeout:5000});
+  ok(await p.evaluate(()=>window.__t.all({ranked:true,variant:'classic',lvl:3}).includes('riccio')&&window.__t.np('classic').includes('riccio')),'il Riccio ammesso in classificata ci entra e resta «Nuovo»');
+  ok(await p.evaluate(()=>!window.__t.all({ranked:true,variant:'classic',lvl:3}).includes('picchio')),'gli altri nuovi restano fuori dalla classificata');
   // interruttore in amichevole contro il bot
   await p.evaluate(()=>openPlay('bot','classic'));ok(await p.isVisible('#newRow'),'in "Contro il bot" c\'è l\'interruttore "tutti i personaggi nuovi"');
   await p.check('#newOpt');await p.click('#botBtn');await p.waitForSelector('#game:not(.hidden)');

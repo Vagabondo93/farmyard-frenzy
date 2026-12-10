@@ -1077,6 +1077,8 @@ button.buylbl{border:0;font-family:inherit;cursor:var(--cur-hand)}
         <p class="empty hidden" id="rumbleHint" style="margin:0">Royal Rumble: fino a 8 giocatori, ognuno con 3 uova. A ogni round affronti un avversario diverso; vince l'ultimo che resta con almeno un uovo.</p>
         <div class="psec" id="lvlRow"><span class="plbl">Livello</span><div class="seg plvl"><button data-lv="1">🌱 Principiante</button><button data-lv="2">🌿 Intermedio</button><button data-lv="3">🌳 Completo</button></div></div>
         <p class="empty" id="lvlHint" style="margin:0"></p>
+        <div class="psec" id="botLvRow"><span class="plbl">Bot</span><div class="seg plvl"><button data-blv="1">😴 Facile</button><button data-blv="2">🙂 Normale</button><button data-blv="3">😠 Difficile</button><button data-blv="4">🧠 Esperto</button></div></div>
+        <p class="empty" id="botLvHint" style="margin:0"></p>
         <div class="lockbox hidden" id="progBox"></div>
         <label class="winrow" id="winRow" for="winSel">Prese per vincere
           <select id="winSel"><option value="1">1</option><option value="2">2</option><option value="3" selected>3</option><option value="5">5</option><option value="7">7</option></select>
@@ -1157,8 +1159,12 @@ button.buylbl{border:0;font-family:inherit;cursor:var(--cur-hand)}
         <div class="admoff" id="admOff"></div>
       </section>
       <section class="admsec"><h4>Personaggi nuovi</h4>
-        <p class="empty" style="margin:0">I nuovi (etichetta "Nuovo") si giocano contro il bot, in amichevole e nelle stanze, ma non in classificata. Tocca per mettere o togliere la condizione.</p>
+        <p class="empty" style="margin:0">I nuovi (etichetta "Nuovo") si giocano contro il bot, in amichevole e nelle stanze; in classificata solo se li ammetti qui sotto. Tocca per mettere o togliere l'etichetta.</p>
         <div class="admoff" id="admNew"></div>
+      </section>
+      <section class="admsec"><h4>Nuovi ammessi in classificata</h4>
+        <p class="empty" style="margin:0">Tocca un personaggio nuovo per farlo uscire anche in classificata: tiene l'etichetta "Nuovo" sulla carta.</p>
+        <div class="admoff" id="admRankOk"></div>
       </section>
       <section class="admsec"><h4>Bloccati in classificata</h4>
         <p class="empty" style="margin:0">Restano disponibili ovunque tranne che in classificata, senza l'etichetta "Nuovo".</p>
@@ -2200,7 +2206,7 @@ function newMatch(o={}){
   setField(G.mode==='duo'?DUO_H:540);
   if(G.mode==='rumble') initRumble(o);
   if(G.mode==='duo') initDuo(o);
-  G.tutorial=!!o.tutorial;G.puzzle=o.puzzle||null;if(G.puzzle)G.tel=null;G.opts=o;if(o.oppUid)loadOppAv(o.oppUid);if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);
+  G.tutorial=!!o.tutorial;G.puzzle=o.puzzle||null;if(G.puzzle)G.tel=null;G.opts=o;if(o.oppUid)loadOppAv(o.oppUid);if(o.spec){G.spec=true;G.specNames=o.specNames;G.specT={}}G.lvl=o.ranked?3:(+o.lvl||3);G.botLv=BOTLV[+o.botLv]?+o.botLv:2;
   if(o.bans&&o.bans.length) G.pool=G.pool.filter(k=>!o.bans.includes(k));
   if(o.picks) for(const k of o.picks) if(UNITS[k]&&!G.pool.includes(k)) G.pool.push(k);
   G.bans=o.bans||[];G.picks=o.picks||[];G.myPicks=o.myPicks||[];G.oppPicks=o.oppPicks||[];
@@ -2244,9 +2250,9 @@ const POOLQ={thief:3,def:3,atk:3,sup:3,ctl:2},POOLQR={thief:4,def:4,atk:4,sup:3,
 // ex: personaggi bannati (mai nel pool); force: personaggi scelti nella fase di scelta (sempre nel pool)
 // personaggi appena usciti (nuovo:true in UNITS): si giocano in amichevole, contro i bot e nelle stanze, ma non in classificata finché non si toglie il segno
 // nuovi: di base quelli segnati nuovo:true nel codice; l'amministrazione può cambiarli (site/flags.nuovo) e bloccarne altri dalla classificata (site/flags.noRank)
-const BASENEW=Object.keys(UNITS).filter(k=>UNITS[k].nuovo);let RANKOFF=[];
-function applyFlags(f){const L=f&&Array.isArray(f.nuovo)?f.nuovo:BASENEW;for(const k in UNITS)UNITS[k].nuovo=L.includes(k)||undefined;RANKOFF=f&&Array.isArray(f.noRank)?f.noRank.filter(k=>UNITS[k]):[]}
-const NEWUNITS=()=>Object.keys(UNITS).filter(k=>UNITS[k].nuovo||RANKOFF.includes(k));
+const BASENEW=Object.keys(UNITS).filter(k=>UNITS[k].nuovo);let RANKOFF=[],RANKOK=[];// RANKOK: nuovi (con l'etichetta) già ammessi in classificata (site/flags.rankOk)
+function applyFlags(f){const L=f&&Array.isArray(f.nuovo)?f.nuovo:BASENEW;for(const k in UNITS)UNITS[k].nuovo=L.includes(k)||undefined;RANKOFF=f&&Array.isArray(f.noRank)?f.noRank.filter(k=>UNITS[k]):[];RANKOK=f&&Array.isArray(f.rankOk)?f.rankOk.filter(k=>UNITS[k]):[]}
+const NEWUNITS=()=>Object.keys(UNITS).filter(k=>(UNITS[k].nuovo&&!RANKOK.includes(k))||RANKOFF.includes(k));
 // interruttore in amichevole e contro il bot: tutti i personaggi nuovi nel pool (solo quelli che esistono in questa mappa)
 const newPicks=v=>Object.keys(UNITS).filter(k=>UNITS[k].nuovo&&!UNITS[k].hidden&&(v==='fog'?!UNITS[k].classicOnly&&!UNITS[k].noFog:!UNITS[k].fogOnly));
 function makePool(variant,rng,big,ex=[],force=[]){
@@ -2416,14 +2422,69 @@ function startShop(){
   if(G.mode==='rumble'){rumbleShop();return}
   if(G.mode==='duo'){duoShop();return}
   if(G.puzzle){puzzleShop();return}
-  for(let s=0;s<2;s++){const p=G.players[s];p.gold=Math.min(10,(G.variant==='fog'?6:3)+G.round)+(G.lost[s]?1:0)+((G.bribeGold||[])[s]||0);rollShop(p,s?G.brng:G.rng,G.round)}
-  if(G.tutorial) tutorialShop(); else if(G.mode!=='pvp') botTurn(G.players[1],G.brng,G.lastComp[0]); else pvpWatch();
+  for(let s=0;s<2;s++){const p=G.players[s];p.gold=Math.min(10,(G.variant==='fog'?6:3)+G.round)+(G.lost[s]?1:0)+((G.bribeGold||[])[s]||0)+(s===1&&G.mode==='bot'&&!G.tutorial?Math.max(-1,(BOTLV[G.botLv||2]||{}).gold||0)*(G.round>1?1:0):0);rollShop(p,s?G.brng:G.rng,G.round)}
+  if(G.tutorial) tutorialShop(); else if(G.mode!=='pvp') botPlay(); else pvpWatch();
   hideBanner(); if(G.round===lastRound()){toast(`Ultimo round (${G.round}/${G.round}): alla fine vince chi è in vantaggio, a punteggio pari è pareggio.`)}else if(G.round===STAR2_ROUND){toast('Dal round 15 nel market compaiono anche carte ★★ già pronte.')}else toast(G.round===1?'Hai 4 oro: compra due unità da 2. Un ladro per attaccare e un guardiano per difendere è un buon inizio.':'');
   saveResume();
   renderAll();
 }
 
 // ---------- bot ----------
+// Livelli del bot (contro il bot): 1 Facile, 2 Normale, 3 Difficile, 4 Esperto.
+// Difficile ed Esperto «pensano» con la simulazione delle battaglie: provano disposizioni, corsie, ordini (ed Esperto anche gli acquisti)
+// contro la squadra che hai usato nel round prima (la stessa informazione che hai tu su di loro) e tengono la variante che va meglio.
+// Così tengono conto da soli di tempi d'impatto, invisibilità che svanisce, combinazioni personaggio + ordine vicino a personaggio + ordine.
+const BOTLV=[null,{n:'Facile',sk:.3,gold:-1},{n:'Normale',sk:.7,gold:0},{n:'Difficile',sk:1,gold:0,think:40},{n:'Esperto',sk:1,gold:0,think:50,buy:true}];
+// valuta una squadra del bot (lato s) contro una squadra avversaria: +1 vittoria, -1 sconfitta, in mezzo quanto è vicino a portare l'uovo
+function botEval(side,mine,opp,seeds){const was=[G.players[0].ovr,G.players[1].ovr];let tot=0;
+  try{G.players[side].ovr=mine.filter(b=>!b.bench);G.players[1-side].ovr=opp;
+    for(const sd of seeds){const S=makeSim(sd);let k=0;while(!S.over&&k++<2700)step(S,1/60);/* al massimo 45 s di battaglia: basta per capire chi è avanti */const o=S.over,T=S.T||60;
+      if(o&&o.winner===side)tot+=1+.3*Math.max(0,1-S.t/T);
+      else if(o&&o.winner===1-side)tot-=1+.3*Math.max(0,1-S.t/T);
+      else{const pr=e=>Math.min(1,Math.abs(e.x-e.home.x)/(W-124));tot+=.4*(pr(S.eggs[1-side])-pr(S.eggs[side]))+(o&&o.draw?.1:0)}}}
+  finally{G.players[0].ovr=was[0];G.players[1].ovr=was[1]}
+  return tot/seeds.length}
+// posizioni di base per ruolo (come il bot Normale)
+function botPlace(p,rng){const n={};for(const b of p.board){if(b.bench)continue;const r=UNITS[b.type].role;n[r]=(n[r]||0)+1;const k=n[r]-1;
+  const base={guard:[120,60],thief:[330,120],hunter:[230,80],scout:[150,40],static:[250,120],escort:[260,80],medic:[200,60]}[r]||[200,80];
+  b.px=r==='static'&&rng()<.5?660+rng()*150:clamp(base[0]+(rng()-.5)*base[1],26,W/2-26);b.py=clamp(H/2+(k%2?1:-1)*Math.ceil(k/2)*95+(rng()-.5)*70,30,H-30)}}
+// una mossa a caso sulla squadra: sposta un personaggio (in una corsia nuova, più avanti/indietro o di poco), scambia due corsie, cambia un ordine
+function botMutate(board,gold,rng){const B=board.map(b=>({...b})),F=B.filter(b=>!b.bench);if(!F.length)return{B,gold};const u=F[Math.floor(rng()*F.length)],r=rng();
+  const maxX=UNITS[u.type].role==='static'?W-26:W/2-26;
+  if(r<.3){u.py=clamp(40+rng()*(H-80),30,H-30);u.px=clamp(40+rng()*(maxX-40),26,maxX)}
+  else if(r<.55){u.px=clamp(u.px+(rng()-.5)*120,26,maxX);u.py=clamp(u.py+(rng()-.5)*120,30,H-30)}
+  else if(r<.7&&F.length>1){const v=F[Math.floor(rng()*F.length)];[u.py,v.py]=[v.py,u.py]}
+  else{const ks=Object.keys(ORDERS).filter(k=>!ORDERS[k].duo&&ordOK(u.type,k));
+    if(u.order&&rng()<.25){u.order=null}
+    else if(ks.length&&(u.order||gold>=ORDER_COST)){if(!u.order)gold-=ORDER_COST;u.order=ks[Math.floor(rng()*ks.length)]}}
+  return{B,gold}}
+// il bot che pensa: parte dalla squadra del bot Normale e la migliora con la simulazione
+function* botThinkG(p,rng,ec,lv){const L=BOTLV[lv],side=G.players.indexOf(p),opp=(ec||[]).map(b=>({...b,bench:false}));
+  // senza squadra avversaria (round 1) si allena contro una squadra tipo: un ladro e un guardiano
+  const foes=opp.length?[opp,opp.map(b=>({...b,py:H-b.py}))]:[[{uid:901,type:'faina',star:1,order:null,bench:false,px:330,py:H/2-60},{uid:902,type:'cane',star:1,order:null,bench:false,px:120,py:H/2}]];
+  const seeds=[(G.round*7919+11)>>>0,(G.round*104729+3)>>>0];
+  const val=b=>{let t=0;for(const f of foes)t+=botEval(side,b,f,seeds.slice(0,opp.length?1:2));return t/foes.length};
+  // Esperto: prepara più piani d'acquisto sensati (come il Normale, ma con scelte diverse), li sistema un po' e tiene quello che va meglio
+  if(L.buy){const keys=['board','gold','shop','shopStar','uidc'],base=structuredClone(Object.fromEntries(keys.map(k=>[k,p[k]])));let best=null;
+    for(let c=0;c<6;c++){const q=Object.assign(structuredClone(base),{isMe:false});botTurn(q,mulberry(((G.round*977+c*131)^0x5bd)>>>0),ec,c?.55:1);
+      let cur={B:q.board.map(b=>({...b})),gold:q.gold},cv=val(cur.B);yield;
+      for(let i=0;i<6;i++){const m=botMutate(cur.B,cur.gold,rng),v=val(m.B);if(v>cv+1e-9){cur=m;cv=v}yield}
+      if(!best||cv>best.cv)best={cv,q,cur}}
+    for(const k of keys)p[k]=best.q[k];p.board=best.cur.B;p.gold=best.cur.gold}
+  else botTurn(p,rng,ec,L.sk);
+  // ricerca locale su posizioni e ordini
+  let cur={B:p.board.map(b=>({...b})),gold:p.gold},cv=val(cur.B);yield;
+  for(let i=0;i<L.think;i++){const c=botMutate(cur.B,cur.gold,rng);const v=val(c.B);if(v>cv+1e-9){cur=c;cv=v}yield}
+  p.board=cur.B;p.gold=cur.gold;return cv}
+function botThink(p,rng,ec,lv){const g=botThinkG(p,rng,ec,lv);let r;while(!(r=g.next()).done);return r.value}
+// turno del bot nella partita contro il bot: i livelli che pensano lo fanno a pezzetti mentre giochi, così il gioco non si blocca
+function botPlay(){const p=G.players[1],lv=G.botLv||2,L=BOTLV[lv]||BOTLV[2],ec=G.lastComp[0];
+  if(!L.think){botTurn(p,G.brng,ec,L.sk);return}
+  const g0=G,gen=botThinkG(p,G.brng,ec,lv);G.botBusy=true;
+  const run=()=>{if(G!==g0)return;const t0=performance.now();let r;do{r=gen.next()}while(!r.done&&performance.now()-t0<12);
+    if(!r.done){setTimeout(run,G.botWaiting?0:30);return}
+    G.botBusy=false;if(G.botWaiting){G.botWaiting=false;hideBanner();startBattle()}};
+  setTimeout(run,60)}
 function botTurn(p,rng,ec,sk=.7){
   ec=ec||[];const noise=Math.max(.6,1.6+(.7-sk)*6); // sk = bravura 0..1: meno è bravo, più sceglie a caso
   const cnt=tag=>ec.filter(b=>UNITS[b.type].tags.includes(tag)).length;
@@ -3957,7 +4018,7 @@ $('readyBtn').onclick=()=>{
   if(!p.board.some(b=>!b.bench)){toast('Metti almeno un\'unità in campo prima di iniziare.');return}
   if(!p.board.some(b=>!b.bench&&UNITS[b.type].tags.includes('Ladro'))) toast('Attenzione: senza ladri non puoi rubare l\'uovo nemico.');
   G.sel=null;
-  if(G.mode==='pvp') submitTurn(); else if(G.mode==='rumble'&&G.rmb.online) submitRumble(); else if(G.mode==='duo') (G.duo.online?submitDuo():duoBattle()); else startBattle();
+  if(G.mode==='pvp') submitTurn(); else if(G.mode==='rumble'&&G.rmb.online) submitRumble(); else if(G.mode==='duo') (G.duo.online?submitDuo():duoBattle()); else if(G.botBusy){G.botWaiting=true;G.phase='waiting';renderAll();showBanner('Il bot sta pensando…','Prova disposizioni e ordini contro la tua squadra del round prima: ancora un attimo.',null)} else startBattle();
 };
 // drag sul campo
 let drag=null;
@@ -4258,16 +4319,19 @@ $('sbClose').onclick=()=>{try{sessionStorage.setItem('ff-sbhide',String(SITEBANN
 function admMsg(t){$('admMsg').textContent=t}
 function renderAdmin(){$('adminPanel').classList.toggle('hidden',!ISADMIN);startProps();
   if(ISADMIN){const g=(id,attr,on)=>{$(id).innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${on(k)?' on':''}" ${attr}="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('')};
-    g('admNew','data-admnew',k=>!!UNITS[k].nuovo);g('admRank','data-admrank',k=>RANKOFF.includes(k))}if(ISADMIN)$('admOff').innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${DISABLED.includes(k)?' on':''}" data-admoff="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('');syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
+    g('admNew','data-admnew',k=>!!UNITS[k].nuovo);g('admRank','data-admrank',k=>RANKOFF.includes(k));
+    $('admRankOk').innerHTML=Object.keys(UNITS).filter(k=>UNITS[k].nuovo&&!UNITS[k].hidden).map(k=>`<button class="admoffb${RANKOK.includes(k)?' on':''}" data-admrankok="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('')||'<p class="empty" style="margin:0">Nessun personaggio nuovo.</p>'}if(ISADMIN)$('admOff').innerHTML=Object.keys(UNITS).filter(k=>!UNITS[k].hidden).map(k=>`<button class="admoffb${DISABLED.includes(k)?' on':''}" data-admoff="${k}" title="${UNITS[k].n}">${IC(UNITS[k])}<span>${UNITS[k].n}</span></button>`).join('');syncHome();if(!ISADMIN&&document.body.dataset.view==='admin')setView('home');if(!ISADMIN)return;
   if(SITEBANNER&&document.activeElement!==$('admBText')&&!$('admBText').value){$('admBText').value=SITEBANNER.text||'';$('admBLevel').value=SITEBANNER.level||'work'}
   $('admNList').innerHTML=SITENEWS.length?'<b>Notizie pubblicate a mano</b>'+SITENEWS.map(n=>`<div class="admitem"><span data-notr>${esc(n.date)} · ${esc(n.title)}</span><button class="linkbtn" data-delnews="${esc(n.id)}">Elimina</button></div>`).join(''):''}
 $('admBSave').onclick=async()=>{const t=$('admBText').value.trim();if(!t){admMsg('Scrivi il testo dell\'avviso.');return}
   const cards=$('admBCards').value.split(',').map(x=>keyOfName(x)||x.trim().toLowerCase()).filter(k=>UNITS[k]&&!UNITS[k].hidden).slice(0,8);
   try{await DB.doc('site/banner').set({text:t.slice(0,280),level:$('admBLevel').value,on:true,at:Date.now(),cards});admMsg('Avviso pubblicato: ora lo vedono tutti.')}catch(e){admMsg('Non riesco a pubblicare l\'avviso: non hai i permessi.')}};
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-admnew],[data-admrank]');if(!b||!ISADMIN||!DB)return;
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-admnew],[data-admrank],[data-admrankok]');if(!b||!ISADMIN||!DB)return;
+  if(b.dataset.admrankok){const k=b.dataset.admrankok,ok=RANKOK.includes(k)?RANKOK.filter(x=>x!==k):[...RANKOK,k];
+    try{await DB.doc('site/flags').set({nuovo:Object.keys(UNITS).filter(x=>UNITS[x].nuovo),noRank:RANKOFF,rankOk:ok,at:Date.now()});admMsg(`${UNITS[k].n}: ${ok.includes(k)?'ammesso in classificata (resta «Nuovo»)':'di nuovo escluso dalla classificata'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}return}
   const nu=Object.keys(UNITS).filter(k=>UNITS[k].nuovo);let ro=RANKOFF.slice();const k=b.dataset.admnew||b.dataset.admrank;
   const nuovo=b.dataset.admnew?(nu.includes(k)?nu.filter(x=>x!==k):[...nu,k]):nu;if(b.dataset.admrank)ro=ro.includes(k)?ro.filter(x=>x!==k):[...ro,k];
-  try{await DB.doc('site/flags').set({nuovo,noRank:ro,at:Date.now()});admMsg(b.dataset.admnew?`${UNITS[k].n}: ${nuovo.includes(k)?'ora è nuovo':'non è più nuovo'}.`:`${UNITS[k].n}: ${ro.includes(k)?'bloccato in classificata':'di nuovo in classificata'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}});
+  try{await DB.doc('site/flags').set({nuovo,noRank:ro,rankOk:RANKOK.filter(x=>nuovo.includes(x)),at:Date.now()});admMsg(b.dataset.admnew?`${UNITS[k].n}: ${nuovo.includes(k)?'ora è nuovo':'non è più nuovo'}.`:`${UNITS[k].n}: ${ro.includes(k)?'bloccato in classificata':'di nuovo in classificata'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}});
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-admoff]');if(!b||!ISADMIN||!DB)return;const k=b.dataset.admoff,list=DISABLED.includes(k)?DISABLED.filter(x=>x!==k):[...DISABLED,k];
   try{await DB.doc('site/disabled').set({list,at:Date.now()});admMsg(`${UNITS[k].n} ${list.includes(k)?'disattivato':'riattivato'}.`)}catch(x){admMsg('Non riesco a salvare: non hai i permessi.')}});
 $('admBOff').onclick=async()=>{try{await DB.doc('site/banner').set({text:'',level:'info',on:false,at:Date.now()});$('admBText').value='';admMsg('Avviso tolto.')}catch(e){admMsg('Non riesco a togliere l\'avviso: non hai i permessi.')}};
@@ -5632,6 +5696,8 @@ function progPop(k){if(PROG.seen[k])return;PROG.seen[k]=1;progSave();
     full:['🌳 Il gioco completo è sbloccato!',"Ora hai tutti i personaggi, anche i Rari, e tutte le modalità: Nebbia (un bosco al centro nasconde chi non è in vista), Royal Rumble (fino a 8 giocatori) e 2 contro 2. Anche la partita rapida online è aperta. Gioca 10 amichevoli complete in una modalità per sbloccarne la classificata."]};
   const m=k.startsWith('rk_')&&k.slice(3),t=m?[`🏆 Classificata ${MODEN[m]} sbloccata!`,`Hai giocato ${PR} amichevoli complete in ${MODEN[m]}: ora puoi sfidare giocatori di Elo simile e salire in classifica.`]:T[k];if(!t)return;
   $('unlockT').textContent=t[0];$('unlockP').textContent=t[1];$('unlockModal').classList.remove('hidden')}
+let BLV=(()=>{try{return +localStorage.getItem('ff-blv')||2}catch(e){return 2}})();
+const BLVHINT=[null,'Facile: sceglie un po\' a caso e ha 1 oro in meno a ogni round.','Normale: compra i counter della tua squadra del round prima, ma piazza i personaggi in modo semplice.','Difficile: prova decine di disposizioni, corsie e ordini contro la tua squadra del round prima e gioca la migliore.','Esperto: come il Difficile, ma prova anche tutte le combinazioni di carte del market. Il più forte.'];
 let PT='bot',PM='classic',LVL=(()=>{try{return +localStorage.getItem('ff-lvl')||3}catch(e){return 3}})();
 function renderPuzzles(){const L=PUZ(),box=$('pzBox');if(!box)return;if(!PZV&&DB&&!PZVBUSY)pzVotesLoad().then(()=>{if(PZV&&PT==='puzzle')renderPuzzles()});const done=Object.keys(PZ.solved).length;
   const edb=`<div class="pzwip"><b>🚧 Puzzle in creazione</b><span>Ne stiamo preparando tanti, divisi per difficoltà e argomento. Puoi aiutarci: crea un puzzle con l'editor e mandacelo. Ogni proposta verificata conta per gli avatar Creatore.</span></div><p><button class="btn primary" data-pzeact="open">✏️ Crea un puzzle</button></p>`;
@@ -5875,7 +5941,7 @@ function renderPlay(){
   show('rumbleHint',R);show('duoHint',D);show('rlimRow',PT!=='ranked'&&!R);show('rlimHint',!R);$('rlimHint').textContent=PT==='ranked'?`Limite di ${variant()==='fog'?30:20} round: alla fine vince chi è in vantaggio; a punteggio pari è pareggio.`:"Alla fine dell'ultimo round vince chi è in vantaggio; a punteggio pari è pareggio. Con 5 o più prese il limite è almeno 30.";show('winRow',PM==='classic'||D);show('banRow',PT!=='ranked'&&!R&&!D&&LVL===3);show('rankNote',PT==='ranked'&&!D);
   show('duoBot',PT==='bot'&&D);show('duoOnline',PT!=='bot'&&D);
   show('loginNote',online&&!(PROFILE&&ONLINE==='ok'));
-  const lv=PT==='bot'||(PT==='friendly'&&!R);show('lvlRow',lv);show('lvlHint',lv);for(const b of document.querySelectorAll('[data-lv]'))b.classList.toggle('on',+b.dataset.lv===LVL);
+  const lv=PT==='bot'||(PT==='friendly'&&!R);show('lvlRow',lv);show('lvlHint',lv);{const bl=PT==='bot'&&!R&&!D;show('botLvRow',bl);show('botLvHint',bl);for(const b of document.querySelectorAll('[data-blv]'))b.classList.toggle('on',+b.dataset.blv===BLV);$('botLvHint').textContent=BLVHINT[BLV]}for(const b of document.querySelectorAll('[data-lv]'))b.classList.toggle('on',+b.dataset.lv===LVL);
   $('lvlHint').textContent=LVL===1?"Tutti i personaggi Comuni (senza la Capretta) più lo Spazzino, con consigli nel market su ogni personaggio: come si usa, con chi va d'accordo e chi lo batte.":LVL===2?'Personaggi Comuni e Non comuni, con i consigli nel market.':'Tutti i personaggi, senza consigli. La partita rapida usa sempre tutti i personaggi.';
   show('botBtn',PT==='bot'&&!R&&!D);show('rumbleBot',PT==='bot'&&R);
   show('roomFriendly',PT==='friendly'&&!R&&!D);show('quickFriendly',PT==='friendly'&&!R&&!D);
@@ -5885,7 +5951,7 @@ function renderPlay(){
   if(!tut)for(const id of ['botBtn','rumbleBot','roomFriendly','quickFriendly','quickRanked','roomRanked','rumbleOnline','duoBot','duoOnline'])show(id,false);
   if(!full)show('quickFriendly',false);
   if(PT==='ranked'&&!progRanked(rkm))for(const id of ['quickRanked','roomRanked','rumbleOnline'])show(id,false);
-  show('lvlRow',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));show('lvlHint',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));
+  show('lvlRow',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));show('lvlHint',tut&&PM==='classic'&&(PT==='bot'||PT==='friendly'));if(!tut){show('botLvRow',false);show('botLvHint',false)}
   show('newRow',tut&&PT!=='ranked'&&!R&&!D&&LVL===3&&newPicks(variant()).length>0);
   if(!tut){show('newRow',false);show('winRow',false);show('banRow',false);show('rlimRow',false);show('rlimHint',false)}
 }
@@ -5904,11 +5970,12 @@ $('uaYes').onclick=()=>{if($('uaStep').textContent==='1'){$('uaStep').textConten
   PROG.all=true;PROG.tut=true;progSave();$('uaModal').classList.add('hidden');$('uaP2').classList.add('hidden');renderPlay();toast('Tutto sbloccato: personaggi, livelli, modalità e classificate.')};
 $('unlockOk').onclick=()=>$('unlockModal').classList.add('hidden');
 $('playClose').onclick=()=>$('playModal').classList.add('hidden');
+document.addEventListener('click',e=>{const bv=e.target.closest('[data-blv]');if(bv){BLV=+bv.dataset.blv;try{localStorage.setItem('ff-blv',BLV)}catch(x){}renderPlay();return}});
 document.addEventListener('click',e=>{const v=e.target.closest('[data-lv]');if(v){LVL=+v.dataset.lv;try{localStorage.setItem('ff-lvl',LVL)}catch(x){}renderPlay();return}const t=e.target.closest('[data-pt],[data-pm]');if(!t)return;if(t.dataset.pt)PT=t.dataset.pt;else PM=t.dataset.pm;renderPlay()});
 // la finestra lascia il posto alla lobby o alla partita
 
 const newOn=()=>LVL===3&&$('newOpt').checked&&!$('newRow').classList.contains('hidden');
-$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),maxR:rlimPick(),lvl:LVL,picks:newOn()?newPicks(variant()):[]});
+$('botBtn').onclick=()=>$('banOpt').checked&&LVL===3?startBotBans():newMatch({mode:'bot',variant:variant(),win:winTarget(),maxR:rlimPick(),lvl:LVL,botLv:BLV,picks:newOn()?newPicks(variant()):[]});
 // carta a comparsa sui personaggi della fase di ban (mouse sopra)
 const banTip=document.createElement('div');banTip.id='banTipBox';banTip.className='hidden';document.body.appendChild(banTip);
 document.addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-tipcard]');
@@ -5945,7 +6012,7 @@ function botBanChoice(){const d=BB.d;if(d.bans.length>=BB.nBan){const c=pickable
 function botBanDo(k){
   if(!BB||!k)return;const d=BB.d,pick=d.bans.length>=BB.nBan,by=BB.order[d.bans.length];d.bans.push(pick?{by,k,pick:true}:{by,k});BB.at=Date.now();
   if(d.bans.length>=BB.order.length){const b=BB;clearInterval(b.t);BB=null;$('botBanModal').classList.add('hidden');
-    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),poolSeed:d.seed,big:true,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll?newPicks(d.variant):[])],myPicks:picksBy(d,'me'),oppPicks:d.bans.filter(x=>x.pick&&x.by!=='me').map(x=>x.k),lvl:d.lvl});return}
+    newMatch({mode:'bot',variant:d.variant,win:b.win,maxR:rlimPick(),botLv:BLV,poolSeed:d.seed,big:true,bans:bansOf(d),picks:[...picksOf(d),...(d.newAll?newPicks(d.variant):[])],myPicks:picksBy(d,'me'),oppPicks:d.bans.filter(x=>x.pick&&x.by!=='me').map(x=>x.k),lvl:d.lvl});return}
   renderBotBan();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bban]');if(b&&BB)openBanCard('bot',b.dataset.bban)});
