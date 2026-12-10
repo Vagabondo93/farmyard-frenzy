@@ -1967,7 +1967,7 @@ const UNITS={
  germoglio:{n:'Germoglio',i:'🌱',t:1,hidden:true,tags:['Oggetto','Esca'],hp:45,dmg:0,spd:0,role:'static',lure:140,lureTag:'Animale',eat:.75},
  monete:{n:'Monete',i:'🪙',t:1,hidden:true,tags:['Oggetto','Esca'],hp:40,dmg:0,spd:0,role:'static',lure:120,lureTag:'Umano',eat:1.5,bribe:220},
  poliziotto:{n:'Poliziotto',i:'👮',t:2,cost:4,tags:['Umano','Guardiano'],hp:50,dmg:5.5,spd:55,rng:85,cd:1,ranged:true,role:'guard',guardR:230,prio:{Ladro:4,Umano:1},bonus:{Ladro:1.35},bonusType:{ladro:1.4},arrest:true,missFly:.5,
-   d:"Tiratore, gittata media. Caccia i ladri: +35% danno (quasi ×2 sul Ladro). Contro i Volanti sbaglia un colpo su due. Arresto: colpendo chi ha l'uovo, 33% di probabilità (55% a ★★, 60% sul Ladro) di stordirlo 1,5 s e fargli cadere l'uovo.",beats:'Tutti i ladri visibili',loses:'Assassino, Ladro invisibile'},
+   d:"Tiratore, gittata media. Caccia i ladri: +35% danno (quasi ×2 sul Ladro). Contro i Volanti sbaglia un colpo su due. Arresto (ricarica 6 s, 4 s a ★★): colpendo chi ha l'uovo lo stordisce 1,5 s e gli fa cadere l'uovo.",beats:'Tutti i ladri visibili',loses:'Assassino, Ladro invisibile'},
  bracconiere:{n:'Bracconiere',i:'🧔',t:2,cost:2,tags:['Umano','Trappole'],hp:38,dmg:5,spd:50,rng:18,cd:1,role:'guard',guardR:200,traps:3,trapEvery:5,stunEvery:4,stunT:.5,
    d:"Pattuglia il punto in cui lo piazzi. Trappole: una ogni 5 s, fino a 3 (ogni 4 s e fino a 4 a ★★); bloccano 2,5 s e fanno 15 danni, ma non Volanti e scavatori. Ogni 4 s il colpo stordisce 0,5 s. Furto di riserva: senza ladri in squadra, va a rubare l'uovo.",beats:'Ladro, Cane, Assassino',loses:'Corvo, Talpa'},
  assassino:{n:'Assassino',i:'🥷',t:2,cost:5,minRound:3,tags:['Umano','Killer'],hp:40,dmg:7.5,spd:88,rng:18,cd:.8,role:'hunter',advance:true,prio:{Umano:5},bonus:{Umano:3.5},
@@ -2001,7 +2001,7 @@ const P3={
  cacciatore:{n:"Cecchino",d:"Gittata 300 e spara più spesso.",m:{rng:300,cd:.9}},
  corvo:{n:"Occhio del cielo",d:"Scopre ladri e talpe entro 240 e ogni beccata stordisce per 0,6 s.",m:{reveal:240,stunHit:.6}},
  gazza:{n:"Mani leste",d:"Con l'uovo vola a piena velocità e lo Spaventapasseri non la rallenta.",m:{carry:1,noSlow:true}},
- poliziotto:{n:"Posto di blocco",d:"Gittata 180 e l'arresto riesce l'80% delle volte, stordendo per 3 s.",m:{rng:180,arrestStun:3,arrestChance:.8}},
+ poliziotto:{n:"Posto di blocco",d:"Gittata 180 e arresto ogni 3 s, stordendo per 3 s.",m:{rng:180,arrestStun:3,arrestCd:3}},
  bracconiere:{n:"Rete",d:"Una trappola ogni 2,5 s, fino a 6, che bloccano per 4 s.",m:{traps:6,trapEvery:2.5,snare:4}},
  assassino:{n:"Lama nell'ombra",d:"Invisibile per i primi 8 s e uccide quasi all'istante gli Umani.",m:{invis:6,bonus:{Umano:12}}},
  coltivatore:{n:"Raccolto",d:"Un germoglio ogni 2 s, fino a 6.",m:{spawns:{type:'germoglio',every:2,max:6}}},
@@ -2291,8 +2291,9 @@ function mixWeight(p,k,cur){const m=mixOf(p);if(!m)return 1;const r=roleOf(k);
   const seen=(m.c[r]||0)+(cur?cur.filter(t=>t&&roleOf(t)===r).length:0),want=tot/MIXR.length;
   return Math.max(.3,Math.min(3,1+1.6*(want-seen)/Math.max(1,want)))}
 function pickW(L,rng,w){const ws=L.map(w),T=ws.reduce((a,x)=>a+x,0);if(!(T>0))return L[Math.floor(rng()*L.length)];let r=rng()*T;for(let i=0;i<L.length;i++){r-=ws[i];if(r<=0)return L[i]}return L[L.length-1]}
-// i personaggi che hai scelto nella fase di ban escono un po' più spesso nel tuo market (+25% dentro la loro rarità)
-const PICKB=1.25,pickBoost=(p,k)=>G&&(p.isMe?G.myPicks||[]:G.oppPicks||[]).includes(k)?PICKB:1;
+// i personaggi che hai scelto nella fase di ban escono il doppio delle volte nel tuo market (dentro la loro rarità)
+// e dal round 3 (o dal primo round in cui possono uscire) sono garantiti: se non li hai ancora visti, compaiono nel prossimo market
+const PICKB=2,PICKG=3,pickBoost=(p,k)=>G&&(p.isMe?G.myPicks||[]:G.oppPicks||[]).includes(k)?PICKB:1;
 function rollUnit(rng,round,p,cur){
   const pk=L=>p?pickW(L,rng,k=>mixWeight(p,k,cur)*pickBoost(p,k)):L[Math.floor(rng()*L.length)];
   const w=round<=2?[.62,.38,0]:round<=4?[.4,.42,.18]:[.3,.45,.25];
@@ -2316,6 +2317,13 @@ function mixAfter(p,rng,round,fresh){const m=mixOf(p);if(!m)return;
   m.dry=p.shop.some(t=>t&&roleOf(t)==='thief')?0:m.dry+1;
   for(const r of MIXR)m.c[r]*=MIXDECAY;m.n*=MIXDECAY;
   for(const i of fresh){const t=p.shop[i];if(t){m.c[roleOf(t)]=(m.c[roleOf(t)]||0)+1;m.n++}}}
+function pickGuarantee(p,rng,round,fresh){
+  if(!G||G.tutorial||G.puzzle)return;const picks=p.isMe?G.myPicks||[]:G.oppPicks||[];if(!picks.length)return;
+  const seen=p.pickSeen||(p.pickSeen={});for(const t of p.shop)if(t)seen[t]=1;if(round<PICKG)return;
+  let base=G.pool||Object.keys(UNITS).filter(k=>!UNITS[k].hidden);if(G.rmb&&!G.rmb.noCount)base=base.filter(k=>(G.rmb.counts[k]||0)>0);
+  for(const k of picks){if(seen[k]||!UNITS[k]||!base.includes(k)||!avail(k,round))continue;
+    const free=fresh.filter(i=>p.shop[i]&&!picks.includes(p.shop[i])),nt=free.filter(i=>roleOf(p.shop[i])!=='thief'),L=nt.length?nt:free;if(!L.length)return;
+    const i=L[Math.floor(rng()*L.length)];p.shop[i]=k;if(p.shopStar)p.shopStar[i]=1;seen[k]=1}}
 function rollShop(p,rng,round){
   const prevShop=p.locked&&p.shop?p.shop.slice():[];
   // market bloccato: restano le carte non comprate, si riempiono solo gli spazi vuoti, poi si sblocca
@@ -2325,6 +2333,7 @@ function rollShop(p,rng,round){
     // dal round 15 una delle carte è già ★★ (costa il doppio, +2 se resta sotto 5 oro)
     if(round>=STAR2_ROUND){const i=Math.floor(rng()*5),t=p.shop[i];if(t&&!(G&&G.rmb&&!G.rmb.noCount&&(G.rmb.counts[t]||0)<3))p.shopStar[i]=2}}
   mixAfter(p,rng,round,fresh);
+  pickGuarantee(p,rng,round,fresh);
   const ks=Object.keys(ORDERS).filter(k=>!ORDERS[k].duo||(G&&G.mode==='duo')); const a=ks[Math.floor(rng()*ks.length)]; let b=a;
   while(b===a) b=ks[Math.floor(rng()*ks.length)];
   p.orders=[a,b];
@@ -2905,7 +2914,7 @@ function attack(u,t,S){
   else u.lunge=.12;
   if(u.def.missFly&&t.def.flying&&S.rng()<u.def.missFly){fx(S,t.x,t.y-24,'mancato!','#fff6c4');return}
   if(!u.def.ranged&&t.def.dodge&&S.rng()<t.def.dodge){fx(S,t.x,t.y-18,'schivata','#fff6c4');return}
-  if(u.def.arrest&&t.carrying!==null&&!t.def.unstoppable&&S.rng()<(u.def.arrestChance||(t.type==='ladro'?.6:u.star===2?.55:.33))){t.stun=u.def.arrestStun||1.5;t.cuffT=S.t+t.stun;fx(S,t.x,t.y-22,'ARRESTO!','#fff6c4');log(S,`${nm(u)} arresta ${nm(t)}: l'uovo cade`);dropEgg(t,S)}
+  if(u.def.arrest&&t.carrying!==null&&!t.def.unstoppable&&!(u.arrestT>S.t)){u.arrestT=S.t+(u.def.arrestCd||(u.star===2?4:6));t.stun=u.def.arrestStun||1.5;t.cuffT=S.t+t.stun;fx(S,t.x,t.y-22,'ARRESTO!','#fff6c4');log(S,`${nm(u)} arresta ${nm(t)}: l'uovo cade`);dropEgg(t,S)}
   if(u.def.stunHit){t.stun=Math.max(t.stun,u.def.stunHit);achAdd(S,u.side,'stun:'+u.type)}
   if(u.def.stunEvery&&!(u.stunCd>0)&&!t.def.unstoppable){t.stun=Math.max(t.stun,u.def.stunT);u.stunCd=u.def.stunEvery;achAdd(S,u.side,'stun:'+u.type);fx(S,t.x,t.y-22,'stordito!','#fff6c4')}
   damage(t,dmg,S,u);
@@ -4744,7 +4753,7 @@ function draftHead(sides,order,nBan,bans,left){
   const total=order.length,step=Math.min(n+1,total),bstep=Math.min(n+1,nBan);
   const mid=`<div class="dmid"><span class="dphase">${done?'Fatto':picking?`Scelta ${step-nBan}/${total-nBan}`:`Ban ${bstep}/${nBan}`}</span><b class="dturn${tn&&tn.me?' me':''}">${done?'Si parte!':tn?(tn.me?(picking?'Tocca a te: scegli':'Tocca a te: banna'):`Tocca a ${esc(tn.name)}`):''}</b>
     <span class="dtime">${done?'':left}</span><span class="dbar"><i style="width:${done?0:Math.max(0,Math.min(100,left/(BAN_MS/1000)*100))}%"></i></span>
-    <span class="dleg"><img class="bi" src="icons/card/ban.webp" alt="">bannato <img class="bi" src="icons/card/scelta.webp" alt="">scelto: di sicuro in partita, più spesso nel market di chi lo sceglie</span></div>`;
+    <span class="dleg"><img class="bi" src="icons/card/ban.webp" alt="">bannato <img class="bi" src="icons/card/scelta.webp" alt="">scelto: di sicuro in partita; nel market di chi lo sceglie esce il doppio ed è garantito dal round 3</span></div>`;
   if(sides.length===2){const me=sides.find(x=>x.me)||sides[0],op=sides.find(x=>x!==me);return side(me,false)+mid+side(op,true)}
   return mid+`<div class="dmany">${sides.map(x=>side(x,false)).join('')}</div>`}
 // filtri della griglia: ruolo e ricerca, uguali per tutte le fasi di ban

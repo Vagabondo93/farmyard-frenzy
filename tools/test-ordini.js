@@ -99,7 +99,13 @@ function serve(){return new Promise(res=>{const s=http.createServer((q,r)=>{let 
     // la Cacciatrice al centro spara alla Postina che le passa davanti, anche se più in là c'è un Animale (prima lo inseguiva e la Postina passava indisturbata)
     {const S0=(g.players[0].ovr=[mk('postina',null,300,270),mk('cane','attesa',380,60)],g.players[1].ovr=[mk('cacciatore','attesa',300,270),mk('tartaruga',null,40,40)],T.makeSim(11));g.players[0].ovr=g.players[1].ovr=null;
      let hitFree=false;for(let k=0;k<20*60&&!S0.over;k++){T.step(S0,1/60);const po=S0.units.find(u=>u.type==='postina');if(po.hp<po.maxHp&&po.carrying===null){hitFree=true;break}if(po.carrying!==null)break}var postina=hitFree}
-    return{postina,beek,lured,ord,hunter:q('cacciatore').toFixed(2),wolf:q('lupo').toFixed(2),human:Math.round(kick('poliziotto')),animal:Math.round(kick('cane'))}});
+    // Poliziotto: arresto sicuro al primo colpo su chi ha l'uovo, poi ricarica 6 s
+    {g.players[0].ovr=[mk('ladro',null,300,270)];g.players[1].ovr=[mk('poliziotto',null,120,270),mk('tartaruga',null,40,40)];const S1=T.makeSim(11);g.players[0].ovr=g.players[1].ovr=null;
+     const ar=[];let hitCarry=null,last=0;for(let k=0;k<40*60&&!S1.over;k++){const la=S1.units.find(u=>u.type==='ladro'),c0=la.carrying!==null,h0=la.hp;T.step(S1,1/60);const po=S1.units.find(u=>u.type==='poliziotto');
+       if(c0&&la.hp<h0&&hitCarry===null)hitCarry=+S1.t.toFixed(2);if((po.arrestT||0)>last){last=po.arrestT;ar.push(+S1.t.toFixed(2))}}
+     var police={ar,hitCarry}}
+    return{police,postina,beek,lured,ord,hunter:q('cacciatore').toFixed(2),wolf:q('lupo').toFixed(2),human:Math.round(kick('poliziotto')),animal:Math.round(kick('cane'))}});
+    ok(r.police.ar.length>=1&&r.police.ar[0]===r.police.hitCarry&&r.police.ar.every((t,i)=>!i||t-r.police.ar[i-1]>=5.99),'Poliziotto: arresta al primo colpo su chi ha l\'uovo, poi ogni 6 s al massimo ('+JSON.stringify(r.police)+')');
     ok(r.postina,'la Cacciatrice colpisce la Postina che le passa davanti prima che prenda l\'uovo, anche con un Animale più in là');
     ok(r.lured,'dopo il raglio la Cacciatrice nemica spara all\'Asino invece che al Cane più vicino');
     ok(r.ord===null,'l\'Asino non prende ordini (Guardia ignorata)');

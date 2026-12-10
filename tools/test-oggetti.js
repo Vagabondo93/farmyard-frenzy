@@ -3,7 +3,7 @@
 // Uso: node tools/test-oggetti.js
 const {chromium}=require('playwright');const fs=require('fs'),path=require('path'),os=require('os');
 const ok=(c,m)=>{console.log((c?'  OK   ':'  NO   ')+m);if(!c)process.exitCode=1};
-(async()=>{const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace('let G;','let G;window.__api={makeSim:s=>makeSim(s),step:(S,d)=>step(S,d),setG:g=>{G=g},boxes:o=>pzBoxes(o),cover:(a,t,S)=>coverBlocks(a,t,S),rng:(u,S)=>rngOf(u,S),fl:(w,x,y)=>fenceLoc(w,x,y),FL:()=>FENCE_L,FW:()=>FENCE_W,atk:(u,t,S)=>attack(u,t,S),tri:v=>{TRI=v},roll:(r,p)=>rollUnit(r,3,p,[]),mul:n=>mulberry(n)};');
+(async()=>{const src=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8').replace('let G;','let G;window.__api={makeSim:s=>makeSim(s),step:(S,d)=>step(S,d),setG:g=>{G=g},boxes:o=>pzBoxes(o),cover:(a,t,S)=>coverBlocks(a,t,S),rng:(u,S)=>rngOf(u,S),fl:(w,x,y)=>fenceLoc(w,x,y),FL:()=>FENCE_L,FW:()=>FENCE_W,atk:(u,t,S)=>attack(u,t,S),tri:v=>{TRI=v},roll:(r,p)=>rollUnit(r,3,p,[]),shop:(p,r,n)=>rollShop(p,r,n),mul:n=>mulberry(n)};');
 const tmp=path.join(os.tmpdir(),'ff-ogg-'+process.pid+'.html');fs.writeFileSync(tmp,src);
 const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.goto('file://'+tmp);
 const r=await p.evaluate(()=>{const A=window.__api,out={};
@@ -16,7 +16,10 @@ const r=await p.evaluate(()=>{const A=window.__api,out={};
    out.tri=[r1('lupo','mucca'),r1('mucca','lupo'),r1('poliziotto','lupo'),r1('lupo','lupo')]}
   // le scelte della fase di ban escono un po' più spesso nel proprio market
   {const cnt=(mine)=>{A.setG({pool:['lupo','volpe','faina','gatto','cane','oca','ladro','gazza'],myPicks:mine,oppPicks:[]});const rng=A.mul(3);let n=0;for(let i=0;i<6000;i++)if(A.roll(rng,{isMe:true,board:[]})==='lupo')n++;return n};
-   out.pick=[cnt([]),cnt(['lupo'])]}
+   out.pick=[cnt([]),cnt(['lupo'])];
+   // garanzia: un Raro scelto (Avicoltore) compare di sicuro nel market del round 3, anche se tutti gli altri Rari sono in gioco
+   const RA=['avicoltore','gufo','volpe','toro','asino','gallico','procione','talpa'],F=[];for(let s=1;s<=40;s++){A.setG({pool:[...RA,'faina','cane','oca','ladro','gatto','lupo'],myPicks:['avicoltore'],oppPicks:[]});const p={isMe:true,board:[]},r=A.mul(s);A.shop(p,r,1);A.shop(p,r,2);const a2=p.shop.includes('avicoltore');A.shop(p,r,3);if(!p.shop.includes('avicoltore')&&!a2)F.push(s)}
+   out.pickG=F.length}
   // 1. muretto girato di 30°: la Faina non entra mai nei quadrati del muro
   {const o={k:'muro',x:480,y:270,w:20,h:300,rot:30},B=A.boxes(o);let inside=0;
     const S=run({props:[o]},[{type:'faina',px:120,py:270}],[{type:'tacchino',px:100,py:270}],S=>{const f=S.units.find(u=>u.type==='faina'&&u.alive);if(f&&B.some(q=>f.x>q.x+1&&f.x<q.x+q.w-1&&f.y>q.y+1&&f.y<q.y+q.h-1))inside++});
@@ -71,6 +74,7 @@ ok(r.cover[0]===true&&r.cover[1]===false&&r.cover[2]===false,'muretto: copre dai
 ok(r.neutral.n===2&&r.neutral.ghost===1&&r.neutral.twin&&r.neutral.mineSide==='0,1'&&r.neutral.hit===0,'staccionata neutra: due gemelle (una per squadra), la mia Faina non la attraversa');
 ok(Math.abs(r.ramp[0]-155*1.3)<.01&&r.ramp[1]===155,'altura: chi spara da lassù tira il 30% più lontano');
 ok(r.tri[0]===1.1&&r.tri[1]===0.9&&r.tri[2]===1.1&&r.tri[3]===1,'triangolo: Lupo→Mucca ×1,1, Mucca→Lupo ×0,9, Poliziotto→Lupo ×1,1, Lupo→Lupo ×1 ('+r.tri.join(', ')+')');
-ok(r.pick[1]>r.pick[0]*1.1&&r.pick[1]<r.pick[0]*1.45,'scelta nella fase di ban: esce un po\' più spesso nel proprio market ('+r.pick.join(' → ')+' su 6000)');
+ok(r.pick[1]>r.pick[0]*1.5&&r.pick[1]<r.pick[0]*2.3,'scelta nella fase di ban: esce circa il doppio nel proprio market ('+r.pick.join(' → ')+' su 6000)');
+ok(r.pickG===0,'un Raro scelto compare di sicuro nel market entro il round 3 ('+r.pickG+' partite su 40 senza)');
 ok(errs.length===0,errs.length?'errori: '+errs.join(' | '):'nessun errore JavaScript');
 await b.close();fs.unlinkSync(tmp)})();
